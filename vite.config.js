@@ -1,0 +1,24 @@
+import os from "node:os";
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+// Bilgisayarın Wi-Fi adresi (ör. 192.168.1.106). QR sayfası localhost'tan açılsa bile
+// telefonların okuyabileceği bir adres üretmek için kullanılır.
+function lanAddress() {
+  const all = Object.values(os.networkInterfaces())
+    .flat()
+    .filter((n) => n && n.family === "IPv4" && !n.internal)
+    .map((n) => n.address);
+  const rank = (ip) => (ip.startsWith("192.168.") ? 0 : ip.startsWith("10.") ? 1 : 2);
+  return all.sort((a, b) => rank(a) - rank(b))[0] || null;
+}
+
+export default defineConfig({
+  plugins: [react()],
+  define: {
+    __LAN_HOST__: JSON.stringify(lanAddress()),
+  },
+  // host: true → aynı Wi-Fi'deki telefonlar http://<bilgisayar-ip>:3000 ile açabilir.
+  server: { host: true, port: 3000 },
+  preview: { port: 3000 },
+});
