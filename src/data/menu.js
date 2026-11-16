@@ -1,5 +1,5 @@
 // Bowl Bloom menüsü. Bütün isimler ve fiyatlar bu dosyada.
-// `swatch` ve `art` alanları yalnızca görseller içindir (renkler).
+// Bowl oluşturucunun malzemeleri ayrı dosyada: bowlIngredients.js (Hilal Polat'ın malzemeleri).
 
 export const PRICE_VALID_DATE = "01.08.2026";
 
@@ -46,33 +46,6 @@ export const extras = [
   { id: "parmesan", name: "Parmesan", price: 102, swatch: ["#f6eab8", "#d6bf78"] },
   { id: "avokado", name: "Avokado", price: 122, swatch: ["#c9dc7d", "#4e6b2b"] },
   { id: "burrata", name: "Burrata", en: "Burrata Cheese", price: 382, swatch: ["#ffffff", "#e6dcc6"] },
-];
-
-// 5–7) GARNİTÜR, SOS, BAHARAT: ücretsiz.
-// Menüde bu adımlar için liste yok; aşağıdakiler ÖRNEK seçeneklerdir, gerçek listeyle değiştirin.
-export const garnishes = [
-  { id: "sogan", name: "Kırmızı Soğan Turşusu", kind: "onion", swatch: ["#f2a3c4", "#d4528a"] },
-  { id: "nar", name: "Nar Taneleri", kind: "pomegranate", swatch: ["#e0485f", "#a3152e"] },
-  { id: "nane", name: "Taze Nane", kind: "mint", swatch: ["#7cc27a", "#3f8a45"] },
-  { id: "roka", name: "Roka", kind: "rocket", swatch: ["#7aa64e", "#4a7428"] },
-  { id: "lahana", name: "Mor Lahana", kind: "cabbage", swatch: ["#a36bb8", "#6a2f7d"] },
-  { id: "susam", name: "Kavrulmuş Susam", kind: "sesame", swatch: ["#f6ead0", "#cdb98a"] },
-];
-
-export const sauces = [
-  { id: "tahin", name: "Tahin Sos", color: "#d6bc8c", swatch: ["#e8d4ab", "#bfa06a"] },
-  { id: "yogurt-nane", name: "Yoğurtlu Nane Sos", color: "#eef2e4", swatch: ["#ffffff", "#a9c79a"] },
-  { id: "harissa", name: "Harissa", note: "acı", color: "#b8321f", swatch: ["#d9553a", "#8f2214"] },
-  { id: "nar-eksisi", name: "Nar Ekşili Sos", color: "#6e1a24", swatch: ["#9a2c3a", "#4d0f18"] },
-  { id: "limon-zeytinyagi", name: "Limonlu Zeytinyağı", color: "#d8c34a", swatch: ["#efe08a", "#b5a02e"] },
-];
-
-export const spices = [
-  { id: "sumak", name: "Sumak", color: "#7a1f2b", swatch: ["#a8394a", "#5e1520"] },
-  { id: "pul-biber", name: "Pul Biber", color: "#c23b22", swatch: ["#e0583a", "#8f2414"] },
-  { id: "zahter", name: "Zahter", color: "#6b7a3a", swatch: ["#93a35a", "#4e5a26"] },
-  { id: "kimyon", name: "Kimyon", color: "#9b6b3a", swatch: ["#c08f58", "#6e4a24"] },
-  { id: "corek-otu", name: "Çörek Otu", color: "#1c1c1c", swatch: ["#4a4a4a", "#111111"] },
 ];
 
 // İÇECEKLER

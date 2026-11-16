@@ -7,9 +7,19 @@ Bowl Bloom için örnek restoran sitesi. Masadaki QR kodla telefondan açılır,
 | Adres | Ne var |
 | --- | --- |
 | `/#menu` (varsayılan) | **QR Menü**: kategoriler, yapışkan kategori çubuğu, ₺ fiyatlar, sitenin QR kodu, fiyat geçerlilik tarihi |
-| `/#bowl` | **Bowl Oluştur**: 8 adımlı oluşturucu ve sipariş özeti. Bowl görseli ve toplam fiyat her seçimde güncellenir |
+| `/#bowl` | **Bowl Oluştur**: 7 adımlı oluşturucu ve sipariş özeti. Bowl görseli ve toplam fiyat her seçimde güncellenir |
 
-Bowl adımları: Baz (fiyatı belirler) → 3 Meze (dahil) → Protein (+) → Extra (+) → Garnitür → Sos → Baharat → İçecek → Özet.
+Bowl adımları: Taban (fiyatı belirler) → 3 Meze (dahil) → Protein (+) → Extra (+, en fazla 5) → Garnitür → Sos (en fazla 2) → İçecek → Özet.
+Malzemeler dokunarak seçilir ya da kaseye sürüklenip bırakılır.
+
+### Hilal Polat'ın bowl-bloom projesinden alınanlar
+
+Bowl oluşturucunun malzemeleri, fiyatları ve görselleri Hilal Polat'ın `bowl-bloom` projesinden:
+
+- `src/data/bowlIngredients.js`: malzemeler ve fiyatlar (onun `src/data/ingredients.js` dosyası)
+- `src/components/bowl/BowlCluster.jsx`, `bowlLayout.js`, `SaucePour.jsx`: kasedeki yerleşim, düşme ve sos dökme animasyonları
+- `public/assets/`: seramik kase, çelik tezgâh, malzeme ve gastronom fotoğrafları
+- Garnitür adımı onun tohum görsellerini (susam, siyah susam, chia, ayçekirdeği) kullanır. Onun malzemeleri arasında baharat olmadığı için baharat adımı yok.
 
 ## Çalıştırma
 
@@ -25,13 +35,8 @@ Sayfadaki QR kod, localhost'tan açılsa bile bilgisayarın Wi-Fi adresini göst
 
 ## İçeriği değiştirme
 
-Bütün isimler ve fiyatlar tek dosyada: **`src/data/menu.js`**.
-
-- Fiyat geçerlilik tarihi: `PRICE_VALID_DATE`
-- **Garnitür, sos ve baharat** listeleri menüde olmadığı için örnek seçeneklerle dolduruldu
-  (`garnishes`, `sauces`, `spices`). Gerçek listeyle değiştirin.
-
-Bowl görseli `src/components/BowlArt.jsx` içinde SVG olarak çizilir; resim dosyası gerekmez.
+- QR menüdeki isimler ve fiyatlar: **`src/data/menu.js`** (fiyat geçerlilik tarihi: `PRICE_VALID_DATE`)
+- Bowl oluşturucunun malzemeleri: **`src/data/bowlIngredients.js`**
 
 ## Yayına alma (Vercel)
 

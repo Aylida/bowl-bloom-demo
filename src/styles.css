@@ -395,3 +395,102 @@ h1, h2, h3 { text-wrap: balance; }
 }
 
 :focus-visible { outline: 2.5px solid var(--bloom); outline-offset: 2px; }
+
+/* =========================================================
+   Fotoğraflı kase (Hilal Polat / bowl-bloom: bowl-layers.css,
+   steel-counter.css, sauce-pour-animation.css uyarlaması)
+   ========================================================= */
+
+/* .pbowl-fit: görünen kasenin boyutu. Kase görseli kenarlarda saydam
+   olduğundan .pbowl her yönden taşar (görünen kase = görselin ~%71'i). */
+.pbowl-fit { position: relative; aspect-ratio: 1 / 1; width: 100%; }
+.pbowl {
+  position: absolute; inset: -20.5% -20.5% -20.5% -20.5%;
+  top: -17.5%; bottom: -23.5%;
+  isolation: isolate; pointer-events: none;
+  filter: drop-shadow(0 12px 12px rgba(30, 30, 28, .28));
+}
+.pbowl-image {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0;
+  -webkit-mask-image: radial-gradient(ellipse 35.4% 35.4% at 50% 47%, #000 97%, transparent 100%);
+  mask-image: radial-gradient(ellipse 35.4% 35.4% at 50% 47%, #000 97%, transparent 100%);
+}
+.pbowl-base { position: absolute; left: 21%; top: 18.5%; width: 58%; height: 58%; }
+.pbowl-base-img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block;
+  filter: drop-shadow(0 2px 4px rgba(70, 52, 24, .28));
+}
+.pbowl-base-img.is-left { clip-path: inset(0 50% 0 0); }
+.pbowl-base-img.is-right { clip-path: inset(0 0 0 50%); }
+.pbowl-svg { position: absolute; left: 21%; top: 18.5%; width: 58%; height: 58%; overflow: visible; display: block; }
+.pbowl-rim-shade {
+  position: absolute; left: 19%; top: 16%; width: 62%; height: 62%; border-radius: 50%;
+  background: radial-gradient(circle at 56% 58%, rgba(50, 30, 10, 0) 74%, rgba(50, 30, 10, .05) 90%, rgba(50, 30, 10, .11) 100%);
+}
+.pbowl .bloom-cluster-layer { position: absolute; inset: 0; pointer-events: none; }
+.pbowl .bloom-cluster-slot { position: absolute; display: block; transform: translate(-50%, -50%); }
+.pbowl .bloom-cluster-piece { display: block; width: 100%; height: auto; transform-origin: center; backface-visibility: hidden; }
+.pbowl .bloom-cluster-piece.is-depth-0 { filter: url(#bloom-piece-edge) brightness(.88) saturate(.95) drop-shadow(.3px .6px .5px rgba(38, 22, 8, .28)); }
+.pbowl .bloom-cluster-piece.is-depth-1 { filter: url(#bloom-piece-edge) brightness(.97) drop-shadow(.5px 1px .8px rgba(38, 22, 8, .32)); }
+.pbowl .bloom-cluster-piece.is-depth-2 { filter: url(#bloom-piece-edge) brightness(1.04) saturate(1.04) drop-shadow(.7px 1.4px 1px rgba(38, 22, 8, .36)); }
+.pbowl-filters { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.pbowl .bloom-sauce-layer {
+  position: absolute; width: 76%; height: 76%; top: 47%; left: 50%;
+  transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; pointer-events: none;
+}
+.bloom-sauce-svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+.bloom-sauce-reveal { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bloomSaucePour 2.1s cubic-bezier(.45, .1, .55, .95) forwards; }
+.bloom-sauce-drop { opacity: 0; animation: bloomSauceDrop .25s ease-out forwards; }
+@keyframes bloomSaucePour { to { stroke-dashoffset: 0; } }
+@keyframes bloomSauceDrop { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .bloom-sauce-reveal { stroke-dashoffset: 0; }
+  .bloom-sauce-drop { opacity: 1; }
+}
+
+.pbowl-drop-ring {
+  position: absolute; left: 17%; top: 14%; width: 66%; height: 66%; z-index: 95;
+  display: none; align-items: center; justify-content: center;
+  border: 3px dashed rgba(69, 110, 66, .8); border-radius: 50%;
+  background: rgba(224, 239, 218, .22); color: #2e4b37; font-size: 13px; font-weight: 800;
+}
+.pbowl-fit.is-ready .pbowl-drop-ring { display: flex; }
+.pbowl-fit.is-ready .pbowl { filter: drop-shadow(0 0 14px rgba(102, 145, 96, .45)); }
+
+/* Tezgâh: Hilal'in çelik tezgâh fotoğrafı */
+.preview { background: #c9c9c4 url("/assets/counter/counter.jpg") center / cover; }
+.preview::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(246, 242, 234, 0) 30%, rgba(246, 242, 234, .55) 100%);
+}
+.preview > * { position: relative; }
+.preview-art { width: 124px; padding: 6px 0; }
+.p-break { color: #4f564b; }
+.p-step { color: #50574c; }
+@media (min-width: 900px) {
+  .preview { border: 0; box-shadow: 0 10px 30px rgba(40, 40, 30, .14); }
+  .preview::before { background: linear-gradient(180deg, rgba(246, 242, 234, 0) 55%, rgba(255, 253, 248, .75) 100%); border-radius: inherit; }
+  .preview-art { max-width: 280px; padding: 18px 0 8px; }
+}
+
+.hero-art.pbowl-fit { width: 100%; }
+.summary-art { width: min(62vw, 250px); margin: 18px auto 26px; }
+.sheet-art { width: 140px; margin: 10px auto 18px; }
+
+/* Gastronom (tezgâhtaki tepsi) fotoğrafı */
+.opt-thumb { width: 64px; height: 50px; flex: none; display: grid; place-items: center; }
+.opt-thumb img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(40, 35, 25, .18)); }
+.opt { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.drag-hint { font-size: 12.5px !important; margin: -8px 0 14px !important; color: #8a8f84 !important; }
+
+.drag-ghost {
+  position: fixed; left: 0; top: 0; z-index: 9999; display: none;
+  width: 96px; height: 96px; align-items: center; justify-content: center;
+  pointer-events: none; will-change: transform;
+}
+.drag-ghost img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(42, 46, 33, .25)); }
+.ghost-swatch { width: 58px; height: 58px; border-radius: 50%; box-shadow: 0 10px 18px rgba(0, 0, 0, .2); }
+
+/* Kinoa fotoğrafı yığının çevresini de içeren daha geniş bir kareden alındı (Hilal: bowl-layers.css). */
+.pbowl-base-img.is-quinoa { left: -4.66%; top: -3.79%; width: 109.3%; height: 109.3%; }

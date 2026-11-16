@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import BowlArt from "./BowlArt";
+import PhotoBowl from "./bowl/PhotoBowl";
 import SiteQr from "./SiteQr";
-import { bases, mezes, proteins, extras, garnishes, sauces, drinkGroups, findIn } from "../data/menu";
+import { bases, mezes, proteins, extras, drinkGroups, findIn } from "../data/menu";
+import { bowlBases, bowlMezes, bowlProteins, bowlToppings, bowlGarnishes, bowlSauces } from "../data/bowlIngredients";
 import { fmt } from "../lib/format";
 
 const SECTIONS = [
@@ -13,13 +14,12 @@ const SECTIONS = [
 ];
 
 const HERO_BOWL = {
-  base: findIn(bases, "salad-rice"),
-  mezes: ["pancar", "humus", "misir"].map((id) => findIn(mezes, id)),
-  protein: findIn(proteins, "tatli-aci"),
-  extras: [findIn(extras, "avokado")],
-  garnish: [findIn(garnishes, "nar")],
-  sauces: [findIn(sauces, "tahin")],
-  spices: [],
+  base: findIn(bowlBases, "quinoa"),
+  mezes: ["greek-yogurt", "avocado-dressing"].map((id) => findIn(bowlMezes, id)),
+  protein: findIn(bowlProteins, "salmon"),
+  extras: ["avocado", "cherry-tomato", "baby-corn"].map((id) => findIn(bowlToppings, id)),
+  garnish: [findIn(bowlGarnishes, "sesame-seeds")],
+  sauces: [findIn(bowlSauces, "tahini")],
 };
 
 export default function Menu({ active, onBuild }) {
@@ -67,7 +67,7 @@ export default function Menu({ active, onBuild }) {
             <em>senin</em> bowl'un.
           </h1>
         </div>
-        <BowlArt sel={HERO_BOWL} className="hero-art" label="Örnek bir Bowl Bloom bowl'u" />
+        <PhotoBowl sel={HERO_BOWL} className="hero-art" label="Örnek bir Bowl Bloom bowl'u" />
         <p className="hero-lead">
           Bazını seç, 3 meze ekle, proteinini belirle. Bowl fiyatını baz ve protein belirler; mezeler dahil.
         </p>

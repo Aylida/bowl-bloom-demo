@@ -1,20 +1,21 @@
-import { useState } from "react";
-import BowlArt from "./BowlArt";
-import { bases, mezes, proteins, extras, garnishes, sauces, spices, drinkGroups, allDrinks, findIn } from "../data/menu";
+import { useCallback, useRef, useState } from "react";
+import PhotoBowl from "./bowl/PhotoBowl";
+import { drinkGroups, allDrinks, findIn } from "../data/menu";
+import { bowlBases, bowlMezes, bowlProteins, bowlToppings, bowlGarnishes, bowlSauces } from "../data/bowlIngredients";
 import { fmt, sum } from "../lib/format";
 
+// Malzemeler Hilal Polat'ın bowl-bloom projesinden (data/bowlIngredients.js).
 const STEPS = [
-  { key: "base", short: "Baz", title: "Bazını seç", hint: "1 seçim · bowl fiyatını belirler, 3 meze dahil", mode: "single", items: bases, priceStyle: "plain" },
-  { key: "mezes", short: "Meze", title: "Mezeni seç", hint: "3 seçim · fiyata dahil", mode: "multi", items: mezes, min: 3, max: 3, priceStyle: "included" },
-  { key: "protein", short: "Protein", title: "Proteinini seç", hint: "1 seçim · fiyata eklenir", mode: "single", items: proteins, priceStyle: "plus" },
-  { key: "extras", short: "Extra", title: "Extra ekle", hint: "İsteğe bağlı · fiyata eklenir", mode: "multi", items: extras, priceStyle: "plus" },
-  { key: "garnish", short: "Garnitür", title: "Garnitür ekle", hint: "İsteğe bağlı · ücretsiz", mode: "multi", items: garnishes, priceStyle: "none" },
-  { key: "sauces", short: "Sos", title: "Sosla tatlandır", hint: "İsteğe bağlı · ücretsiz", mode: "multi", items: sauces, priceStyle: "none" },
-  { key: "spices", short: "Baharat", title: "Baharat ekle", hint: "İsteğe bağlı · ücretsiz", mode: "multi", items: spices, priceStyle: "none" },
+  { key: "base", short: "Taban", title: "Tabanını seç", hint: "1 seçim · bowl fiyatını belirler", mode: "single", items: bowlBases, priceStyle: "plain" },
+  { key: "mezes", short: "Meze", title: "Mezeni seç", hint: "3 seçim · fiyata dahil", mode: "multi", items: bowlMezes, min: 3, max: 3, priceStyle: "included" },
+  { key: "protein", short: "Protein", title: "Proteinini seç", hint: "1 seçim · fiyata eklenir", mode: "single", items: bowlProteins, priceStyle: "plus" },
+  { key: "extras", short: "Extra", title: "Extra ekle", hint: "İsteğe bağlı · en fazla 5 · fiyata eklenir", mode: "multi", items: bowlToppings, max: 5, priceStyle: "plus" },
+  { key: "garnish", short: "Garnitür", title: "Garnitür ekle", hint: "İsteğe bağlı · ücretsiz", mode: "multi", items: bowlGarnishes, priceStyle: "none" },
+  { key: "sauces", short: "Sos", title: "Sosla tatlandır", hint: "İsteğe bağlı · en fazla 2 · ücretsiz", mode: "multi", items: bowlSauces, max: 2, priceStyle: "none" },
   { key: "drinks", short: "İçecek", title: "İçecek ekle", hint: "İsteğe bağlı · birden fazla seçebilirsin", mode: "multi", groups: drinkGroups, priceStyle: "plus" },
 ];
 const SUMMARY = STEPS.length;
-const EMPTY = { base: null, mezes: [], protein: null, extras: [], garnish: [], sauces: [], spices: [], drinks: [] };
+const EMPTY = { base: null, mezes: [], protein: null, extras: [], garnish: [], sauces: [], drinks: [] };
 
 const isDone = (step, sel) => {
   if (step.mode === "single") return sel[step.key] != null;
@@ -26,15 +27,18 @@ export default function Builder() {
   const [sel, setSel] = useState(EMPTY);
   const [step, setStep] = useState(0);
   const [order, setOrder] = useState(null);
+  const [dropReady, setDropReady] = useState(false);
+  const bowlRef = useRef(null);
+  const ghostRef = useRef(null);
+  const dragRef = useRef(null);
 
   const resolved = {
-    base: findIn(bases, sel.base),
-    mezes: sel.mezes.map((id) => findIn(mezes, id)),
-    protein: findIn(proteins, sel.protein),
-    extras: sel.extras.map((id) => findIn(extras, id)),
-    garnish: sel.garnish.map((id) => findIn(garnishes, id)),
-    sauces: sel.sauces.map((id) => findIn(sauces, id)),
-    spices: sel.spices.map((id) => findIn(spices, id)),
+    base: findIn(bowlBases, sel.base),
+    mezes: sel.mezes.map((id) => findIn(bowlMezes, id)),
+    protein: findIn(bowlProteins, sel.protein),
+    extras: sel.extras.map((id) => findIn(bowlToppings, id)),
+    garnish: sel.garnish.map((id) => findIn(bowlGarnishes, id)),
+    sauces: sel.sauces.map((id) => findIn(bowlSauces, id)),
     drinks: sel.drinks.map((id) => findIn(allDrinks, id)),
   };
   const bowlPrice = (resolved.base?.price || 0) + (resolved.protein?.price || 0) + sum(resolved.extras);
@@ -57,6 +61,67 @@ export default function Builder() {
       if (s.max && list.length >= s.max) return prev;
       return { ...prev, [s.key]: [...list, id] };
     });
+  };
+
+  /* Sürükle-bırak (Hilal'in BowlBuilder'ındaki gibi): dokunma seçer,
+     sürükleyip kaseye bırakmak da ekler. */
+  const insideBowl = (x, y) => {
+    const rect = bowlRef.current?.getBoundingClientRect();
+    if (!rect) return false;
+    const dx = x - (rect.left + rect.width / 2);
+    const dy = y - (rect.top + rect.height / 2);
+    const r = rect.width / 2;
+    return dx * dx + dy * dy <= r * r;
+  };
+
+  const endDrag = useCallback(() => {
+    dragRef.current = null;
+    if (ghostRef.current) ghostRef.current.style.display = "none";
+    setDropReady(false);
+  }, []);
+
+  const drag = {
+    down(e, s, item) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      dragRef.current = { id: e.pointerId, s, item, x: e.clientX, y: e.clientY, moved: false };
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    },
+    move(e) {
+      const d = dragRef.current;
+      if (!d || d.id !== e.pointerId) return;
+      if (!d.moved) {
+        if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return;
+        d.moved = true;
+        const g = ghostRef.current;
+        if (g) {
+          const img = g.querySelector("img");
+          const src = d.item.photo?.pan || d.item.thumb;
+          img.style.display = src ? "block" : "none";
+          if (src) img.src = src;
+          img.style.filter = d.item.photo?.filter || "";
+          g.querySelector(".ghost-swatch").style.display = src ? "none" : "block";
+          g.querySelector(".ghost-swatch").style.background = d.item.swatch
+            ? `radial-gradient(circle at 35% 30%, ${d.item.swatch[0]} 0 45%, ${d.item.swatch[1]} 100%)`
+            : "#ccc";
+          g.style.display = "flex";
+        }
+      }
+      if (ghostRef.current) ghostRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+      const over = insideBowl(e.clientX, e.clientY);
+      if (over !== dropReady) setDropReady(over);
+    },
+    up(e) {
+      const d = dragRef.current;
+      if (!d || d.id !== e.pointerId) return;
+      if (!d.moved) toggle(d.s, d.item.id);
+      else if (insideBowl(e.clientX, e.clientY)) {
+        const list = sel[d.s.key];
+        const on = d.s.mode === "single" ? list === d.item.id : list.includes(d.item.id);
+        if (!on) toggle(d.s, d.item.id);
+      }
+      endDrag();
+    },
+    cancel: endDrag,
   };
 
   const reset = () => {
@@ -93,14 +158,14 @@ export default function Builder() {
         <aside className="preview">
           <div className="preview-inner">
             <div className="preview-art">
-              <BowlArt sel={resolved} label="Oluşturduğun bowl" />
+              <PhotoBowl ref={bowlRef} ready={dropReady} sel={resolved} label="Oluşturduğun bowl" />
               {resolved.drinks.length > 0 && <DrinkBadge count={resolved.drinks.length} />}
             </div>
             <div className="preview-meta">
               <div className="p-step">{step < SUMMARY ? `Adım ${step + 1}/${STEPS.length} · ${current.short}` : "Sipariş özeti"}</div>
               <div className="p-total" aria-live="polite">{fmt(total)}</div>
               <div className="p-break">
-                {resolved.base ? resolved.base.name : "Baz seçilmedi"}
+                {resolved.base ? resolved.base.name : "Taban seçilmedi"}
                 {resolved.protein ? ` · ${resolved.protein.name}` : ""}
                 {sel.mezes.length > 0 && ` · ${sel.mezes.length}/3 meze`}
               </div>
@@ -124,7 +189,7 @@ export default function Builder() {
 
         <div className="b-body">
           {step < SUMMARY ? (
-            <StepView step={current} sel={sel} onToggle={(id) => toggle(current, id)} />
+            <StepView step={current} sel={sel} onToggle={(id) => toggle(current, id)} drag={drag} />
           ) : (
             <Summary resolved={resolved} bowlPrice={bowlPrice} total={total} prep={prep} onEdit={go} />
           )}
@@ -144,12 +209,17 @@ export default function Builder() {
         </div>
       </div>
 
+      <div ref={ghostRef} className="drag-ghost" aria-hidden="true">
+        <img alt="" draggable={false} />
+        <span className="ghost-swatch" />
+      </div>
+
       {order && <OrderSheet order={order} resolved={resolved} total={total} prep={prep} onClose={() => setOrder(null)} onNew={reset} />}
     </section>
   );
 }
 
-function StepView({ step, sel, onToggle }) {
+function StepView({ step, sel, onToggle, drag }) {
   const chosen = sel[step.key];
   const isOn = (id) => (step.mode === "single" ? chosen === id : chosen.includes(id));
   const full = step.max && chosen.length >= step.max;
@@ -162,7 +232,13 @@ function StepView({ step, sel, onToggle }) {
       disabled={!isOn(item.id) && full}
       mode={step.mode}
       priceStyle={step.priceStyle}
-      onClick={() => onToggle(item.id)}
+      onToggle={() => onToggle(item.id)}
+      drag={step.groups ? null : {
+        onPointerDown: (e) => drag.down(e, step, item),
+        onPointerMove: drag.move,
+        onPointerUp: drag.up,
+        onPointerCancel: drag.cancel,
+      }}
     />
   );
 
@@ -174,6 +250,7 @@ function StepView({ step, sel, onToggle }) {
           {step.hint}
           {step.max && <span className="count"> · {chosen.length}/{step.max}</span>}
         </p>
+        {!step.groups && <p className="drag-hint">Dokunarak seç ya da kaseye sürükle.</p>}
       </div>
       {step.groups ? (
         step.groups.map((g) => (
@@ -189,7 +266,8 @@ function StepView({ step, sel, onToggle }) {
   );
 }
 
-function Option({ item, on, disabled, mode, priceStyle, onClick }) {
+function Option({ item, on, disabled, mode, priceStyle, onToggle, drag }) {
+  const thumb = item.photo?.pan || item.thumb;
   const sub = [item.en, item.note].filter(Boolean).join(" · ");
   let price = null;
   if (priceStyle === "plain") price = fmt(item.price);
@@ -197,8 +275,21 @@ function Option({ item, on, disabled, mode, priceStyle, onClick }) {
   else if (priceStyle === "included") price = "Dahil";
 
   return (
-    <button type="button" className={`opt${on ? " on" : ""}`} aria-pressed={on} disabled={disabled} onClick={onClick}>
-      {item.swatch && (
+    <button
+      type="button"
+      className={`opt${on ? " on" : ""}${thumb ? " has-thumb" : ""}`}
+      aria-pressed={on}
+      disabled={disabled}
+      draggable={false}
+      {...(drag || {})}
+      // Dokunma/fare seçimi pointer olaylarıyla yapılır; klavye (Enter/Boşluk) için onClick.
+      onClick={drag ? (e) => e.detail === 0 && onToggle() : onToggle}
+    >
+      {thumb ? (
+        <span className="opt-thumb">
+          <img src={thumb} alt="" draggable={false} loading="lazy" style={item.photo?.filter ? { filter: item.photo.filter } : undefined} />
+        </span>
+      ) : item.swatch && (
         <span className="swatch" style={{ background: `radial-gradient(circle at 35% 30%, ${item.swatch[0]} 0 45%, ${item.swatch[1]} 100%)` }} />
       )}
       <span className="opt-text">
@@ -233,11 +324,11 @@ function Summary({ resolved, bowlPrice, total, prep, onEdit }) {
       </div>
 
       <div className="summary-art">
-        <BowlArt sel={resolved} label="Bowl'unun son hali" />
+        <PhotoBowl sel={resolved} label="Bowl'unun son hali" />
       </div>
 
       <div className="sum">
-        <SumSec title="Baz" onEdit={() => onEdit(0)}>{priced([resolved.base])}</SumSec>
+        <SumSec title="Taban" onEdit={() => onEdit(0)}>{priced([resolved.base])}</SumSec>
         <SumSec title="Meze · dahil" onEdit={() => onEdit(1)}>{names(resolved.mezes)}</SumSec>
         <SumSec title="Protein" onEdit={() => onEdit(2)}>
           {priced([resolved.protein])}
@@ -248,12 +339,11 @@ function Summary({ resolved, bowlPrice, total, prep, onEdit }) {
         </SumSec>
         <SumSec title="Garnitür" onEdit={() => onEdit(4)}>{names(resolved.garnish)}</SumSec>
         <SumSec title="Sos" onEdit={() => onEdit(5)}>{names(resolved.sauces)}</SumSec>
-        <SumSec title="Baharat" onEdit={() => onEdit(6)}>{names(resolved.spices)}</SumSec>
         <div className="sum-sub">
           <span>Bowl</span>
           <span>{fmt(bowlPrice)}</span>
         </div>
-        <SumSec title="İçecek" onEdit={() => onEdit(7)}>
+        <SumSec title="İçecek" onEdit={() => onEdit(6)}>
           {resolved.drinks.length ? priced(resolved.drinks) : <div className="sum-empty">Eklenmedi</div>}
         </SumSec>
         <div className="sum-total">
@@ -284,7 +374,7 @@ function OrderSheet({ order, resolved, total, prep, onClose, onNew }) {
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="order-title" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-art">
-          <BowlArt sel={resolved} label="Siparişin" />
+          <PhotoBowl sel={resolved} label="Siparişin" />
         </div>
         <p className="eyebrow">Sipariş no</p>
         <div className="code">#{order.code}</div>

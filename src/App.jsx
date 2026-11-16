@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Menu from "./components/Menu";
 import Builder from "./components/Builder";
+import { BowlFilters } from "./components/bowl/PhotoBowl";
 import { PRICE_VALID_DATE } from "./data/menu";
 
 const tabFromHash = () => (window.location.hash === "#bowl" ? "bowl" : "menu");
@@ -63,6 +64,8 @@ export default function App() {
           <Builder />
         </div>
       </main>
+
+      <BowlFilters />
 
       <footer className={`foot${tab === "bowl" ? " with-bar" : ""}`}>
         <div className="wrap">
