@@ -1,0 +1,323 @@
+import { useState } from "react";
+import BowlArt from "./BowlArt";
+import { bases, mezes, proteins, extras, garnishes, sauces, spices, drinkGroups, allDrinks, findIn } from "../data/menu";
+import { fmt, sum } from "../lib/format";
+
+const STEPS = [
+  { key: "base", short: "Baz", title: "Bazını seç", hint: "1 seçim · bowl fiyatını belirler, 3 meze dahil", mode: "single", items: bases, priceStyle: "plain" },
+  { key: "mezes", short: "Meze", title: "Mezeni seç", hint: "3 seçim · fiyata dahil", mode: "multi", items: mezes, min: 3, max: 3, priceStyle: "included" },
+  { key: "protein", short: "Protein", title: "Proteinini seç", hint: "1 seçim · fiyata eklenir", mode: "single", items: proteins, priceStyle: "plus" },
+  { key: "extras", short: "Extra", title: "Extra ekle", hint: "İsteğe bağlı · fiyata eklenir", mode: "multi", items: extras, priceStyle: "plus" },
+  { key: "garnish", short: "Garnitür", title: "Garnitür ekle", hint: "İsteğe bağlı · ücretsiz", mode: "multi", items: garnishes, priceStyle: "none" },
+  { key: "sauces", short: "Sos", title: "Sosla tatlandır", hint: "İsteğe bağlı · ücretsiz", mode: "multi", items: sauces, priceStyle: "none" },
+  { key: "spices", short: "Baharat", title: "Baharat ekle", hint: "İsteğe bağlı · ücretsiz", mode: "multi", items: spices, priceStyle: "none" },
+  { key: "drinks", short: "İçecek", title: "İçecek ekle", hint: "İsteğe bağlı · birden fazla seçebilirsin", mode: "multi", groups: drinkGroups, priceStyle: "plus" },
+];
+const SUMMARY = STEPS.length;
+const EMPTY = { base: null, mezes: [], protein: null, extras: [], garnish: [], sauces: [], spices: [], drinks: [] };
+
+const isDone = (step, sel) => {
+  if (step.mode === "single") return sel[step.key] != null;
+  if (step.min) return sel[step.key].length >= step.min;
+  return true;
+};
+
+export default function Builder() {
+  const [sel, setSel] = useState(EMPTY);
+  const [step, setStep] = useState(0);
+  const [order, setOrder] = useState(null);
+
+  const resolved = {
+    base: findIn(bases, sel.base),
+    mezes: sel.mezes.map((id) => findIn(mezes, id)),
+    protein: findIn(proteins, sel.protein),
+    extras: sel.extras.map((id) => findIn(extras, id)),
+    garnish: sel.garnish.map((id) => findIn(garnishes, id)),
+    sauces: sel.sauces.map((id) => findIn(sauces, id)),
+    spices: sel.spices.map((id) => findIn(spices, id)),
+    drinks: sel.drinks.map((id) => findIn(allDrinks, id)),
+  };
+  const bowlPrice = (resolved.base?.price || 0) + (resolved.protein?.price || 0) + sum(resolved.extras);
+  const total = bowlPrice + sum(resolved.drinks);
+  const prep = resolved.protein?.prep;
+
+  const canReach = (i) => STEPS.slice(0, i).every((s) => isDone(s, sel));
+  const current = STEPS[step];
+
+  const go = (i) => {
+    setStep(i);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const toggle = (s, id) => {
+    setSel((prev) => {
+      if (s.mode === "single") return { ...prev, [s.key]: id };
+      const list = prev[s.key];
+      if (list.includes(id)) return { ...prev, [s.key]: list.filter((x) => x !== id) };
+      if (s.max && list.length >= s.max) return prev;
+      return { ...prev, [s.key]: [...list, id] };
+    });
+  };
+
+  const reset = () => {
+    setSel(EMPTY);
+    setOrder(null);
+    go(0);
+  };
+
+  let primaryLabel = "Devam et";
+  let primaryDisabled = false;
+  if (step < SUMMARY) {
+    const done = isDone(current, sel);
+    const picked = current.mode === "single" ? (sel[current.key] ? 1 : 0) : sel[current.key].length;
+    if (!done) {
+      primaryDisabled = true;
+      primaryLabel = current.min ? `${picked}/${current.min} meze seçildi` : "Bir seçim yap";
+    } else if (step === SUMMARY - 1) {
+      primaryLabel = "Özeti gör";
+    } else if (picked === 0) {
+      primaryLabel = "Atla";
+    }
+  } else {
+    primaryLabel = `Siparişi onayla · ${fmt(total)}`;
+  }
+
+  const onPrimary = () => {
+    if (step < SUMMARY) return go(step + 1);
+    setOrder({ code: Math.floor(100 + Math.random() * 900) });
+  };
+
+  return (
+    <section className="builder">
+      <div className="wrap b-layout">
+        <aside className="preview">
+          <div className="preview-inner">
+            <div className="preview-art">
+              <BowlArt sel={resolved} label="Oluşturduğun bowl" />
+              {resolved.drinks.length > 0 && <DrinkBadge count={resolved.drinks.length} />}
+            </div>
+            <div className="preview-meta">
+              <div className="p-step">{step < SUMMARY ? `Adım ${step + 1}/${STEPS.length} · ${current.short}` : "Sipariş özeti"}</div>
+              <div className="p-total" aria-live="polite">{fmt(total)}</div>
+              <div className="p-break">
+                {resolved.base ? resolved.base.name : "Baz seçilmedi"}
+                {resolved.protein ? ` · ${resolved.protein.name}` : ""}
+                {sel.mezes.length > 0 && ` · ${sel.mezes.length}/3 meze`}
+              </div>
+              {prep && <div className="tag prep p-prep">+{prep} dk hazırlık</div>}
+            </div>
+          </div>
+          <div className="progress" role="list">
+            {STEPS.map((s, i) => (
+              <button
+                key={s.key}
+                type="button"
+                role="listitem"
+                className={i === step ? "current" : isDone(s, sel) && canReach(i) && i < step ? "done" : ""}
+                disabled={!canReach(i)}
+                aria-label={`Adım ${i + 1}: ${s.short}`}
+                onClick={() => go(i)}
+              />
+            ))}
+          </div>
+        </aside>
+
+        <div className="b-body">
+          {step < SUMMARY ? (
+            <StepView step={current} sel={sel} onToggle={(id) => toggle(current, id)} />
+          ) : (
+            <Summary resolved={resolved} bowlPrice={bowlPrice} total={total} prep={prep} onEdit={go} />
+          )}
+        </div>
+      </div>
+
+      <div className="actionbar">
+        <div className="wrap actionbar-inner">
+          {step > 0 && (
+            <button type="button" className="btn ghost" onClick={() => go(step - 1)}>
+              Geri
+            </button>
+          )}
+          <button type="button" className="btn primary grow" disabled={primaryDisabled} onClick={onPrimary}>
+            {primaryLabel}
+          </button>
+        </div>
+      </div>
+
+      {order && <OrderSheet order={order} resolved={resolved} total={total} prep={prep} onClose={() => setOrder(null)} onNew={reset} />}
+    </section>
+  );
+}
+
+function StepView({ step, sel, onToggle }) {
+  const chosen = sel[step.key];
+  const isOn = (id) => (step.mode === "single" ? chosen === id : chosen.includes(id));
+  const full = step.max && chosen.length >= step.max;
+
+  const renderOpt = (item) => (
+    <Option
+      key={item.id}
+      item={item}
+      on={isOn(item.id)}
+      disabled={!isOn(item.id) && full}
+      mode={step.mode}
+      priceStyle={step.priceStyle}
+      onClick={() => onToggle(item.id)}
+    />
+  );
+
+  return (
+    <div className="step" key={step.key}>
+      <div className="step-head">
+        <h2>{step.title}</h2>
+        <p>
+          {step.hint}
+          {step.max && <span className="count"> · {chosen.length}/{step.max}</span>}
+        </p>
+      </div>
+      {step.groups ? (
+        step.groups.map((g) => (
+          <div className="opt-group" key={g.id}>
+            <h3>{g.title}</h3>
+            <div className="opts">{g.items.map((it) => renderOpt({ ...it, name: g.prefix ? `${g.prefix} ${it.name}` : it.name, en: it.serving ? `${it.sub} · ${it.serving} · ${it.detail}` : it.detail }))}</div>
+          </div>
+        ))
+      ) : (
+        <div className="opts">{step.items.map(renderOpt)}</div>
+      )}
+    </div>
+  );
+}
+
+function Option({ item, on, disabled, mode, priceStyle, onClick }) {
+  const sub = [item.en, item.note].filter(Boolean).join(" · ");
+  let price = null;
+  if (priceStyle === "plain") price = fmt(item.price);
+  else if (priceStyle === "plus") price = `+${fmt(item.price)}`;
+  else if (priceStyle === "included") price = "Dahil";
+
+  return (
+    <button type="button" className={`opt${on ? " on" : ""}`} aria-pressed={on} disabled={disabled} onClick={onClick}>
+      {item.swatch && (
+        <span className="swatch" style={{ background: `radial-gradient(circle at 35% 30%, ${item.swatch[0]} 0 45%, ${item.swatch[1]} 100%)` }} />
+      )}
+      <span className="opt-text">
+        <span className="opt-name">
+          {item.name}
+          {item.isNew && <span className="tag new">Yeni</span>}
+        </span>
+        {sub && <span className="opt-sub">{sub}</span>}
+        {item.prep && <span className="tag prep">+{item.prep} dk hazırlık</span>}
+      </span>
+      {price && <span className={`opt-price${priceStyle === "included" ? " muted" : ""}`}>{price}</span>}
+      <span className={`opt-check${mode === "multi" ? " box" : ""}`} aria-hidden="true" />
+    </button>
+  );
+}
+
+function Summary({ resolved, bowlPrice, total, prep, onEdit }) {
+  const priced = (items) =>
+    items.map((it) => (
+      <div className="sum-line" key={it.id}>
+        <span>{it.label || it.name}</span>
+        <span>{fmt(it.price)}</span>
+      </div>
+    ));
+  const names = (items) => (items.length ? <div className="sum-names">{items.map((i) => i.name).join(", ")}</div> : <div className="sum-empty">Eklenmedi</div>);
+
+  return (
+    <div className="step">
+      <div className="step-head">
+        <h2>Sipariş özeti</h2>
+        <p>Kontrol et, istersen herhangi bir adımı düzenle.</p>
+      </div>
+
+      <div className="summary-art">
+        <BowlArt sel={resolved} label="Bowl'unun son hali" />
+      </div>
+
+      <div className="sum">
+        <SumSec title="Baz" onEdit={() => onEdit(0)}>{priced([resolved.base])}</SumSec>
+        <SumSec title="Meze · dahil" onEdit={() => onEdit(1)}>{names(resolved.mezes)}</SumSec>
+        <SumSec title="Protein" onEdit={() => onEdit(2)}>
+          {priced([resolved.protein])}
+          {prep && <div className="sum-note">+{prep} dk hazırlık süresi</div>}
+        </SumSec>
+        <SumSec title="Extra" onEdit={() => onEdit(3)}>
+          {resolved.extras.length ? priced(resolved.extras) : <div className="sum-empty">Eklenmedi</div>}
+        </SumSec>
+        <SumSec title="Garnitür" onEdit={() => onEdit(4)}>{names(resolved.garnish)}</SumSec>
+        <SumSec title="Sos" onEdit={() => onEdit(5)}>{names(resolved.sauces)}</SumSec>
+        <SumSec title="Baharat" onEdit={() => onEdit(6)}>{names(resolved.spices)}</SumSec>
+        <div className="sum-sub">
+          <span>Bowl</span>
+          <span>{fmt(bowlPrice)}</span>
+        </div>
+        <SumSec title="İçecek" onEdit={() => onEdit(7)}>
+          {resolved.drinks.length ? priced(resolved.drinks) : <div className="sum-empty">Eklenmedi</div>}
+        </SumSec>
+        <div className="sum-total">
+          <span>Toplam</span>
+          <strong>{fmt(total)}</strong>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SumSec({ title, onEdit, children }) {
+  return (
+    <div className="sum-sec">
+      <div className="sum-title">
+        <span>{title}</span>
+        <button type="button" className="link" onClick={onEdit}>
+          Düzenle
+        </button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function OrderSheet({ order, resolved, total, prep, onClose, onNew }) {
+  return (
+    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="order-title" onClick={onClose}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-art">
+          <BowlArt sel={resolved} label="Siparişin" />
+        </div>
+        <p className="eyebrow">Sipariş no</p>
+        <div className="code">#{order.code}</div>
+        <h2 id="order-title">Bowl'un hazır!</h2>
+        <p className="muted">
+          {resolved.base?.name} · {resolved.protein?.name}
+          {resolved.drinks.length > 0 && ` · ${resolved.drinks.length} içecek`}
+          <br />
+          Toplam <strong>{fmt(total)}</strong>
+          {prep ? ` · +${prep} dk hazırlık` : ""}
+        </p>
+        <p className="demo-note">Bu ekranı garsona gösterebilirsin. Örnek site olduğu için sipariş bir yere iletilmez.</p>
+        <div className="sheet-actions">
+          <button type="button" className="btn ghost" onClick={onClose}>
+            Kapat
+          </button>
+          <button type="button" className="btn primary grow" onClick={onNew}>
+            Yeni bowl oluştur
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DrinkBadge({ count }) {
+  return (
+    <span className="drink-badge" aria-label={`${count} içecek`}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M6 3h12l-1.6 17.2a2 2 0 0 1-2 1.8H9.6a2 2 0 0 1-2-1.8z" fill="#fff" fillOpacity=".25" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M7 9h10" stroke="currentColor" strokeWidth="1.8" />
+      </svg>
+      {count}
+    </span>
+  );
+}

@@ -18,7 +18,8 @@ export default defineConfig({
   define: {
     __LAN_HOST__: JSON.stringify(lanAddress()),
   },
-  // host: true → aynı Wi-Fi'deki telefonlar http://<bilgisayar-ip>:3000 ile açabilir.
-  server: { host: true, port: 3000 },
-  preview: { port: 3000 },
+  // host: true → aynı Wi-Fi'deki telefonlar http://<bilgisayar-ip>:3002 ile açabilir.
+  // (3000 ve 3001 bu bilgisayarda başka projelerce kullanılıyor.)
+  server: { host: true, port: 3002 },
+  preview: { host: true, port: 3002 },
 });
