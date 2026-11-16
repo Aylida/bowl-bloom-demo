@@ -677,10 +677,15 @@ body { font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
 .qr-print-code { border-color: #3a481c; border-radius: 0; }
 .qr-print-text, .qr-print-url { color: #5d6152; }
 
-/* Büyük başlıklar ve tutarlar: işletme adıyla aynı İtalyan serif (Bodoni) */
-.step-head h2, .p-total, .sum-total strong, .code, .sheet h2, .qr-page-head h1 {
-  font-family: "Bodoni Moda", "Didot", Georgia, serif; font-variation-settings: normal;
-  font-style: italic; font-weight: 500; text-transform: none; letter-spacing: -.01em;
+/* Büyük başlıklar: işletme adıyla aynı el yazısı (Yellowtail); tutarlar düz ve okunaklı */
+.step-head h2, .sheet h2, .qr-page-head h1 {
+  font-family: "Yellowtail", "Brush Script MT", cursive; font-variation-settings: normal;
+  font-weight: 400; text-transform: none; letter-spacing: 0;
 }
-.step-head h2 { font-size: 36px; }
-.p-total { font-style: normal; font-size: 40px; }
+.step-head h2 { font-size: 42px; line-height: 1.1; }
+.sheet h2 { font-size: 34px; }
+.p-total, .sum-total strong, .code {
+  font-family: "Archivo", system-ui, sans-serif; font-variation-settings: normal;
+  font-weight: 700; text-transform: none; letter-spacing: -.01em;
+}
+.p-total { font-size: 34px; }
