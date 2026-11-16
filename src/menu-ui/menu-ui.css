@@ -141,3 +141,71 @@
 @media (min-width: 760px) {
   .mu-head { padding: 56px max(var(--mu-pad), calc((100% - 720px) / 2 + var(--mu-pad))) 36px; }
 }
+
+/* ---------- Ana sayfa ---------- */
+.home {
+  position: relative; min-height: 100svh; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--mu-brand); color: #fff;
+  font-family: "Archivo", system-ui, sans-serif;
+}
+.home-photo, .home-photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home-photo img { object-fit: cover; object-position: 50% 70%; display: block; }
+/* Yazının ve butonların okunması için üstte ve altta hafif karartma */
+.home::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(10, 22, 14, .45) 0%, rgba(10, 22, 14, 0) 32%),
+    linear-gradient(0deg, rgba(10, 18, 12, .78) 0%, rgba(10, 18, 12, .35) 22%, rgba(10, 18, 12, 0) 40%);
+}
+.home-top, .home-actions { position: relative; z-index: 1; }
+.home-top { padding: calc(40px + env(safe-area-inset-top)) 24px 0; text-align: center; }
+.home-name {
+  margin: 0;
+  font-variation-settings: "wdth" 70; font-weight: 800;
+  font-size: clamp(52px, 17vw, 120px); line-height: .86; text-transform: uppercase;
+  color: var(--mu-on-brand);
+}
+.home-tagline {
+  margin: 14px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--mu-on-brand); opacity: .9;
+}
+.home-actions {
+  display: grid; gap: 10px;
+  width: 100%; max-width: 460px; margin: 0 auto;
+  padding: 0 20px calc(26px + env(safe-area-inset-bottom));
+}
+.home-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 60px; padding: 0 22px; border-radius: 6px;
+  font-size: 18px; font-weight: 700; text-decoration: none;
+  background: rgba(255, 255, 255, .94); color: var(--mu-brand);
+  transition: transform .12s, background .2s;
+}
+.home-btn.primary { background: var(--mu-brand); color: var(--mu-on-brand); }
+.home-btn:active { transform: scale(.98); }
+.home-btn svg { transition: transform .2s; }
+@media (hover: hover) {
+  .home-btn:hover svg { transform: translateX(4px); }
+  .home-btn:hover { background: #fff; }
+  .home-btn.primary:hover { background: color-mix(in srgb, var(--mu-brand) 85%, #000); }
+}
+@media (min-aspect-ratio: 1/1) {
+  .home-photo img { object-position: 50% 50%; }
+  .home-top { padding-top: 7vh; }
+  .home-actions { grid-template-columns: 1fr 1fr; max-width: 560px; }
+}
+
+/* Telefon: fotoğraf butonların üstünde biter, yemekler butonların altında kalmaz */
+@media (max-aspect-ratio: 1/1) {
+  .home { --home-panel: calc(170px + env(safe-area-inset-bottom)); }
+  .home-photo { bottom: var(--home-panel); height: auto; }
+  .home-photo img { object-position: 50% 100%; }
+  .home::after {
+    background:
+      linear-gradient(180deg, rgba(10, 22, 14, .45) 0%, rgba(10, 22, 14, 0) 30%),
+      linear-gradient(0deg, var(--mu-brand) 0, var(--mu-brand) var(--home-panel), transparent calc(var(--home-panel) + 70px));
+  }
+  .home-btn { background: var(--mu-on-brand); }
+  .home-btn.primary { background: var(--mu-accent); color: #fff; }
+}
