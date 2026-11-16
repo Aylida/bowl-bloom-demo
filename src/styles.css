@@ -102,7 +102,6 @@ h1, h2, h3 { text-wrap: balance; }
   padding: 2px 7px; border-radius: 99px; line-height: 1.4; white-space: nowrap;
 }
 .tag.new { background: var(--bloom); color: #fff; }
-.tag.prep { background: var(--butter); color: #6b5413; text-transform: none; letter-spacing: .01em; font-weight: 750; }
 
 /* ---------- Menü: giriş ---------- */
 
@@ -253,7 +252,6 @@ h1, h2, h3 { text-wrap: balance; }
   font-variant-numeric: tabular-nums; letter-spacing: -.01em;
 }
 .p-break { font-size: 13px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.p-prep { margin-top: 5px; }
 .drink-badge {
   position: absolute; right: -4px; bottom: 2px;
   display: inline-flex; align-items: center; gap: 2px;
@@ -367,7 +365,7 @@ h1, h2, h3 { text-wrap: balance; }
 @media (min-width: 600px) { .modal { place-items: center; } }
 
 @media (min-width: 900px) {
-  .b-layout { grid-template-columns: 360px 1fr; gap: 44px; align-items: start; padding-top: 18px; }
+  .b-layout { grid-template-columns: 420px 1fr; gap: 44px; align-items: start; padding-top: 18px; }
   .preview {
     top: calc(var(--tabs-h) + 14px); margin: 0; padding: 22px;
     background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
@@ -465,13 +463,14 @@ h1, h2, h3 { text-wrap: balance; }
   background: linear-gradient(90deg, rgba(246, 242, 234, 0) 30%, rgba(246, 242, 234, .55) 100%);
 }
 .preview > * { position: relative; }
-.preview-art { width: 124px; padding: 6px 0; }
+.preview-art { width: 172px; padding: 10px 0 6px; }
+@media (max-width: 370px) { .preview-art { width: 146px; } }
 .p-break { color: #4f564b; }
 .p-step { color: #50574c; }
 @media (min-width: 900px) {
   .preview { border: 0; box-shadow: 0 10px 30px rgba(40, 40, 30, .14); }
   .preview::before { background: linear-gradient(180deg, rgba(246, 242, 234, 0) 55%, rgba(255, 253, 248, .75) 100%); border-radius: inherit; }
-  .preview-art { max-width: 280px; padding: 18px 0 8px; }
+  .preview-art { width: 100%; max-width: 340px; padding: 26px 0 14px; }
 }
 
 .hero-art.pbowl-fit { width: 100%; }

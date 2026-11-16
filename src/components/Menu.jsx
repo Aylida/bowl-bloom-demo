@@ -103,7 +103,7 @@ export default function Menu({ active, onBuild }) {
 
         <Section id="m-protein" title="Proteinler" note="Baz fiyatına eklenir">
           {proteins.map((p) => (
-            <Row key={p.id} name={p.name} sub={p.en} price={p.price} isNew={p.isNew} prep={p.prep} />
+            <Row key={p.id} name={p.name} sub={p.en} price={p.price} isNew={p.isNew} />
           ))}
         </Section>
 
@@ -173,7 +173,7 @@ function Section({ id, title, note, small, children }) {
   );
 }
 
-function Row({ name, sub, price, isNew, prep }) {
+function Row({ name, sub, price, isNew }) {
   return (
     <div className="row">
       <div className="row-main">
@@ -181,10 +181,9 @@ function Row({ name, sub, price, isNew, prep }) {
           {name}
           {isNew && <span className="tag new">Yeni</span>}
         </div>
-        {(sub || prep) && (
+        {sub && (
           <div className="row-sub">
             {sub}
-            {prep && <span className="tag prep">+{prep} dk hazırlık</span>}
           </div>
         )}
       </div>

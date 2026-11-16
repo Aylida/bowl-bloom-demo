@@ -43,7 +43,6 @@ export default function Builder() {
   };
   const bowlPrice = (resolved.base?.price || 0) + (resolved.protein?.price || 0) + sum(resolved.extras);
   const total = bowlPrice + sum(resolved.drinks);
-  const prep = resolved.protein?.prep;
 
   const canReach = (i) => STEPS.slice(0, i).every((s) => isDone(s, sel));
   const current = STEPS[step];
@@ -169,7 +168,6 @@ export default function Builder() {
                 {resolved.protein ? ` · ${resolved.protein.name}` : ""}
                 {sel.mezes.length > 0 && ` · ${sel.mezes.length}/3 meze`}
               </div>
-              {prep && <div className="tag prep p-prep">+{prep} dk hazırlık</div>}
             </div>
           </div>
           <div className="progress" role="list">
@@ -191,7 +189,7 @@ export default function Builder() {
           {step < SUMMARY ? (
             <StepView step={current} sel={sel} onToggle={(id) => toggle(current, id)} drag={drag} />
           ) : (
-            <Summary resolved={resolved} bowlPrice={bowlPrice} total={total} prep={prep} onEdit={go} />
+            <Summary resolved={resolved} bowlPrice={bowlPrice} total={total} onEdit={go} />
           )}
         </div>
       </div>
@@ -214,7 +212,7 @@ export default function Builder() {
         <span className="ghost-swatch" />
       </div>
 
-      {order && <OrderSheet order={order} resolved={resolved} total={total} prep={prep} onClose={() => setOrder(null)} onNew={reset} />}
+      {order && <OrderSheet order={order} resolved={resolved} total={total} onClose={() => setOrder(null)} onNew={reset} />}
     </section>
   );
 }
@@ -298,7 +296,6 @@ function Option({ item, on, disabled, mode, priceStyle, onToggle, drag }) {
           {item.isNew && <span className="tag new">Yeni</span>}
         </span>
         {sub && <span className="opt-sub">{sub}</span>}
-        {item.prep && <span className="tag prep">+{item.prep} dk hazırlık</span>}
       </span>
       {price && <span className={`opt-price${priceStyle === "included" ? " muted" : ""}`}>{price}</span>}
       <span className={`opt-check${mode === "multi" ? " box" : ""}`} aria-hidden="true" />
@@ -306,7 +303,7 @@ function Option({ item, on, disabled, mode, priceStyle, onToggle, drag }) {
   );
 }
 
-function Summary({ resolved, bowlPrice, total, prep, onEdit }) {
+function Summary({ resolved, bowlPrice, total, onEdit }) {
   const priced = (items) =>
     items.map((it) => (
       <div className="sum-line" key={it.id}>
@@ -332,7 +329,6 @@ function Summary({ resolved, bowlPrice, total, prep, onEdit }) {
         <SumSec title="Meze · dahil" onEdit={() => onEdit(1)}>{names(resolved.mezes)}</SumSec>
         <SumSec title="Protein" onEdit={() => onEdit(2)}>
           {priced([resolved.protein])}
-          {prep && <div className="sum-note">+{prep} dk hazırlık süresi</div>}
         </SumSec>
         <SumSec title="Extra" onEdit={() => onEdit(3)}>
           {resolved.extras.length ? priced(resolved.extras) : <div className="sum-empty">Eklenmedi</div>}
@@ -369,7 +365,7 @@ function SumSec({ title, onEdit, children }) {
   );
 }
 
-function OrderSheet({ order, resolved, total, prep, onClose, onNew }) {
+function OrderSheet({ order, resolved, total, onClose, onNew }) {
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="order-title" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
@@ -384,7 +380,6 @@ function OrderSheet({ order, resolved, total, prep, onClose, onNew }) {
           {resolved.drinks.length > 0 && ` · ${resolved.drinks.length} içecek`}
           <br />
           Toplam <strong>{fmt(total)}</strong>
-          {prep ? ` · +${prep} dk hazırlık` : ""}
         </p>
         <p className="demo-note">Bu ekranı garsona gösterebilirsin. Örnek site olduğu için sipariş bir yere iletilmez.</p>
         <div className="sheet-actions">

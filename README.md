@@ -14,9 +14,9 @@ Malzemeler dokunarak seçilir ya da kaseye sürüklenip bırakılır.
 
 ### Hilal Polat'ın bowl-bloom projesinden alınanlar
 
-Bowl oluşturucunun malzemeleri, fiyatları ve görselleri Hilal Polat'ın `bowl-bloom` projesinden:
+Bowl oluşturucunun malzemeleri ve görselleri Hilal Polat'ın `bowl-bloom` projesinden:
 
-- `src/data/bowlIngredients.js`: malzemeler ve fiyatlar (onun `src/data/ingredients.js` dosyası)
+- `src/data/bowlIngredients.js`: malzemeler (onun `src/data/ingredients.js` dosyası). Fiyatlar Bowl Bloom menüsünden; menüde olmayanlar tahmini
 - `src/components/bowl/BowlCluster.jsx`, `bowlLayout.js`, `SaucePour.jsx`: kasedeki yerleşim, düşme ve sos dökme animasyonları
 - `public/assets/`: seramik kase, çelik tezgâh, malzeme ve gastronom fotoğrafları
 - Garnitür adımı onun tohum görsellerini (susam, siyah susam, chia, ayçekirdeği) kullanır. Onun malzemeleri arasında baharat olmadığı için baharat adımı yok.

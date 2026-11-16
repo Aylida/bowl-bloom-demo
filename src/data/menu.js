@@ -32,12 +32,12 @@ export const proteins = [
     art: { kind: "doner", colors: ["#a8673c", "#bd7a48", "#8f5530", "#c98d58"] } },
   { id: "firin-tavuk", name: "Taze Baharatlı Fırın Tavuk", en: "Roasted Chicken w/ Fresh Herbs", price: 294, swatch: ["#e3b475", "#b07a3e"],
     art: { kind: "chunks", colors: ["#d9a463", "#c98f4e", "#e3b475"], specks: ["#4f8a3a", "#2f6a2a"] } },
-  { id: "somon", name: "Fırın Somon", en: "Baked Salmon", price: 442, prep: 20, isNew: true, swatch: ["#f6a07a", "#d9643a"],
+  { id: "somon", name: "Fırın Somon", en: "Baked Salmon", price: 442, isNew: true, swatch: ["#f6a07a", "#d9643a"],
     art: { kind: "salmon" } },
-  { id: "falafel", name: "Falafel", price: 238, prep: 4, swatch: ["#a8763a", "#6b4219"], art: { kind: "falafel" } },
-  { id: "keci", name: "Kızarmış Keçi Peyniri", en: "Grilled Goat Cheese", price: 258, prep: 4, swatch: ["#fbf4e2", "#c79a5a"],
+  { id: "falafel", name: "Falafel", price: 238, swatch: ["#a8763a", "#6b4219"], art: { kind: "falafel" } },
+  { id: "keci", name: "Kızarmış Keçi Peyniri", en: "Grilled Goat Cheese", price: 258, swatch: ["#fbf4e2", "#c79a5a"],
     art: { kind: "cheese" } },
-  { id: "kofte", name: "Kızarmış Çıtır Köfte", en: "Crispy Fried Meatballs", price: 278, prep: 4, swatch: ["#a35a2e", "#5e2a16"],
+  { id: "kofte", name: "Kızarmış Çıtır Köfte", en: "Crispy Fried Meatballs", price: 278, swatch: ["#a35a2e", "#5e2a16"],
     art: { kind: "meatball" } },
 ];
 
