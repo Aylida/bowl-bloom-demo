@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import PhotoBowl from "./bowl/PhotoBowl";
 import { drinkGroups, allDrinks, findIn } from "../data/menu";
 import { bowlBases, bowlMezes, bowlProteins, bowlToppings, bowlGarnishes, bowlSauces } from "../data/bowlIngredients";
@@ -73,50 +73,108 @@ export default function Builder() {
     return dx * dx + dy * dy <= r * r;
   };
 
+  // Telefonda: kısa basılı tutunca malzeme "kalkar", sonra kaseye sürüklenir.
+  // Basılı tutmadan kaydırmak sayfayı kaydırır. Farede: tutup çekmek yeterli.
+  const LONG_PRESS_MS = 170;
+
   const endDrag = useCallback(() => {
+    const d = dragRef.current;
+    if (d) {
+      clearTimeout(d.timer);
+      d.el?.classList.remove("is-lifted");
+    }
     dragRef.current = null;
+    document.body.classList.remove("is-dragging");
     if (ghostRef.current) ghostRef.current.style.display = "none";
     setDropReady(false);
   }, []);
 
+  // Sürüklerken sayfa kaymasın (dokunmatik ekran).
+  useEffect(() => {
+    const block = (e) => {
+      if (dragRef.current?.mode === "drag" && e.cancelable) e.preventDefault();
+    };
+    document.addEventListener("touchmove", block, { passive: false });
+    return () => document.removeEventListener("touchmove", block);
+  }, []);
+
+  const placeGhost = (x, y) => {
+    if (ghostRef.current) ghostRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+  };
+
+  const startDrag = (d) => {
+    d.mode = "drag";
+    d.el?.classList.add("is-lifted");
+    document.body.classList.add("is-dragging");
+    navigator.vibrate?.(12);
+    const g = ghostRef.current;
+    if (!g) return;
+    const img = g.querySelector("img");
+    const src = d.item.photo?.pan || d.item.thumb;
+    img.style.display = src ? "block" : "none";
+    if (src) img.src = src;
+    const sw = g.querySelector(".ghost-swatch");
+    sw.style.display = src ? "none" : "block";
+    sw.style.background = d.item.swatch
+      ? `radial-gradient(circle at 35% 30%, ${d.item.swatch[0]} 0 45%, ${d.item.swatch[1]} 100%)`
+      : "#ccc";
+    placeGhost(d.lastX, d.lastY);
+    g.style.display = "flex";
+  };
+
+  const bounceBowl = () => {
+    const el = bowlRef.current;
+    if (!el) return;
+    el.classList.remove("is-bounce");
+    void el.offsetWidth; // animasyonu yeniden başlat
+    el.classList.add("is-bounce");
+  };
+
   const drag = {
     down(e, s, item) {
       if (e.pointerType === "mouse" && e.button !== 0) return;
-      dragRef.current = { id: e.pointerId, s, item, x: e.clientX, y: e.clientY, moved: false };
-      e.currentTarget.setPointerCapture?.(e.pointerId);
+      endDrag();
+      const d = {
+        id: e.pointerId, s, item, el: e.currentTarget, touch: e.pointerType !== "mouse",
+        x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, mode: "pending",
+      };
+      dragRef.current = d;
+      if (d.touch) {
+        d.timer = setTimeout(() => dragRef.current === d && d.mode === "pending" && startDrag(d), LONG_PRESS_MS);
+      } else {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      }
     },
     move(e) {
       const d = dragRef.current;
       if (!d || d.id !== e.pointerId) return;
-      if (!d.moved) {
-        if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return;
-        d.moved = true;
-        const g = ghostRef.current;
-        if (g) {
-          const img = g.querySelector("img");
-          const src = d.item.photo?.pan || d.item.thumb;
-          img.style.display = src ? "block" : "none";
-          if (src) img.src = src;
-          img.style.filter = d.item.photo?.filter || "";
-          g.querySelector(".ghost-swatch").style.display = src ? "none" : "block";
-          g.querySelector(".ghost-swatch").style.background = d.item.swatch
-            ? `radial-gradient(circle at 35% 30%, ${d.item.swatch[0]} 0 45%, ${d.item.swatch[1]} 100%)`
-            : "#ccc";
-          g.style.display = "flex";
+      d.lastX = e.clientX;
+      d.lastY = e.clientY;
+      if (d.mode === "pending") {
+        if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+        if (d.touch) {
+          // Basılı tutmadan kaydırdı: sayfa kaysın.
+          clearTimeout(d.timer);
+          d.mode = "scroll";
+          return;
         }
+        startDrag(d);
       }
-      if (ghostRef.current) ghostRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+      if (d.mode !== "drag") return;
+      placeGhost(e.clientX, e.clientY);
       const over = insideBowl(e.clientX, e.clientY);
       if (over !== dropReady) setDropReady(over);
     },
     up(e) {
       const d = dragRef.current;
       if (!d || d.id !== e.pointerId) return;
-      if (!d.moved) toggle(d.s, d.item.id);
-      else if (insideBowl(e.clientX, e.clientY)) {
+      if (d.mode === "pending") toggle(d.s, d.item.id);
+      else if (d.mode === "drag" && insideBowl(e.clientX, e.clientY)) {
         const list = sel[d.s.key];
         const on = d.s.mode === "single" ? list === d.item.id : list.includes(d.item.id);
         if (!on) toggle(d.s, d.item.id);
+        bounceBowl();
+        navigator.vibrate?.(18);
       }
       endDrag();
     },
@@ -248,7 +306,7 @@ function StepView({ step, sel, onToggle, drag }) {
           {step.hint}
           {step.max && <span className="count"> · {chosen.length}/{step.max}</span>}
         </p>
-        {!step.groups && <p className="drag-hint">Dokunarak seç ya da kaseye sürükle.</p>}
+        {!step.groups && <p className="drag-hint">Dokunarak seç ya da basılı tutup kaseye sürükle.</p>}
       </div>
       {step.groups ? (
         step.groups.map((g) => (
@@ -276,10 +334,12 @@ function Option({ item, on, disabled, mode, priceStyle, onToggle, drag }) {
     <button
       type="button"
       className={`opt${on ? " on" : ""}${thumb ? " has-thumb" : ""}`}
+      data-action={on ? (mode === "single" ? "Seçili" : "Çıkar") : mode === "single" ? "Seç" : "Ekle"}
       aria-pressed={on}
       disabled={disabled}
       draggable={false}
       {...(drag || {})}
+      onContextMenu={drag ? (e) => e.preventDefault() : undefined}
       // Dokunma/fare seçimi pointer olaylarıyla yapılır; klavye (Enter/Boşluk) için onClick.
       onClick={drag ? (e) => e.detail === 0 && onToggle() : onToggle}
     >

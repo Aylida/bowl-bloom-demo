@@ -365,7 +365,7 @@ h1, h2, h3 { text-wrap: balance; }
 @media (min-width: 600px) { .modal { place-items: center; } }
 
 @media (min-width: 900px) {
-  .b-layout { grid-template-columns: 420px 1fr; gap: 44px; align-items: start; padding-top: 18px; }
+  .b-layout { grid-template-columns: 430px 1fr; gap: 36px; align-items: start; padding-top: 18px; }
   .preview {
     top: calc(var(--tabs-h) + 14px); margin: 0; padding: 22px;
     background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
@@ -463,14 +463,13 @@ h1, h2, h3 { text-wrap: balance; }
   background: linear-gradient(90deg, rgba(246, 242, 234, 0) 30%, rgba(246, 242, 234, .55) 100%);
 }
 .preview > * { position: relative; }
-.preview-art { width: 172px; padding: 10px 0 6px; }
-@media (max-width: 370px) { .preview-art { width: 146px; } }
+.preview-art { width: clamp(168px, 57vw, 260px); padding: 14px 0 8px; }
 .p-break { color: #4f564b; }
 .p-step { color: #50574c; }
 @media (min-width: 900px) {
   .preview { border: 0; box-shadow: 0 10px 30px rgba(40, 40, 30, .14); }
   .preview::before { background: linear-gradient(180deg, rgba(246, 242, 234, 0) 55%, rgba(255, 253, 248, .75) 100%); border-radius: inherit; }
-  .preview-art { width: 100%; max-width: 340px; padding: 26px 0 14px; }
+  .preview-art { width: 100%; max-width: 400px; padding: 30px 0 18px; }
 }
 
 .hero-art.pbowl-fit { width: 100%; }
@@ -480,7 +479,13 @@ h1, h2, h3 { text-wrap: balance; }
 /* Gastronom (tezgâhtaki tepsi) fotoğrafı */
 .opt-thumb { width: 64px; height: 50px; flex: none; display: grid; place-items: center; }
 .opt-thumb img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(40, 35, 25, .18)); }
-.opt { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.opt { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.opt img { -webkit-touch-callout: none; pointer-events: none; }
+.opt.is-lifted { transform: scale(.95); opacity: .45; transition: transform .15s, opacity .15s; }
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+.pbowl-fit.is-bounce .pbowl { animation: bowl-bounce .55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes bowl-bounce { 0% { transform: scale(1); } 35% { transform: scale(1.08, .94); } 65% { transform: scale(.97, 1.03); } 100% { transform: scale(1); } }
+.drag-ghost img { transform: rotate(-6deg) scale(1.05); }
 .drag-hint { font-size: 12.5px !important; margin: -8px 0 14px !important; color: #8a8f84 !important; }
 
 .drag-ghost {
@@ -493,3 +498,48 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Kinoa fotoğrafı yığının çevresini de içeren daha geniş bir kareden alındı (Hilal: bowl-layers.css). */
 .pbowl-base-img.is-quinoa { left: -4.66%; top: -3.79%; width: 109.3%; height: 109.3%; }
+
+/* Fareyle üstüne gelince: kart kalkar, tepsi büyüyüp sallanır, "Ekle" belirir,
+   kase parlayarak malzemeyi bekler. Yalnızca fareli cihazlarda. */
+@media (hover: hover) and (pointer: fine) {
+  .opt:not(:disabled) { cursor: grab; position: relative; }
+  .opt:not(:disabled):hover {
+    transform: translateY(-3px);
+    border-color: #9fbf8a;
+    box-shadow: 0 10px 22px rgba(46, 75, 55, .14);
+  }
+  .opt.on:hover { border-color: var(--green); }
+  .opt-thumb img { transition: transform .35s cubic-bezier(.3, 1.5, .5, 1), filter .3s; }
+  .opt:not(:disabled):hover .opt-thumb img {
+    transform: scale(1.18) rotate(-4deg);
+    filter: drop-shadow(0 8px 8px rgba(40, 35, 25, .25));
+    animation: pan-wiggle 1.2s ease-in-out .35s infinite;
+  }
+  .swatch { transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  .opt:not(:disabled):hover .swatch { transform: scale(1.15); }
+
+  /* "Ekle" / "Çıkar" ipucu: fiyatın yerine kayarak gelir */
+  .opt[data-action]::after {
+    content: attr(data-action);
+    position: absolute; right: 50px; top: 50%;
+    padding: 5px 11px; border-radius: 99px;
+    background: var(--green); color: #fff; font-size: 12.5px; font-weight: 800;
+    opacity: 0; transform: translate(8px, -50%); pointer-events: none;
+    transition: opacity .2s, transform .2s;
+  }
+  .opt.on[data-action]::after { background: #8a8f84; }
+  .opt[data-action]:not(:disabled):hover::after { opacity: 1; transform: translate(0, -50%); }
+  .opt[data-action]:not(:disabled):hover .opt-price { opacity: 0; }
+  .opt-price { transition: opacity .2s; }
+
+  /* Kase, üzerine gelinen malzemeyi bekler gibi parlar ve hafifçe büyür */
+  .preview .pbowl { transition: transform .4s cubic-bezier(.3, 1.4, .5, 1), filter .3s; }
+  .b-layout:has(.opt:not(:disabled):not(.on):hover) .preview .pbowl {
+    transform: scale(1.035);
+    filter: drop-shadow(0 0 18px rgba(139, 189, 98, .55)) drop-shadow(0 12px 12px rgba(30, 30, 28, .28));
+  }
+}
+@keyframes pan-wiggle {
+  0%, 100% { transform: scale(1.18) rotate(-4deg); }
+  50% { transform: scale(1.18) rotate(3deg); }
+}
