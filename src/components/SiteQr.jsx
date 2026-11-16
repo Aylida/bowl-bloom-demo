@@ -3,23 +3,23 @@ import { QRCodeSVG } from "qrcode.react";
 
 /* global __LAN_HOST__ */
 
-// QR'ın açacağı adres:
+// QR'ın açacağı adres (path: "/menu", "/bowl"):
 // 1) VITE_SITE_URL tanımlıysa o (yayındaki adres),
 // 2) bilgisayarda localhost'tan açıldıysa aynı Wi-Fi'deki telefonların açabileceği http://<ip>:<port>,
 // 3) aksi halde sitenin kendi adresi.
-function siteUrl() {
+export function siteUrl(path = "/") {
   const configured = import.meta.env.VITE_SITE_URL;
-  if (configured) return configured;
+  if (configured) return configured.replace(/\/$/, "") + path;
   const { protocol, hostname, port, origin } = window.location;
   const local = hostname === "localhost" || hostname === "127.0.0.1";
   if (local && typeof __LAN_HOST__ !== "undefined" && __LAN_HOST__) {
-    return `${protocol}//${__LAN_HOST__}${port ? `:${port}` : ""}/`;
+    return `${protocol}//${__LAN_HOST__}${port ? `:${port}` : ""}${path}`;
   }
-  return `${origin}/`;
+  return `${origin}${path}`;
 }
 
-export default function SiteQr() {
-  const url = siteUrl();
+export default function SiteQr({ path = "/menu" }) {
+  const url = siteUrl(path);
   const [copied, setCopied] = useState("");
 
   const copy = async () => {
@@ -48,7 +48,7 @@ export default function SiteQr() {
       <div className="qr-copy">
         <p className="eyebrow light">Masadaki QR</p>
         <h2 id="qr-title">Menüyü telefonundan aç</h2>
-        <p>Kameranla okut, menü ve bowl oluşturucu doğrudan açılsın. Arkadaşınla da paylaşabilirsin.</p>
+        <p>Kameranla okut, menü doğrudan açılsın. Arkadaşınla da paylaşabilirsin.</p>
         <code className="qr-url">{url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</code>
         <div className="qr-actions">
           <button type="button" className="btn light" onClick={copy}>

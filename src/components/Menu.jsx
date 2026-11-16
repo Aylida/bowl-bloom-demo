@@ -23,6 +23,7 @@ const HERO_BOWL = {
 };
 
 export default function Menu({ active, onBuild }) {
+  // onBuild yoksa (/menu sayfası) bowl oluşturucuya geçiş gösterilmez.
   const [current, setCurrent] = useState(SECTIONS[0].id);
   const lock = useRef(0);
 
@@ -30,11 +31,11 @@ export default function Menu({ active, onBuild }) {
     if (!active) return;
     const onScroll = () => {
       if (Date.now() < lock.current) return;
-      const offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sticky-h")) || 112;
+      const offset = document.querySelector(".catbar")?.getBoundingClientRect().bottom || 112;
       let cur = SECTIONS[0].id;
       for (const s of SECTIONS) {
         const el = document.getElementById(s.id);
-        if (el && el.getBoundingClientRect().top - offset - 12 <= 0) cur = s.id;
+        if (el && el.getBoundingClientRect().top - offset - 6 <= 0) cur = s.id;
       }
       // Sayfanın en altına inildiyse son kategori seçili görünsün
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
@@ -72,12 +73,14 @@ export default function Menu({ active, onBuild }) {
           Bazını seç, 3 meze ekle, proteinini belirle. Bowl fiyatını baz ve protein belirler; mezeler dahil.
         </p>
         <div className="hero-cta">
+          {onBuild && (
           <button type="button" className="btn accent" onClick={onBuild}>
             Bowl'unu oluştur
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
               <path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
+          )}
           <ol className="how" aria-label="Bowl nasıl oluşur">
             <li><b>1</b> Baz</li>
             <li><b>3</b> Meze</li>
@@ -125,7 +128,7 @@ export default function Menu({ active, onBuild }) {
           </Section>
         ))}
 
-        <SiteQr />
+        <SiteQr path="/menu" />
       </div>
     </div>
   );

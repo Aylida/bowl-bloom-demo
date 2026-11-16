@@ -1,12 +1,63 @@
 import { useEffect, useState } from "react";
 import Menu from "./components/Menu";
 import Builder from "./components/Builder";
+import QrPage from "./components/QrPage";
 import { BowlFilters } from "./components/bowl/PhotoBowl";
 import { PRICE_VALID_DATE } from "./data/menu";
+import Logo from "./components/Logo";
+
+// Sayfalar:
+//   /menu  → yalnızca QR menü (menü QR'ı buraya açılır)
+//   /bowl  → yalnızca bowl oluşturucu (bowl QR'ı buraya açılır)
+//   /qr    → işletme için: iki QR'ı da basılabilir kartlar halinde gösterir
+//   /      → ikisi birlikte, sekmeli
+const route = () => window.location.pathname.replace(/\/+$/, "").split("/")[1] || "";
+
+export default function App() {
+  const page = route();
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("no-tabs", page !== "");
+  }, [page]);
+
+  if (page === "menu") {
+    return (
+      <Shell tag="QR Menü">
+        <Menu active />
+      </Shell>
+    );
+  }
+  if (page === "bowl") {
+    return (
+      <Shell tag="Bowl Oluştur" withBar>
+        <Builder />
+      </Shell>
+    );
+  }
+  if (page === "qr") {
+    return (
+      <Shell tag="QR Kartları">
+        <QrPage />
+      </Shell>
+    );
+  }
+  return <Tabbed />;
+}
+
+function Shell({ tag, withBar = false, children }) {
+  return (
+    <>
+      <Masthead tag={tag} />
+      <main>{children}</main>
+      <BowlFilters />
+      <Footer withBar={withBar} />
+    </>
+  );
+}
 
 const tabFromHash = () => (window.location.hash === "#bowl" ? "bowl" : "menu");
 
-export default function App() {
+function Tabbed() {
   const [tab, setTab] = useState(tabFromHash);
 
   useEffect(() => {
@@ -26,15 +77,7 @@ export default function App() {
 
   return (
     <>
-      <header className="masthead">
-        <div className="wrap">
-          <a className="brand" href="#menu" onClick={() => open("menu")}>
-            <Logo />
-            Bowl Bloom
-          </a>
-          <span className="masthead-tag">Taze bowl & kahve</span>
-        </div>
-      </header>
+      <Masthead tag="Taze bowl & kahve" />
 
       <nav className="tabs" aria-label="Bölümler">
         <div className="wrap">
@@ -66,27 +109,34 @@ export default function App() {
       </main>
 
       <BowlFilters />
-
-      <footer className={`foot${tab === "bowl" ? " with-bar" : ""}`}>
-        <div className="wrap">
-          <p>
-            Fiyat geçerlilik tarihi: <strong>{PRICE_VALID_DATE}</strong>
-          </p>
-          <p className="muted">Bowl Bloom · örnek restoran sitesi</p>
-        </div>
-      </footer>
+      <Footer withBar={tab === "bowl"} />
     </>
   );
 }
 
-function Logo() {
+function Masthead({ tag }) {
   return (
-    <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
-      <circle cx="20" cy="20" r="20" fill="#2e4b37" />
-      <path d="M8 21h24a12 12 0 0 1-24 0z" fill="#f6f2ea" />
-      <ellipse cx="15.5" cy="15" rx="3.2" ry="5.2" transform="rotate(-28 15.5 15)" fill="#e2644a" />
-      <ellipse cx="24.5" cy="15" rx="3.2" ry="5.2" transform="rotate(28 24.5 15)" fill="#f2b84b" />
-      <ellipse cx="20" cy="12.5" rx="3.2" ry="5.6" fill="#9cc56f" />
-    </svg>
+    <header className="masthead">
+      <div className="wrap">
+        <span className="brand">
+          <Logo />
+          Bowl Bloom
+        </span>
+        <span className="masthead-tag">{tag}</span>
+      </div>
+    </header>
+  );
+}
+
+function Footer({ withBar }) {
+  return (
+    <footer className={`foot${withBar ? " with-bar" : ""}`}>
+      <div className="wrap">
+        <p>
+          Fiyat geçerlilik tarihi: <strong>{PRICE_VALID_DATE}</strong>
+        </p>
+        <p className="muted">Bowl Bloom · örnek restoran sitesi</p>
+      </div>
+    </footer>
   );
 }

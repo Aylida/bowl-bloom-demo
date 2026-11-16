@@ -6,8 +6,12 @@ Bowl Bloom için örnek restoran sitesi. Masadaki QR kodla telefondan açılır,
 
 | Adres | Ne var |
 | --- | --- |
-| `/#menu` (varsayılan) | **QR Menü**: kategoriler, yapışkan kategori çubuğu, ₺ fiyatlar, sitenin QR kodu, fiyat geçerlilik tarihi |
-| `/#bowl` | **Bowl Oluştur**: 7 adımlı oluşturucu ve sipariş özeti. Bowl görseli ve toplam fiyat her seçimde güncellenir |
+| `/menu` | **QR Menü** (tek başına): kategoriler, yapışkan kategori çubuğu, ₺ fiyatlar, menünün QR kodu, fiyat geçerlilik tarihi |
+| `/bowl` | **Bowl Oluştur** (tek başına): 7 adımlı oluşturucu ve sipariş özeti |
+| `/qr` | **İşletme için:** iki QR'ı (menü ve bowl) yazdırılabilir masa kartları olarak gösterir |
+| `/` | İkisi birlikte, sekmeli |
+
+Her QR yalnızca kendi sayfasını açar: menü QR'ı `/menu`, bowl QR'ı `/bowl`.
 
 Bowl adımları: Taban (fiyatı belirler) → 3 Meze (dahil) → Protein (+) → Extra (+, en fazla 5) → Garnitür → Sos (en fazla 2) → İçecek → Özet.
 Malzemeler dokunarak seçilir ya da kaseye sürüklenip bırakılır.

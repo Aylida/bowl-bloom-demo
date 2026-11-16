@@ -543,3 +543,33 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; -webkit-user
   0%, 100% { transform: scale(1.18) rotate(-4deg); }
   50% { transform: scale(1.18) rotate(3deg); }
 }
+
+/* Tek başına sayfalar (/menu, /bowl, /qr): sekme çubuğu yok */
+html.no-tabs { --tabs-h: 0px; }
+
+/* /qr: basılabilir masa kartları */
+.qr-page { padding-top: 18px; padding-bottom: 20px; }
+.qr-page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+.qr-page-head h1 { margin: 0 0 4px; font-family: "Fraunces", Georgia, serif; font-size: 32px; font-weight: 600; letter-spacing: -.015em; }
+.qr-page-head p { margin: 0; }
+.qr-print-grid { display: grid; gap: 18px; }
+@media (min-width: 720px) { .qr-print-grid { grid-template-columns: 1fr 1fr; } }
+.qr-print-card {
+  background: #fff; border: 1px solid var(--line); border-radius: 26px; padding: 26px 22px;
+  text-align: center; display: flex; flex-direction: column; align-items: center;
+  break-inside: avoid;
+}
+.qr-print-brand { display: flex; align-items: center; gap: 8px; font-family: "Fraunces", Georgia, serif; font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+.qr-print-card .eyebrow { margin-bottom: 2px; }
+.qr-print-card h2 { margin: 0 0 16px; font-family: "Fraunces", Georgia, serif; font-size: 28px; font-weight: 600; }
+.qr-print-code { padding: 14px; border-radius: 18px; border: 2px solid var(--green); }
+.qr-print-code svg { display: block; width: min(220px, 60vw); height: auto; }
+.qr-print-text { margin: 16px 0 6px; color: var(--muted); max-width: 30ch; }
+.qr-print-url { font: 600 12px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
+
+@media print {
+  body { background: #fff; }
+  .masthead, .foot, .qr-page-head { display: none !important; }
+  .qr-print-grid { grid-template-columns: 1fr 1fr; gap: 10mm; }
+  .qr-print-card { border: 1px dashed #bbb; }
+}
