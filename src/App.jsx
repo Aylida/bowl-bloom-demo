@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import Menu from "./components/Menu";
+import MenuPage from "./menu-ui/MenuPage";
+import { business, menu } from "./business";
 import Builder from "./components/Builder";
 import QrPage from "./components/QrPage";
 import { BowlFilters } from "./components/bowl/PhotoBowl";
@@ -21,11 +22,7 @@ export default function App() {
   }, [page]);
 
   if (page === "menu") {
-    return (
-      <Shell tag="QR Menü">
-        <Menu active />
-      </Shell>
-    );
+    return <MenuPage business={business} menu={menu} />;
   }
   if (page === "bowl") {
     return (
@@ -101,7 +98,7 @@ function Tabbed() {
 
       <main>
         <div hidden={tab !== "menu"}>
-          <Menu active={tab === "menu"} onBuild={() => open("bowl")} />
+          <MenuPage business={business} menu={menu} embedded active={tab === "menu"} />
         </div>
         <div hidden={tab !== "bowl"}>
           <Builder />

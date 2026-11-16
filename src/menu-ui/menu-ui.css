@@ -1,0 +1,143 @@
+/* Ortak QR menü arayüzü. Renkler --mu-* değişkenlerinden (src/business.js > theme). */
+
+.mu {
+  --mu-pad: 20px;
+  --mu-cond: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  background: var(--mu-paper);
+  color: var(--mu-ink);
+  font: 15px/1.45 "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variation-settings: "wdth" 100;
+  min-height: 100dvh;
+}
+.mu * { box-sizing: border-box; }
+
+/* Üst blok */
+.mu-head {
+  background: var(--mu-brand);
+  color: var(--mu-on-brand);
+  padding: 34px var(--mu-pad) 26px;
+}
+.mu-name {
+  margin: 0;
+  font-family: var(--mu-cond);
+  font-variation-settings: "wdth" 70;
+  font-weight: 800;
+  font-size: clamp(44px, 15vw, 76px);
+  line-height: .88;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+}
+.mu-tagline {
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .78;
+}
+.mu-info { list-style: none; margin: 20px 0 0; padding: 14px 0 0; border-top: 1px solid color-mix(in srgb, var(--mu-on-brand) 25%, transparent); display: grid; gap: 4px; font-size: 14px; }
+.mu-info span { display: inline-block; min-width: 82px; opacity: .65; }
+
+/* Kategori çubuğu */
+.mu-nav {
+  position: sticky; top: var(--tabs-h, 0px); z-index: 20;
+  background: var(--mu-paper);
+  border-bottom: 1px solid var(--mu-rule);
+}
+.mu-nav-scroll {
+  display: flex; gap: 22px;
+  max-width: 720px; margin: 0 auto; padding: 0 var(--mu-pad);
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.mu-nav-scroll::-webkit-scrollbar { display: none; }
+.mu-nav button {
+  flex: none; position: relative;
+  border: 0; background: none; cursor: pointer; padding: 15px 0 13px;
+  font: inherit; font-size: 14.5px; font-weight: 600; color: var(--mu-muted); white-space: nowrap;
+}
+.mu-nav button.on { color: var(--mu-ink); }
+.mu-nav button.on::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--mu-brand);
+}
+
+/* Gövde */
+.mu-body { max-width: 720px; margin: 0 auto; padding: 0 var(--mu-pad) 8px; }
+
+.mu-group-title {
+  margin: 40px 0 0;
+  font-family: var(--mu-cond);
+  font-variation-settings: "wdth" 70;
+  font-weight: 800; font-size: 40px; line-height: 1; text-transform: uppercase;
+  color: var(--mu-brand);
+  padding-bottom: 10px; border-bottom: 3px solid var(--mu-brand);
+}
+.mu-group:first-child .mu-group-title { margin-top: 28px; }
+
+.mu-intro {
+  margin-top: 14px; padding: 14px 16px;
+  background: var(--mu-soft); border-radius: 4px;
+}
+.mu-intro p { margin: 0; font-size: 14px; color: var(--mu-muted); }
+.mu-formula { margin-bottom: 4px !important; color: var(--mu-ink) !important; font-size: 16px !important; font-weight: 600; }
+.mu-formula i { font-style: normal; margin: 0 8px; color: var(--mu-muted); font-weight: 400; }
+.mu-formula b { font-weight: 800; }
+
+.mu-sec { padding-top: 30px; }
+.mu-sec-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--mu-ink);
+}
+.mu-sec-head h3 {
+  margin: 0;
+  font-family: var(--mu-cond);
+  font-variation-settings: "wdth" 80;
+  font-weight: 750; font-size: 22px; letter-spacing: .02em; text-transform: uppercase;
+}
+.mu-sec-head span { font-size: 13px; color: var(--mu-muted); text-align: right; }
+
+.mu-items { list-style: none; margin: 0; padding: 0; }
+.mu-item { padding: 13px 0; border-bottom: 1px solid var(--mu-rule); }
+.mu-item:last-child { border-bottom: 0; }
+.mu-line { display: flex; align-items: baseline; gap: 8px; }
+.mu-item-name { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.mu-dots { flex: 1; min-width: 16px; border-bottom: 1.5px dotted color-mix(in srgb, var(--mu-ink) 35%, transparent); transform: translateY(-4px); }
+.mu-price {
+  flex: none; display: flex; align-items: baseline; gap: 6px;
+  font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.mu-price::after { content: "₺"; font-weight: 600; margin-left: -4px; }
+.mu-price small { font-size: 12px; font-weight: 500; color: var(--mu-muted); }
+.mu-desc { margin: 3px 0 0; font-size: 13.5px; color: var(--mu-muted); line-height: 1.4; }
+.mu-new {
+  display: inline-block; margin-left: 8px; vertical-align: 2px;
+  font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--mu-accent);
+}
+.mu-veg {
+  display: inline-block; margin-right: 6px;
+  font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--mu-brand);
+}
+.mu-veg.with-desc::after { content: " ·"; color: var(--mu-muted); }
+.mu-subhead {
+  padding: 16px 0 4px;
+  font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mu-muted);
+}
+
+/* Alt bilgi */
+.mu-foot {
+  max-width: 720px; margin: 36px auto 0; padding: 22px var(--mu-pad) calc(30px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--mu-rule);
+  font-size: 13px; color: var(--mu-muted);
+}
+.mu-foot p { margin: 0 0 4px; }
+.mu-foot b { color: var(--mu-ink); }
+.mu-foot-name {
+  margin-top: 14px !important;
+  font-family: var(--mu-cond); font-variation-settings: "wdth" 70;
+  font-weight: 800; font-size: 20px; text-transform: uppercase; color: var(--mu-brand);
+}
+
+@media (min-width: 760px) {
+  .mu-head { padding: 56px max(var(--mu-pad), calc((100% - 720px) / 2 + var(--mu-pad))) 36px; }
+}
