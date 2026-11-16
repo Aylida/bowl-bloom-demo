@@ -207,3 +207,21 @@
 .mu-price { font-weight: 600; }
 .mu-foot { text-align: center; }
 .mu-foot-name { color: var(--mu-ink); }
+
+/* İşletme adı: Bodoni (İtalyan klasik serif), büyük harf değil, zarif */
+.home-name, .mu-name, .mu-foot-name, .brand, .qr-print-brand {
+  font-family: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif !important;
+  font-variation-settings: normal !important;
+  text-transform: none !important;
+  font-weight: 500 !important;
+  letter-spacing: -.01em !important;
+}
+.home-name { font-size: clamp(58px, 19vw, 132px); line-height: .92; font-style: italic; }
+.mu-name { font-size: clamp(46px, 14vw, 72px); line-height: 1; font-style: italic; }
+.mu-foot-name { font-size: 24px; font-style: italic; }
+.brand { font-size: 28px !important; font-style: italic; }
+.qr-print-brand { font-size: 24px; font-style: italic; }
+.mu-group-title {
+  font-family: "Bodoni Moda", "Didot", Georgia, serif; font-variation-settings: normal;
+  font-style: italic; font-weight: 500; text-transform: none; font-size: 46px; letter-spacing: -.01em;
+}

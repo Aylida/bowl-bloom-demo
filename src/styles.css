@@ -676,3 +676,11 @@ body { font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
 .qr-print-brand svg { display: none; }
 .qr-print-code { border-color: #3a481c; border-radius: 0; }
 .qr-print-text, .qr-print-url { color: #5d6152; }
+
+/* Büyük başlıklar ve tutarlar: işletme adıyla aynı İtalyan serif (Bodoni) */
+.step-head h2, .p-total, .sum-total strong, .code, .sheet h2, .qr-page-head h1 {
+  font-family: "Bodoni Moda", "Didot", Georgia, serif; font-variation-settings: normal;
+  font-style: italic; font-weight: 500; text-transform: none; letter-spacing: -.01em;
+}
+.step-head h2 { font-size: 36px; }
+.p-total { font-style: normal; font-size: 40px; }
