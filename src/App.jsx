@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import MenuPage from "./menu-ui/MenuPage";
 import Home from "./menu-ui/Home";
+import Corporate from "./corporate/Corporate";
 import { business, menu } from "./business";
 import Builder from "./components/Builder";
 import QrPage from "./components/QrPage";
@@ -11,6 +12,7 @@ import Logo from "./components/Logo";
 // Sayfalar:
 //   /menu  → yalnızca QR menü (menü QR'ı buraya açılır)
 //   /bowl  → yalnızca bowl oluşturucu (bowl QR'ı buraya açılır)
+//   /kurumsal → Bowl Bloom kurumsal sitesi (hakkımızda, şubeler, kurumsal hizmetler, iletişim)
 //   /qr    → işletme için: iki QR'ı da basılabilir kartlar halinde gösterir
 //   /      → ana sayfa: fotoğraf + "Menü" ve "Bowl Oluştur" butonları
 const route = () => window.location.pathname.replace(/\/+$/, "").split("/")[1] || "";
@@ -31,6 +33,9 @@ export default function App() {
         <Builder />
       </Shell>
     );
+  }
+  if (page === "kurumsal") {
+    return <Corporate business={business} />;
   }
   if (page === "qr") {
     return (
