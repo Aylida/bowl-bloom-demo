@@ -9,17 +9,18 @@ export const business = {
   tagline: "Bowl · Kahve · Kombucha",
   priceValidDate: PRICE_VALID_DATE,
 
-  // Renkler: brand = üst blok ve vurgular, accent = "Yeni" gibi küçük vurgular.
+  // Renkler: ana sayfa fotoğrafındaki zeytin yeşili duvar, krem ve pirinç (aplik) tonları.
+  // paper = sayfa zemini, surface = kartlar, ink = yazı, accent = "Yeni" gibi küçük vurgular.
   theme: {
-    brand: "#1f3a2a",
-    onBrand: "#f3f1ea",
-    accent: "#e0553b",
-    paper: "#f4f3ef",
-    surface: "#ffffff",
-    ink: "#161a16",
-    muted: "#6a6f68",
-    rule: "#dcdad3",
-    soft: "#e9eee6",
+    brand: "#3a481c",
+    onBrand: "#f1ecdf",
+    accent: "#d9b56c",
+    paper: "#3a481c",
+    surface: "#435224",
+    ink: "#f1ecdf",
+    muted: "#bfc1a3",
+    rule: "#56653a",
+    soft: "#46562a",
   },
 
   // Ana sayfa: arka plan fotoğrafı (telefon için dikey, bilgisayar için yatay) ve butonlar

@@ -573,3 +573,106 @@ html.no-tabs { --tabs-h: 0px; }
   .qr-print-grid { grid-template-columns: 1fr 1fr; gap: 10mm; }
   .qr-print-card { border: 1px dashed #bbb; }
 }
+
+/* =========================================================
+   Zeytin yeşili tema: ana sayfa fotoğrafındaki duvar, krem ve pirinç.
+   Bowl oluşturucu ve QR sayfası bu tonlarla, ana sayfanın tarzıyla.
+   ========================================================= */
+:root {
+  --bg: #3a481c;
+  --surface: #435224;
+  --ink: #f1ecdf;
+  --muted: #bfc1a3;
+  --line: #56653a;
+  --green: #f1ecdf;
+  --green-2: #d9d6bf;
+  --green-soft: #4f5f2c;
+  --leaf: #d9b56c;
+  --bloom: #d9b56c;
+  --deep: #2c3713;
+  --cond: "Archivo", "Arial Narrow", system-ui, sans-serif;
+}
+body { font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+/* Başlıklar: dar, büyük harf (ana sayfadaki ad gibi) */
+.brand, .step-head h2, .p-total, .sum-total strong, .code, .sheet h2, .qr-page-head h1 {
+  font-family: var(--cond); font-variation-settings: "wdth" 70; font-weight: 800; text-transform: uppercase; letter-spacing: 0;
+}
+.step-head h2 { font-size: 32px; line-height: 1; }
+.p-total { font-size: 38px; text-transform: none; }
+.brand { font-size: 26px; color: var(--ink); }
+.brand svg { display: none; }
+.masthead { padding: 16px 0 10px; border-bottom: 1px solid var(--line); }
+.masthead-tag {
+  background: transparent; border: 0; padding: 0; color: var(--muted);
+  font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase;
+}
+.eyebrow, .p-step, .opt-group h3, .sum-title, .tag {
+  letter-spacing: .2em; font-weight: 600;
+}
+.eyebrow { color: var(--bloom); }
+
+/* Butonlar: ana sayfadaki gibi içi boş, ince kenarlık, geniş harf aralığı */
+.btn {
+  border-radius: 0; min-height: 52px; font-size: 13px; font-weight: 600;
+  letter-spacing: .2em; text-transform: uppercase;
+}
+.btn.primary { background: var(--ink); color: var(--deep); border: 1px solid var(--ink); }
+.btn.primary:disabled { background: transparent; color: color-mix(in srgb, var(--ink) 40%, transparent); border-color: color-mix(in srgb, var(--ink) 25%, transparent); }
+.btn.ghost { background: transparent; border: 1px solid color-mix(in srgb, var(--ink) 70%, transparent); color: var(--ink); }
+.btn.accent { background: transparent; border: 1px solid var(--ink); color: var(--ink); box-shadow: none; }
+.btn.light { background: var(--ink); color: var(--deep); }
+@media (hover: hover) {
+  .btn.ghost:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+}
+.link { color: var(--bloom); letter-spacing: .08em; }
+.tag.new { background: transparent; color: var(--bloom); padding: 0; }
+
+/* Seçenek kartları */
+.opt { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; color: var(--ink); }
+.opt.on { background: var(--green-soft); border-color: var(--ink); }
+.opt-sub, .opt-price.muted { color: var(--muted); }
+.opt-check { border-color: color-mix(in srgb, var(--ink) 45%, transparent); }
+.opt.on .opt-check { background: var(--ink); border-color: var(--ink); }
+.opt.on .opt-check::after { border-color: var(--deep); }
+.drag-hint { color: var(--muted) !important; }
+@media (hover: hover) and (pointer: fine) {
+  .opt:not(:disabled):hover { border-color: color-mix(in srgb, var(--ink) 60%, transparent); box-shadow: 0 10px 22px rgba(0, 0, 0, .22); }
+  .opt[data-action]::after { background: var(--ink); color: var(--deep); border-radius: 0; letter-spacing: .14em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
+  .opt.on[data-action]::after { background: var(--muted); }
+}
+
+/* Önizleme (tezgâh fotoğrafı): yeşil zemine yumuşak geçiş */
+.preview { border-bottom-color: var(--line); }
+.preview::before { background: linear-gradient(90deg, rgba(58, 72, 28, 0) 35%, rgba(58, 72, 28, .82) 100%); }
+.p-step, .p-break { color: var(--muted); }
+.preview-meta { color: var(--ink); }
+.progress button::before { background: color-mix(in srgb, var(--ink) 20%, transparent); }
+.progress button.done::before { background: var(--leaf); }
+.progress button.current::before { background: var(--ink); }
+.drink-badge { background: var(--bloom); color: var(--deep); border-color: var(--bg); }
+@media (min-width: 900px) {
+  .preview::before { background: linear-gradient(180deg, rgba(58, 72, 28, 0) 50%, rgba(58, 72, 28, .9) 100%); }
+  .preview { border-radius: 2px; }
+}
+
+/* Alt çubuk, özet, sipariş penceresi */
+.actionbar { background: color-mix(in srgb, var(--deep) 92%, transparent); border-top-color: var(--line); }
+.sum { background: var(--surface); border-color: var(--line); border-radius: 2px; }
+.sum-sub { background: var(--green-soft); border-top-color: var(--line); }
+.sum-total { background: var(--deep); color: var(--ink); }
+.sum-note { color: var(--bloom); }
+.modal { background: rgba(10, 14, 4, .6); }
+.sheet { background: var(--bg); color: var(--ink); border-radius: 2px; border: 1px solid var(--line); }
+.code { color: var(--bloom); }
+.demo-note { background: var(--surface); color: var(--muted); border-radius: 0; }
+.foot { border-top-color: var(--line); color: var(--muted); }
+.foot strong { color: var(--ink); }
+
+/* QR kartları baskı için açık zeminde kalır */
+.qr-print-card { color: #1d2a21; border-radius: 2px; }
+.qr-print-card .eyebrow { color: #8a6a1e; }
+.qr-print-brand, .qr-print-card h2 { font-family: var(--cond); font-variation-settings: "wdth" 70; font-weight: 800; text-transform: uppercase; }
+.qr-print-brand svg { display: none; }
+.qr-print-code { border-color: #3a481c; border-radius: 0; }
+.qr-print-text, .qr-print-url { color: #5d6152; }

@@ -190,3 +190,20 @@
   .home-actions { flex-direction: row; max-width: none; width: auto; gap: 16px; margin-top: 30px; }
   .home-btn { min-width: 210px; }
 }
+
+/* Ana sayfanın tarzı: ortalanmış ad, geniş harf aralıklı küçük büyük harfler, ince çizgiler */
+.mu-head { text-align: center; border-bottom: 1px solid var(--mu-rule); padding-top: 40px; padding-bottom: 30px; }
+.mu-tagline { letter-spacing: .22em; font-size: 11.5px; }
+.mu-nav button { font-size: 11.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; padding: 17px 0 15px; }
+.mu-nav button.on::after { height: 1px; background: var(--mu-ink); }
+.mu-nav-scroll { gap: 26px; }
+.mu-group-title { color: var(--mu-ink); border-bottom-width: 1px; border-bottom-color: var(--mu-ink); text-align: center; font-size: 44px; }
+.mu-intro { background: transparent; border: 1px solid var(--mu-rule); border-radius: 0; text-align: center; }
+.mu-sec-head { border-bottom-color: color-mix(in srgb, var(--mu-ink) 55%, transparent); }
+.mu-sec-head h3 { font-size: 20px; letter-spacing: .08em; }
+.mu-sec-head span { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.mu-new { color: var(--mu-accent); letter-spacing: .18em; font-weight: 600; }
+.mu-veg { color: var(--mu-accent); font-weight: 600; letter-spacing: .14em; }
+.mu-price { font-weight: 600; }
+.mu-foot { text-align: center; }
+.mu-foot-name { color: var(--mu-ink); }
