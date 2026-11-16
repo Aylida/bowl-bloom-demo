@@ -14,21 +14,20 @@ export default function Home({ business }) {
         <img src={h.photoMobile} alt={h.photoAlt} />
       </picture>
 
+      <div className="home-center">
       <header className="home-top">
         <h1 className="home-name">{business.name}</h1>
         {business.tagline && <p className="home-tagline">{business.tagline}</p>}
       </header>
 
       <nav className="home-actions" aria-label="Başla">
-        {h.actions.map((a, i) => (
-          <a key={a.href} href={a.href} className={`home-btn${i === 0 ? " primary" : ""}`}>
+        {h.actions.map((a) => (
+          <a key={a.href} href={a.href} className="home-btn">
             {a.label}
-            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-              <path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
           </a>
         ))}
       </nav>
+      </div>
     </div>
   );
 }

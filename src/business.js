@@ -25,7 +25,7 @@ export const business = {
   // Ana sayfa: arka plan fotoğrafı (telefon için dikey, bilgisayar için yatay) ve butonlar
   home: {
     photoMobile: "/assets/banner/Gemini_Generated_Image_33p7u333p7u333p7.jpg",
-    photoDesktop: "/assets/banner/Gemini_Generated_Image_nv5warnv5warnv5w.jpg",
+    photoDesktop: "/assets/banner/Gemini_Generated_Image_twun68twun68twun.jpg",
     photoAlt: "Mermer masada iki bowl, matcha ve buzlu latte",
     actions: [
       { href: "/menu", label: "Menü" },
