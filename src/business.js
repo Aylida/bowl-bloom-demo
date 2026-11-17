@@ -49,6 +49,7 @@ export const business = {
 // ürün: { name, desc, price | prices: [{ label, price }], tags: ["new", "vegan"] }
 // kategori: { id, title, note, items, intro? }  (ürünlerde `sub` aynı kategori içinde ara başlık açar)
 const row = (it) => ({
+  id: it.id,
   name: it.name,
   desc: [it.en, it.note && it.note !== "vegan" ? it.note : null].filter(Boolean).join(" · ") || it.detail || "",
   price: it.price,

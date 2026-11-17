@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import PhotoBowl from "./bowl/PhotoBowl";
 import { drinkGroups, allDrinks, findIn } from "../data/menu";
 import { bowlBases, bowlMezes, bowlProteins, bowlToppings, bowlGarnishes, bowlSauces } from "../data/bowlIngredients";
+import { available, useInventory } from "../inventory/store";
 import { fmt, sum } from "../lib/format";
 
 // Malzemeler Hilal Polat'ın bowl-bloom projesinden (data/bowlIngredients.js).
-const STEPS = [
+const BASE_STEPS = [
   { key: "base", short: "Taban", title: "Tabanını seç", hint: "1 seçim · bowl fiyatını belirler", mode: "single", items: bowlBases, priceStyle: "plain" },
   { key: "mezes", short: "Meze", title: "Mezeni seç", hint: "3 seçim · fiyata dahil", mode: "multi", items: bowlMezes, min: 3, max: 3, priceStyle: "included" },
   { key: "protein", short: "Protein", title: "Proteinini seç", hint: "1 seçim · fiyata eklenir", mode: "single", items: bowlProteins, priceStyle: "plus" },
@@ -14,7 +15,7 @@ const STEPS = [
   { key: "sauces", short: "Sos", title: "Sosla tatlandır", hint: "İsteğe bağlı · en fazla 2 · ücretsiz", mode: "multi", items: bowlSauces, max: 2, priceStyle: "none" },
   { key: "drinks", short: "İçecek", title: "İçecek ekle", hint: "İsteğe bağlı · birden fazla seçebilirsin", mode: "multi", groups: drinkGroups, priceStyle: "plus" },
 ];
-const SUMMARY = STEPS.length;
+const SUMMARY = BASE_STEPS.length;
 const EMPTY = { base: null, mezes: [], protein: null, extras: [], garnish: [], sauces: [], drinks: [] };
 
 const isDone = (step, sel) => {
@@ -24,6 +25,19 @@ const isDone = (step, sel) => {
 };
 
 export default function Builder() {
+  const { products } = useInventory();
+  const byCategory = key => products.filter(item => item.category === key);
+  const bowlBases = byCategory("base"), bowlMezes = byCategory("mezes"), bowlProteins = byCategory("protein"), bowlToppings = byCategory("extras"), bowlGarnishes = byCategory("garnish"), bowlSauces = byCategory("sauces");
+  const allDrinks = byCategory("drinks");
+  const currentGroups = drinkGroups.map(group => ({ ...group, items: group.items.map(item => allDrinks.find(drink => drink.id === item.id)).filter(Boolean) }));
+  const addedDrinks = allDrinks.filter(item => item.id.startsWith("custom-"));
+  if (addedDrinks.length) currentGroups.push({ id: "custom-drinks", title: "Diğer İçecekler", items: addedDrinks });
+  const STEPS = [
+    { ...BASE_STEPS[0], items: bowlBases }, { ...BASE_STEPS[1], items: bowlMezes },
+    { ...BASE_STEPS[2], items: bowlProteins }, { ...BASE_STEPS[3], items: bowlToppings },
+    { ...BASE_STEPS[4], items: bowlGarnishes }, { ...BASE_STEPS[5], items: bowlSauces },
+    { ...BASE_STEPS[6], groups: currentGroups },
+  ];
   const [sel, setSel] = useState(EMPTY);
   const [step, setStep] = useState(0);
   const [order, setOrder] = useState(null);
@@ -31,6 +45,15 @@ export default function Builder() {
   const bowlRef = useRef(null);
   const ghostRef = useRef(null);
   const dragRef = useRef(null);
+
+  useEffect(() => {
+    const usable = new Set(products.filter(available).map(item => item.id));
+    setSel(previous => {
+      const next = Object.fromEntries(Object.entries(previous).map(([key, value]) => [key, Array.isArray(value) ? value.filter(id => usable.has(id)) : usable.has(value) ? value : null]));
+      return JSON.stringify(next) === JSON.stringify(previous) ? previous : next;
+    });
+    setOrder(null);
+  }, [products]);
 
   const resolved = {
     base: findIn(bowlBases, sel.base),
@@ -53,6 +76,7 @@ export default function Builder() {
   };
 
   const toggle = (s, id) => {
+    if (!available(products.find(item => item.id === id))) return;
     setSel((prev) => {
       if (s.mode === "single") return { ...prev, [s.key]: id };
       const list = prev[s.key];
@@ -206,6 +230,7 @@ export default function Builder() {
 
   const onPrimary = () => {
     if (step < SUMMARY) return go(step + 1);
+    if (!STEPS.every(s => isDone(s, sel))) { go(0); return; }
     setOrder({ code: Math.floor(100 + Math.random() * 900) });
   };
 
@@ -286,7 +311,7 @@ function StepView({ step, sel, onToggle, drag }) {
       key={item.id}
       item={item}
       on={isOn(item.id)}
-      disabled={!isOn(item.id) && full}
+      disabled={!available(item) || (!isOn(item.id) && full)}
       mode={step.mode}
       priceStyle={step.priceStyle}
       onToggle={() => onToggle(item.id)}
@@ -325,11 +350,14 @@ function StepView({ step, sel, onToggle, drag }) {
 
 function Option({ item, on, disabled, mode, priceStyle, onToggle, drag }) {
   const thumb = item.photo?.pan || item.thumb;
+  const soldOut = !available(item);
   const sub = [item.en, item.note].filter(Boolean).join(" · ");
   let price = null;
   if (priceStyle === "plain") price = fmt(item.price);
   else if (priceStyle === "plus") price = `+${fmt(item.price)}`;
   else if (priceStyle === "included") price = "Dahil";
+
+  if (soldOut) price = "Tükendi";
 
   return (
     <button

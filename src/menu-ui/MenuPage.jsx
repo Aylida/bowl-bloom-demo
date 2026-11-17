@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import "./menu-ui.css";
+import { applyInventoryToMenu, useInventory } from "../inventory/store";
 
 // Ortak QR menü arayüzü. Her işletme için aynı; içerik ve renkler src/business.js'den gelir.
 // embedded: sayfa başka bir başlığın altında gösteriliyorsa (sekmeli görünüm) işletme başlığını gizler.
 
 const fmt = (n) => n.toLocaleString("tr-TR");
 
-export default function MenuPage({ business, menu, embedded = false, active = true }) {
+export default function MenuPage({ business, menu: sourceMenu, embedded = false, active = true }) {
+  const { products } = useInventory();
+  const menu = applyInventoryToMenu(sourceMenu, products);
   const sections = menu.flatMap((g) => g.sections.map((s) => ({ ...s, group: g.id })));
   const [current, setCurrent] = useState(sections[0]?.id);
   const lock = useRef(0);
@@ -156,6 +159,7 @@ function Item({ item, subhead }) {
         <div className="mu-line">
           <span className="mu-item-name">
             {item.name}
+            {item.soldOut && <em className="mu-new">Tükendi</em>}
             {item.tags?.includes("new") && <em className="mu-new">Yeni</em>}
           </span>
           {item.price != null && (

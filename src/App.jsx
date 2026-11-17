@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import MenuPage from "./menu-ui/MenuPage";
 import Home from "./menu-ui/Home";
 import Corporate from "./corporate/Corporate";
@@ -8,6 +8,8 @@ import QrPage from "./components/QrPage";
 import { BowlFilters } from "./components/bowl/PhotoBowl";
 import { PRICE_VALID_DATE } from "./data/menu";
 import Logo from "./components/Logo";
+
+const StaffApp = lazy(() => import("./staff/StaffApp"));
 
 // Sayfalar:
 //   /menu  → yalnızca QR menü (menü QR'ı buraya açılır)
@@ -23,6 +25,10 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.add("no-tabs");
   }, []);
+
+  if (page === "personel") {
+    return <Suspense fallback={null}><StaffApp /></Suspense>;
+  }
 
   if (page === "menu") {
     return <MenuPage business={business} menu={menu} />;

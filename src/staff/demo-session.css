@@ -1,0 +1,8 @@
+.staff-session-notifications { position: fixed; top: max(20px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right)); z-index: 200; width: min(380px, calc(100vw - 40px)); font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif; pointer-events: none; }
+.staff-session-toast { display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 16px; background: #fffaf1; color: #24422c; border: 1px solid #ccd8bd; border-radius: 14px; box-shadow: 0 8px 32px #17271c26; pointer-events: auto; }
+.staff-session-toast p { flex: 1; margin: 0; font-size: 14px; line-height: 1.5; }
+.staff-session-toast-icon { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #e1ebd5; flex: none; font-weight: 700; }
+.staff-session-toast.is-error { color: #973e2b; border-color: #e4c6b4; }.staff-session-toast.is-error .staff-session-toast-icon { background: #f5e1d4; }
+.staff-session-toast button { width: 36px; height: 36px; flex: none; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 23px; cursor: pointer; touch-action: manipulation; }
+.staff-session-toast button:focus-visible { outline: 2px solid #8fa77b; outline-offset: 2px; }
+button.staff-exit { border: 0; background: transparent; cursor: pointer; padding: 0; }
