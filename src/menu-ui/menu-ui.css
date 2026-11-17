@@ -98,6 +98,9 @@
 .mu-items { list-style: none; margin: 0; padding: 0; }
 .mu-item { padding: 13px 0; border-bottom: 1px solid var(--mu-rule); }
 .mu-item:last-child { border-bottom: 0; }
+.mu-item-with-thumb { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.mu-item-thumb { grid-column: 1; grid-row: 1 / 3; width: 64px; height: 50px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(40, 35, 25, .18)); }
+.mu-item-with-thumb > .mu-line, .mu-item-with-thumb > .mu-desc { grid-column: 2; }
 .mu-line { display: flex; align-items: baseline; gap: 8px; }
 .mu-item-name { font-size: 16px; font-weight: 600; line-height: 1.3; }
 .mu-dots { flex: 1; min-width: 16px; border-bottom: 1.5px dotted color-mix(in srgb, var(--mu-ink) 35%, transparent); transform: translateY(-4px); }

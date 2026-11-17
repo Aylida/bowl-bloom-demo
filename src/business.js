@@ -57,6 +57,15 @@ const row = (it) => ({
   tags: [it.isNew && "new", (it.note || "").includes("vegan") && "vegan"].filter(Boolean),
 });
 
+const coffeeThumbs = {
+  americano: "/assets/drinks/americano.png",
+  latte: "/assets/drinks/cafe-latte.png",
+  "matcha-latte": "/assets/drinks/matcha-latte.png",
+  "turk-kahvesi": "/assets/drinks/turk-kahvesi.png",
+  "ice-latte": "/assets/drinks/ice-latte.png",
+  "ice-matcha": "/assets/drinks/ice-matcha-latte.png",
+};
+
 export const menu = [
   {
     id: "bowl",
@@ -71,17 +80,20 @@ export const menu = [
     },
     // Malzemeler bowl oluşturucuyla aynı listeden gelir (data/bowlIngredients.js)
     sections: [
-      { id: "baz", title: "Bazlar", note: "3 meze dahil", items: bowlBases.map(row) },
-      { id: "meze", title: "Mezeler", note: "3 tane seç · dahil", items: bowlMezes.map((m) => ({ ...row(m), price: null })) },
-      { id: "protein", title: "Proteinler", note: "Baz fiyatına eklenir", items: bowlProteins.map(row) },
-      { id: "extra", title: "Extralar", note: "İsteğe bağlı · en fazla 5", items: bowlToppings.map(row) },
-      { id: "garnitur", title: "Garnitür", note: "Ücretsiz", items: bowlGarnishes.map((g) => ({ ...row(g), price: null })) },
-      { id: "sos", title: "Soslar", note: "Ücretsiz · en fazla 2", items: bowlSauces.map((s) => ({ ...row(s), price: null })) },
+      { id: "baz", title: "Bazlar", note: "3 meze dahil", items: bowlBases.map((base) => ({ ...row(base), thumb: base.photo?.pan || base.thumb })) },
+      { id: "meze", title: "Mezeler", note: "3 tane seç · dahil", items: bowlMezes.map((m) => ({ ...row(m), price: null, thumb: m.photo?.pan || m.thumb })) },
+      { id: "protein", title: "Proteinler", note: "Baz fiyatına eklenir", items: bowlProteins.map((p) => ({ ...row(p), thumb: p.photo?.pan || p.thumb })) },
+      { id: "extra", title: "Extralar", note: "İsteğe bağlı · en fazla 5", items: bowlToppings.map((t) => ({ ...row(t), thumb: t.photo?.pan || t.thumb })) },
+      { id: "garnitur", title: "Garnitür", note: "Ücretsiz", items: bowlGarnishes.map((g) => ({ ...row(g), price: null, thumb: g.photo?.pan || g.thumb })) },
+      { id: "sos", title: "Soslar", note: "Ücretsiz · en fazla 2", items: bowlSauces.map((s) => ({ ...row(s), price: null, thumb: s.photo?.pan || s.thumb })) },
     ],
   },
   {
     id: "icecek",
     title: "İçecekler",
-    sections: drinkGroups.map((g) => ({ id: g.id, title: g.title, note: g.note, items: g.items.map(row) })),
+    sections: drinkGroups.map((g) => ({
+      id: g.id, title: g.title, note: g.note,
+      items: g.items.map((it) => coffeeThumbs[it.id] ? { ...row(it), thumb: coffeeThumbs[it.id] } : row(it)),
+    })),
   },
 ];

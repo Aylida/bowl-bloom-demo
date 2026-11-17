@@ -151,7 +151,8 @@ function Item({ item, subhead }) {
   return (
     <>
       {subhead && <li className="mu-subhead">{subhead}</li>}
-      <li className="mu-item">
+      <li className={`mu-item${item.thumb ? " mu-item-with-thumb" : ""}`}>
+        {item.thumb && <img className="mu-item-thumb" src={item.thumb} alt="" width="64" height="50" loading="lazy" />}
         <div className="mu-line">
           <span className="mu-item-name">
             {item.name}
