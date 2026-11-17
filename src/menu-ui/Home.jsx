@@ -2,6 +2,9 @@ import "./menu-ui.css";
 
 // Ana sayfa: tam ekran fotoğraf, işletme adı ve iki büyük buton.
 // Fotoğraflar ve butonlar src/business.js > home'dan gelir.
+// Web sitesinin adresi (site/ klasörü). Canlıda VITE_SITE_URL ile verilir.
+const SITE_URL = import.meta.env.VITE_SITE_URL || `${window.location.protocol}//${window.location.hostname}:3004`;
+
 export default function Home({ business }) {
   const t = business.theme;
   const h = business.home;
@@ -13,6 +16,8 @@ export default function Home({ business }) {
         <source media="(min-aspect-ratio: 1/1)" srcSet={h.photoDesktop} />
         <img src={h.photoMobile} alt={h.photoAlt} />
       </picture>
+
+      <a className="home-site" href={SITE_URL}>Siteye git <span aria-hidden="true">↗</span></a>
 
       <div className="home-center">
       <header className="home-top">

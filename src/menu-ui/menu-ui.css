@@ -226,3 +226,13 @@
 .brand { font-size: 34px !important; line-height: 1; }
 .qr-print-brand { font-size: 32px; }
 .mu-group-title { font-size: 56px; line-height: 1.1; }
+
+/* Ana sayfa: sağ üst köşede web sitesine giden küçük link */
+.home-site {
+  position: absolute; z-index: 2; top: max(16px, env(safe-area-inset-top)); right: 16px;
+  padding: 8px 2px; color: var(--mu-on-brand); text-decoration: none;
+  font: 600 11px/1 "Archivo", system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase;
+  opacity: .8; transition: opacity .2s;
+}
+.home-site:hover, .home-site:focus-visible { opacity: 1; }
+@media (min-width: 700px) { .home-site { top: 24px; right: 28px; } }
