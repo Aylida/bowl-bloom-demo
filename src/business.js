@@ -80,7 +80,7 @@ export const menu = [
     },
     // Malzemeler bowl oluşturucuyla aynı listeden gelir (data/bowlIngredients.js)
     sections: [
-      { id: "baz", title: "Bazlar", note: "3 meze dahil · 2 baz yarım yarım seçilebilir", items: bowlBases.map((base) => ({ ...row(base), thumb: base.photo?.pan || base.thumb })) },
+      { id: "baz", title: "Bazlar", note: "3 meze dahil", items: bowlBases.map((base) => ({ ...row(base), thumb: base.photo?.pan || base.thumb })) },
       { id: "meze", title: "Mezeler", note: "3 tane seç · dahil", items: bowlMezes.map((m) => ({ ...row(m), price: null, thumb: m.photo?.pan || m.thumb })) },
       { id: "protein", title: "Proteinler", note: "Baz fiyatına eklenir", items: bowlProteins.map((p) => ({ ...row(p), thumb: p.photo?.pan || p.thumb })) },
       { id: "extra", title: "Extralar", note: "İsteğe bağlı · en fazla 5", items: bowlToppings.map((t) => ({ ...row(t), thumb: t.photo?.pan || t.thumb })) },
