@@ -51,6 +51,22 @@ for (const g of drinkGroups) {
   }
 }
 
+// İçecek fotoğrafları (Hilal'in public/assets/drinks görsellerinin küçük webp kopyaları).
+// Bowl oluşturucunun içecek adımında ve sepette görünür; görseli olmayanlarda bardak simgesi kalır.
+const DRINK_PHOTOS = {
+  americano: "americano",
+  latte: "cafe-latte",
+  "matcha-latte": "matcha-latte",
+  "turk-kahvesi": "turk-kahvesi",
+  "ice-latte": "ice-latte",
+  "ice-matcha": "ice-matcha-latte",
+};
+for (const g of drinkGroups) {
+  for (const it of g.items) {
+    if (DRINK_PHOTOS[it.id]) it.thumb = `/assets/drinks/web/${DRINK_PHOTOS[it.id]}.webp`;
+  }
+}
+
 export const allDrinks = drinkGroups.flatMap((g) => g.items);
 
 export const findIn = (list, id) => list.find((x) => x.id === id) || null;

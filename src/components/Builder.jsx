@@ -3,12 +3,14 @@ import PhotoBowl from "./bowl/PhotoBowl";
 import { drinkGroups, allDrinks, findIn } from "../data/menu";
 import { bowlBases, bowlMezes, bowlProteins, bowlToppings, bowlGarnishes, bowlSauces } from "../data/bowlIngredients";
 import { fmt, sum } from "../lib/format";
+import { loadCart, saveCart, useOpenCartRequest } from "../lib/cart";
 
+// Zorunlu olan yalnızca 1 taban (ya da 2 yarım) ve 1 protein; diğer adımlar isteğe bağlı.
 // Malzemeler Hilal Polat'ın bowl-bloom projesinden (data/bowlIngredients.js).
 const STEPS = [
   // İki taban seçilebilir: kase yarım yarım dolar (ilk seçilen solda, ikincisi sağda), her birinin yarı fiyatı alınır.
   { key: "base", short: "Taban", title: "Tabanını seç", hint: "1 seçim · ya da 2 taban yarım yarım", mode: "half", items: bowlBases, min: 1, max: 2, priceStyle: "plain" },
-  { key: "mezes", short: "Meze", title: "Mezeni seç", hint: "3 seçim · fiyata dahil", mode: "multi", items: bowlMezes, min: 3, max: 3, priceStyle: "included" },
+  { key: "mezes", short: "Meze", title: "Mezeni seç", hint: "İsteğe bağlı · en fazla 3 · fiyata dahil", mode: "multi", items: bowlMezes, max: 3, priceStyle: "included" },
   { key: "protein", short: "Protein", title: "Proteinini seç", hint: "1 seçim · fiyata eklenir", mode: "single", items: bowlProteins, priceStyle: "plus" },
   { key: "extras", short: "Extra", title: "Extra ekle", hint: "İsteğe bağlı · en fazla 5 · fiyata eklenir", mode: "multi", items: bowlToppings, max: 5, priceStyle: "plus" },
   { key: "garnish", short: "Garnitür", title: "Garnitür ekle", hint: "İsteğe bağlı · ücretsiz", mode: "multi", items: bowlGarnishes, priceStyle: "none" },
@@ -38,24 +40,6 @@ function resolveSel(sel) {
   r.total = r.bowlPrice + sum(r.drinks);
   return r;
 }
-
-// SEPET: telefonda sayfa yenilense de kaybolmasın diye tarayıcıda saklanır.
-const CART_KEY = "bowlbloom-cart";
-const loadCart = () => {
-  try {
-    const v = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
-};
-const saveCart = (cart) => {
-  try {
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
-  } catch {
-    /* depolama kapalıysa sepet yalnızca bu sayfada kalır */
-  }
-};
 
 // MASA: masadaki QR'da ?masa=7 varsa o; yoksa bu oturum için rastgele bir masa (1-24).
 function tableNumber() {
@@ -94,7 +78,9 @@ export default function Builder() {
   const { bowlPrice, total } = resolved;
 
   useEffect(() => saveCart(cart), [cart]);
-  const cartTotal = cart.reduce((t, it) => t + resolveSel(it.sel).total, 0);
+  // Üst şeritteki sepet simgesi (ya da başka sayfadan /bowl#sepet) sepeti açar
+  useOpenCartRequest(useCallback(() => setSheet("cart"), []));
+  const cartTotal = cart.reduce((t, it) => t + itemTotal(it), 0);
 
   const canReach = (i) => STEPS.slice(0, i).every((s) => isDone(s, sel));
   const current = STEPS[step];
@@ -247,7 +233,7 @@ export default function Builder() {
     const picked = current.mode === "single" ? (sel[current.key] ? 1 : 0) : sel[current.key].length;
     if (!done) {
       primaryDisabled = true;
-      primaryLabel = current.min ? `${picked}/${current.min} meze seçildi` : "Bir seçim yap";
+      primaryLabel = "Bir seçim yap";
     } else if (step === SUMMARY - 1) {
       primaryLabel = "Özeti gör";
     } else if (picked === 0) {
@@ -266,7 +252,14 @@ export default function Builder() {
   };
 
   const confirmCart = () => {
-    const sent = { code: Math.floor(100 + Math.random() * 900), table, items: cart, total: cartTotal };
+    const now = new Date();
+    const sent = {
+      code: Math.floor(100 + Math.random() * 900),
+      table,
+      items: cart,
+      total: cartTotal,
+      time: now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+    };
     setCart([]);
     setSheet({ sent });
   };
@@ -323,8 +316,9 @@ export default function Builder() {
             </button>
           )}
           {cart.length > 0 && (
-            <button type="button" className="btn ghost cart-btn" onClick={() => setSheet("cart")} aria-label={`Sepet, ${cart.length} bowl`}>
+            <button type="button" className="btn ghost cart-btn" onClick={() => setSheet("cart")} aria-label={`Sepete git, ${cart.length} bowl`}>
               <CartIcon />
+              <span className="cart-btn-text">Sepete git</span>
               <span className="cart-count">{cart.length}</span>
             </button>
           )}
@@ -345,6 +339,7 @@ export default function Builder() {
           table={table}
           total={cartTotal}
           onRemove={(key) => setCart((c) => c.filter((it) => it.key !== key))}
+          onAddDrink={(id) => setCart((c) => [...c, { key: Date.now(), drink: id }])}
           onMore={() => setSheet(null)}
           onConfirm={confirmCart}
           onClose={() => setSheet(null)}
@@ -557,23 +552,86 @@ function TableBadge({ table }) {
   );
 }
 
-function CartSheet({ cart, table, total, onRemove, onMore, onConfirm, onClose }) {
+// Sepet satırı: bowl ({ key, sel }) ya da tek başına içecek ({ key, drink: id })
+const drinkOf = (it) => findIn(allDrinks, it.drink);
+const itemTotal = (it) => (it.drink ? drinkOf(it)?.price || 0 : resolveSel(it.sel).total);
+
+function cartSummary(cart) {
+  const bowls = cart.filter((it) => !it.drink).length;
+  const drinks = cart.filter((it) => it.drink).length;
+  return [bowls && `${bowls} bowl`, drinks && `${drinks} içecek`].filter(Boolean).join(" · ");
+}
+
+function CartSheet({ cart, table, total, onRemove, onAddDrink, onMore, onConfirm, onClose }) {
+  const [picking, setPicking] = useState(false);
+
+  if (picking) {
+    return (
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="drink-title" onClick={onClose}>
+        <div className="sheet cart" onClick={(e) => e.stopPropagation()}>
+          <div className="cart-head">
+            <div>
+              <p className="eyebrow">Sepete ekle</p>
+              <h2 id="drink-title">İçecek seç</h2>
+            </div>
+            <TableBadge table={table} />
+          </div>
+          {drinkGroups.map((g) => (
+            <div key={g.id} className="drink-pick-group">
+              <h3>{g.title}</h3>
+              {g.items.map((d) => (
+                <button type="button" key={d.id} className="drink-pick" onClick={() => { onAddDrink(d.id); setPicking(false); }}>
+                  <span className="drink-pick-thumb" aria-hidden="true">{d.thumb ? <img src={d.thumb} alt="" loading="lazy" /> : <DrinkIcon />}</span>
+                  <span className="drink-pick-name">{d.label || d.name}</span>
+                  <span className="drink-pick-price">+{fmt(d.price)}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+          <div className="sheet-actions">
+            <button type="button" className="btn ghost grow" onClick={() => setPicking(false)}>
+              Sepete dön
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="cart-title" onClick={onClose}>
       <div className="sheet cart" onClick={(e) => e.stopPropagation()}>
         <div className="cart-head">
           <div>
             <p className="eyebrow">Sepetin</p>
-            <h2 id="cart-title">{cart.length ? `${cart.length} bowl` : "Sepet boş"}</h2>
+            <h2 id="cart-title">{cart.length ? cartSummary(cart) : "Sepet boş"}</h2>
           </div>
           <TableBadge table={table} />
         </div>
 
         {cart.length === 0 ? (
-          <p className="muted cart-empty">Henüz sepete bowl eklemedin.</p>
+          <p className="muted cart-empty">Sepetin boş. Bir bowl oluştur ya da içecek ekle.</p>
         ) : (
           <ul className="cart-list">
             {cart.map((it, i) => {
+              if (it.drink) {
+                const d = drinkOf(it);
+                return (
+                  <li key={it.key} className="cart-item">
+                    <div className={`cart-art cart-drink${d?.thumb ? " has-photo" : ""}`} aria-hidden="true">
+                      {d?.thumb ? <img src={d.thumb} alt="" /> : <DrinkIcon />}
+                    </div>
+                    <div className="cart-text">
+                      <strong>{d?.label || d?.name}</strong>
+                      <span>İçecek</span>
+                      <button type="button" className="link cart-remove" onClick={() => onRemove(it.key)}>
+                        Çıkar
+                      </button>
+                    </div>
+                    <div className="cart-price">{fmt(d?.price || 0)}</div>
+                  </li>
+                );
+              }
               const r = resolveSel(it.sel);
               return (
                 <li key={it.key} className="cart-item">
@@ -583,7 +641,16 @@ function CartSheet({ cart, table, total, onRemove, onMore, onConfirm, onClose })
                   <div className="cart-text">
                     <strong>{bowlTitle(r)}</strong>
                     <span>{bowlDetail(r)}</span>
-                    {r.drinks.length > 0 && <span>İçecek: {r.drinks.map((d) => d.label || d.name).join(", ")}</span>}
+                    {r.drinks.length > 0 && (
+                      <span className="cart-drinks">
+                        {r.drinks.map((d) => (
+                          <span className="cart-drink-chip" key={d.id}>
+                            {d.thumb ? <img src={d.thumb} alt="" /> : <DrinkIcon />}
+                            {d.label || d.name}
+                          </span>
+                        ))}
+                      </span>
+                    )}
                     <button type="button" className="link cart-remove" onClick={() => onRemove(it.key)}>
                       Çıkar
                     </button>
@@ -602,9 +669,12 @@ function CartSheet({ cart, table, total, onRemove, onMore, onConfirm, onClose })
           </div>
         )}
 
-        <div className="sheet-actions">
+        <div className="sheet-actions cart-actions">
           <button type="button" className="btn ghost" onClick={onMore}>
-            {cart.length ? "Bir bowl daha" : "Bowl oluştur"}
+            {cart.some((it) => !it.drink) ? "Bir bowl daha" : "Bowl oluştur"}
+          </button>
+          <button type="button" className="btn ghost" onClick={() => setPicking(true)}>
+            İçecek ekle
           </button>
           {cart.length > 0 && (
             <button type="button" className="btn primary grow" onClick={onConfirm}>
@@ -617,56 +687,124 @@ function CartSheet({ cart, table, total, onRemove, onMore, onConfirm, onClose })
   );
 }
 
+// Sipariş mutfağa gidince: tam ekran kutlama + mutfak fişi + canlı durum (örnek sitede adımlar kendiliğinden ilerler)
+const ORDER_STAGES = [
+  { label: "Sipariş alındı", note: "Mutfak fişin yazdırıldı" },
+  { label: "Hazırlanıyor", note: "Şefimiz bowl'unu hazırlıyor" },
+  { label: "Masana geliyor", note: "Birazdan masanda" },
+];
+
 function SentSheet({ sent, onClose }) {
+  const [stage, setStage] = useState(0);
+  useEffect(() => {
+    const t1 = setTimeout(() => setStage(1), 2600);
+    const t2 = setTimeout(() => setStage(2), 9000);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, []);
+
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="sent-title" onClick={onClose}>
-      <div className="sheet sent" onClick={(e) => e.stopPropagation()}>
-        <div className="sent-check" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="30" height="30">
-            <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    <div className="sent-screen" role="dialog" aria-modal="true" aria-labelledby="sent-title">
+      <div className="sent-leaves" aria-hidden="true">
+        {Array.from({ length: 9 }, (_, i) => (
+          <span key={i} style={{ "--i": i }} />
+        ))}
+      </div>
+
+      <div className="sent-inner">
+        <div className="sent-badge" aria-hidden="true">
+          <span className="sent-ring" />
+          <span className="sent-ring r2" />
+          <svg viewBox="0 0 52 52" width="64" height="64">
+            <circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" strokeWidth="2" className="sent-circle" />
+            <path d="M15 27.5l7.5 7.5L38 18.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" className="sent-tick" />
           </svg>
         </div>
-        <h2 id="sent-title">Siparişin mutfağa iletildi!</h2>
-        <p className="muted">Hazır olunca masana getireceğiz.</p>
 
-        <div className="sent-info">
-          <div>
-            <span>Masa</span>
-            <strong>{sent.table}</strong>
+        <h2 id="sent-title" className="sent-title">Siparişin mutfakta!</h2>
+        <p className="sent-sub">
+          Hazır olunca <strong>Masa {sent.table}</strong>'e getireceğiz
+        </p>
+
+        <ol className="sent-steps" aria-label="Sipariş durumu">
+          {ORDER_STAGES.map((st, i) => (
+            <li key={st.label} className={i < stage ? "done" : i === stage ? "now" : ""}>
+              <span className="sent-dot" aria-hidden="true" />
+              <span className="sent-step-text">
+                <strong>{st.label}</strong>
+                {i === stage && <small>{st.note}</small>}
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="ticket-slot" aria-hidden="true" />
+        <article className="ticket" aria-label="Mutfak fişi">
+          <header className="ticket-head">
+            <span>MUTFAK FİŞİ</span>
+            <span>{sent.time}</span>
+          </header>
+          <div className="ticket-big">
+            <div>
+              <small>MASA</small>
+              <strong>{sent.table}</strong>
+            </div>
+            <div>
+              <small>SİPARİŞ</small>
+              <strong>#{sent.code}</strong>
+            </div>
           </div>
-          <div>
-            <span>Sipariş no</span>
-            <strong>#{sent.code}</strong>
+          <ul className="ticket-items">
+            {sent.items.map((it) => {
+              if (it.drink) {
+                const d = drinkOf(it);
+                return (
+                  <li key={it.key}>
+                    <span className="ticket-thumb">{d?.thumb ? <img src={d.thumb} alt="" /> : <DrinkIcon />}</span>
+                    <span className="ticket-name">1× {d?.label || d?.name}</span>
+                    <span className="ticket-price">{fmt(d?.price || 0)}</span>
+                  </li>
+                );
+              }
+              const r = resolveSel(it.sel);
+              return (
+                <li key={it.key}>
+                  <span className="ticket-thumb">
+                    <PhotoBowl sel={r} label="" />
+                  </span>
+                  <span className="ticket-name">
+                    1× {bowlTitle(r)}
+                    {r.drinks.length > 0 && <small>+ {r.drinks.map((d) => d.label || d.name).join(", ")}</small>}
+                  </span>
+                  <span className="ticket-price">{fmt(r.total)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="ticket-total">
+            <span>TOPLAM</span>
+            <strong>{fmt(sent.total)}</strong>
           </div>
-        </div>
+          <p className="ticket-foot">✳ Afiyet olsun ✳</p>
+        </article>
 
-        <ul className="sent-list">
-          {sent.items.map((it) => {
-            const r = resolveSel(it.sel);
-            return (
-              <li key={it.key}>
-                <span>
-                  {bowlTitle(r)}
-                  {r.drinks.length > 0 && ` + ${r.drinks.length} içecek`}
-                </span>
-                <span>{fmt(r.total)}</span>
-              </li>
-            );
-          })}
-          <li className="sent-total">
-            <span>Toplam</span>
-            <span>{fmt(sent.total)}</span>
-          </li>
-        </ul>
-
-        <p className="demo-note">Örnek site olduğu için sipariş gerçek bir mutfağa gitmez.</p>
-        <div className="sheet-actions">
-          <button type="button" className="btn primary grow" onClick={onClose}>
-            Tamam
-          </button>
-        </div>
+        <p className="sent-demo">Örnek site: sipariş gerçek bir mutfağa iletilmez.</p>
+        <button type="button" className="btn primary sent-done" onClick={onClose}>
+          Tamam
+        </button>
       </div>
     </div>
+  );
+}
+
+function DrinkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="28" height="28">
+      <path d="M6 4h12l-1.6 15.4a2 2 0 0 1-2 1.6H9.6a2 2 0 0 1-2-1.6z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M6.8 9h10.4" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
   );
 }
 

@@ -8,6 +8,7 @@ import QrPage from "./components/QrPage";
 import { BowlFilters } from "./components/bowl/PhotoBowl";
 import { PRICE_VALID_DATE } from "./data/menu";
 import Logo from "./components/Logo";
+import { openCart, useCartCount } from "./lib/cart";
 
 // Sayfalar:
 //   /menu  → yalnızca QR menü (menü QR'ı buraya açılır)
@@ -29,7 +30,7 @@ export default function App() {
   }
   if (page === "bowl") {
     return (
-      <Shell tag="Bowl Oluştur" withBar>
+      <Shell tag="Bowl Oluştur" withBar showCart>
         <Builder />
       </Shell>
     );
@@ -47,10 +48,10 @@ export default function App() {
   return <Home business={business} />;
 }
 
-function Shell({ tag, withBar = false, children }) {
+function Shell({ tag, withBar = false, showCart = false, children }) {
   return (
     <>
-      <Masthead tag={tag} />
+      <Masthead tag={tag} showCart={showCart} />
       <main>{children}</main>
       <BowlFilters />
       <Footer withBar={withBar} />
@@ -58,7 +59,7 @@ function Shell({ tag, withBar = false, children }) {
   );
 }
 
-function Masthead({ tag }) {
+function Masthead({ tag, showCart }) {
   return (
     <header className="masthead">
       <div className="wrap">
@@ -66,9 +67,28 @@ function Masthead({ tag }) {
           <Logo />
           Bowl Bloom
         </a>
-        <span className="masthead-tag">{tag}</span>
+        <div className="masthead-right">
+          <span className="masthead-tag">{tag}</span>
+          {showCart && <CartLink />}
+        </div>
       </div>
     </header>
+  );
+}
+
+// Sağ üstteki sepet simgesi: sepetteki bowl sayısını gösterir, basınca sepeti açar.
+function CartLink() {
+  const count = useCartCount();
+  return (
+    <button type="button" className="cart-link" onClick={openCart} aria-label={count ? `Sepete git, ${count} bowl` : "Sepete git, sepet boş"}>
+      {/* Alttaki "Sepete git" düğmesiyle aynı alışveriş arabası simgesi */}
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.5-1.2L20.5 8H6.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="9.5" cy="19.5" r="1.4" fill="currentColor" />
+        <circle cx="17" cy="19.5" r="1.4" fill="currentColor" />
+      </svg>
+      {count > 0 && <span className="cart-link-count">{count}</span>}
+    </button>
   );
 }
 

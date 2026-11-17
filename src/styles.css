@@ -858,3 +858,201 @@ a.brand, .mu-name a { color: inherit; text-decoration: none; }
 .sent-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px dashed var(--line); }
 .sent-list li span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sent-list .sent-total { font-weight: 800; border-top-style: solid; }
+
+/* Sağ üst köşedeki sepet simgesi (ince çizgi, krem renk; siteyle aynı dil) */
+.masthead-right { display: flex; align-items: center; gap: 16px; }
+.cart-link {
+  position: relative; display: grid; place-items: center;
+  width: 42px; height: 42px; padding: 0;
+  background: transparent; color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 0;
+  cursor: pointer; transition: background .2s, border-color .2s;
+}
+@media (hover: hover) { .cart-link:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); border-color: var(--ink); } }
+.cart-link-count {
+  position: absolute; top: -7px; right: -7px;
+  display: grid; place-items: center; min-width: 19px; height: 19px; padding: 0 5px;
+  background: var(--bloom); color: var(--deep); border-radius: 99px;
+  font-size: 11px; font-weight: 800; line-height: 1;
+  animation: pop .35s cubic-bezier(.2, .9, .3, 1.3) both;
+}
+/* Alttaki "Sepete git" düğmesi: dar ekranda yalnızca simge + sayı */
+.actionbar .btn.cart-btn { letter-spacing: .12em; }
+@media (max-width: 520px) { .cart-btn-text { display: none; } }
+@media (max-width: 420px) { .masthead-right .masthead-tag { display: none; } }
+
+/* Sepette tek başına içecek */
+.cart-drink-icon { display: grid; place-items: center; height: 64px; border: 1px solid var(--line); color: var(--bloom); }
+.cart-actions { flex-wrap: wrap; }
+.cart-actions .btn.primary { flex-basis: 100%; }
+@media (min-width: 480px) { .cart-actions .btn.primary { flex-basis: auto; } }
+.drink-pick-group { margin-top: 12px; }
+.drink-pick-group h3 { margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.drink-pick {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 12px; margin-top: 6px; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); text-align: left; font-weight: 600; cursor: pointer;
+}
+@media (hover: hover) { .drink-pick:hover { border-color: var(--ink); } }
+.drink-pick-price { color: var(--bloom); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cart-actions .btn.ghost { flex: 1 1 0; min-width: 0; padding-inline: 8px; letter-spacing: .12em; }
+
+/* İçecek fotoğrafları (sepet ve içecek seçici) */
+.cart-drink { display: grid; place-items: center; height: 64px; border: 1px solid var(--line); color: var(--bloom); }
+.cart-drink.has-photo { border: 0; }
+.cart-drink img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3)); }
+.cart-drinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.cart-drink-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 3px;
+  border: 1px solid var(--line); font-size: 12px; color: var(--ink) !important;
+}
+.cart-drink-chip img, .cart-drink-chip svg { width: 26px; height: 26px; object-fit: contain; color: var(--bloom); }
+.drink-pick { justify-content: flex-start; padding: 6px 12px 6px 6px; }
+.drink-pick-thumb { display: grid; place-items: center; width: 44px; height: 44px; flex: none; color: var(--bloom); }
+.drink-pick-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.drink-pick-name { flex: 1; }
+
+/* Sepet bir liste: her satırın başında nokta, satırlar noktalı çizgiyle ayrılır */
+.cart-list { counter-reset: none; }
+.cart-item {
+  position: relative; padding-left: 18px;
+  border-top: 2px dotted color-mix(in srgb, var(--ink) 28%, transparent);
+}
+.cart-item::before {
+  content: ""; position: absolute; left: 0; top: 50%;
+  width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
+  background: var(--bloom);
+}
+.cart-list + .cart-total { border-top: 2px dotted color-mix(in srgb, var(--ink) 28%, transparent); }
+/* Nokta, siparişin görseliyle aynı hizada (görselin dikey ortası) ve ona yakın durur */
+.cart-item { grid-template-columns: 64px 1fr auto; padding-left: 16px; }
+.cart-item::before { left: 3px; top: calc(12px + 32px); }
+/* Fotoğrafsız içecekte bardak simgesi çerçevesiz durur */
+.cart-drink { border: 0; }
+
+/* =========================================================
+   Sipariş mutfakta: tam ekran kutlama, canlı durum, mutfak fişi
+   ========================================================= */
+.sent-screen {
+  position: fixed; inset: 0; z-index: 70; overflow-y: auto; overscroll-behavior: contain;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(217, 181, 108, .18), transparent 70%),
+    var(--bg);
+  color: var(--ink);
+  animation: fade .35s ease both;
+}
+.sent-inner {
+  position: relative; z-index: 1;
+  max-width: 440px; margin: 0 auto;
+  padding: 40px 18px calc(28px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+
+/* Onay rozeti: halka çizilir, onay işareti çizilir, dalgalar yayılır */
+.sent-badge { position: relative; display: grid; place-items: center; width: 96px; height: 96px; color: var(--bloom); }
+.sent-badge svg { position: relative; z-index: 1; }
+.sent-circle { stroke-dasharray: 151; stroke-dashoffset: 151; animation: sent-draw .7s ease-out .1s forwards; }
+.sent-tick { stroke-dasharray: 40; stroke-dashoffset: 40; animation: sent-draw .45s ease-out .7s forwards; }
+.sent-ring {
+  position: absolute; inset: 14px; border-radius: 50%; border: 2px solid var(--bloom);
+  opacity: 0; animation: sent-ripple 2.4s ease-out 1s infinite;
+}
+.sent-ring.r2 { animation-delay: 2.2s; }
+@keyframes sent-draw { to { stroke-dashoffset: 0; } }
+@keyframes sent-ripple { 0% { transform: scale(.8); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
+
+.sent-title {
+  margin: 14px 0 4px; font-family: "Yellowtail", "Brush Script MT", cursive; font-weight: 400;
+  font-size: 44px; line-height: 1.05; animation: rise .5s ease .9s both;
+}
+.sent-sub { margin: 0; color: var(--muted); animation: rise .5s ease 1.05s both; }
+.sent-sub strong { color: var(--ink); }
+
+/* Canlı durum adımları */
+.sent-steps {
+  list-style: none; margin: 24px 0 8px; padding: 0; width: 100%;
+  display: grid; grid-template-columns: repeat(3, 1fr); position: relative;
+  animation: rise .5s ease 1.2s both;
+}
+.sent-steps::before {
+  content: ""; position: absolute; top: 7px; left: 16.6%; right: 16.6%; height: 2px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.sent-steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sent-dot {
+  position: relative; z-index: 1; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--bg); border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  transition: background .4s, border-color .4s;
+}
+.sent-steps li.done .sent-dot { background: var(--bloom); border-color: var(--bloom); }
+.sent-steps li.now .sent-dot { border-color: var(--bloom); background: var(--bg); }
+.sent-steps li.now .sent-dot::after {
+  content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--bloom);
+  animation: sent-pulse 1.2s ease-in-out infinite;
+}
+@keyframes sent-pulse { 0%, 100% { transform: scale(.5); opacity: .5; } 50% { transform: scale(1); opacity: 1; } }
+.sent-step-text { display: flex; flex-direction: column; gap: 2px; }
+.sent-step-text strong { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+.sent-steps li.done strong, .sent-steps li.now strong { color: var(--ink); }
+.sent-step-text small { font-size: 11px; color: var(--bloom); line-height: 1.3; animation: fade .4s ease both; }
+
+/* Mutfak fişi: yazıcı ağzından aşağı doğru basılır */
+.ticket-slot {
+  width: calc(100% - 8px); max-width: 340px; height: 10px; margin-top: 22px; border-radius: 99px;
+  background: var(--deep); box-shadow: inset 0 3px 5px rgba(0, 0, 0, .55);
+}
+.ticket {
+  --paper: #f8f1e3;
+  width: calc(100% - 32px); max-width: 310px; margin-top: -5px;
+  padding: 16px 18px 22px; background: var(--paper); color: #343e30; text-align: left;
+  font-family: "Archivo", system-ui, sans-serif;
+  filter: drop-shadow(0 14px 20px rgba(0, 0, 0, .35));
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x, linear-gradient(#000 0 0) top / 100% 51% no-repeat;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x, linear-gradient(#000 0 0) top / 100% 51% no-repeat;
+  clip-path: inset(0 0 100% 0);
+  animation: ticket-print 1.6s steps(14, end) .6s forwards;
+}
+@keyframes ticket-print { to { clip-path: inset(0 0 0 0); } }
+.ticket-head { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; letter-spacing: .18em; color: #718a58; }
+.ticket-big { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 8px; padding: 8px 0; border-block: 1px dashed #c9c2af; text-align: center; }
+.ticket-big small { display: block; font-size: 9px; font-weight: 800; letter-spacing: .2em; color: #8b877a; }
+.ticket-big strong { font-size: 30px; line-height: 1.1; font-weight: 800; color: #344f39; }
+.ticket-big div + div { border-left: 1px dashed #c9c2af; }
+.ticket-items { list-style: none; margin: 0; padding: 0; }
+.ticket-items li { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; padding: 5px 0; font-size: 12px; }
+.ticket-items li + li { border-top: 1px dotted #d6cfbd; }
+.ticket-thumb { width: 34px; height: 34px; display: grid; place-items: center; color: #718a58; }
+.ticket-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.ticket-name { font-weight: 600; line-height: 1.3; }
+.ticket-name small { display: block; font-weight: 400; color: #7d846c; }
+.ticket-price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ticket-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #c9c2af; }
+.ticket-total span { font-size: 11px; font-weight: 800; letter-spacing: .14em; }
+.ticket-total strong { font-size: 22px; font-weight: 800; color: #344f39; font-variant-numeric: tabular-nums; }
+.ticket-foot { margin: 10px 0 0; text-align: center; font-size: 10px; letter-spacing: .2em; color: #8b877a; }
+
+.sent-demo { margin: 22px 0 12px; font-size: 12px; color: var(--muted); }
+.sent-done { width: 100%; max-width: 340px; animation: rise .5s ease 2s both; }
+
+/* Yavaşça düşen yapraklar */
+.sent-leaves { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.sent-leaves span {
+  position: absolute; top: -30px; left: calc(6% + var(--i) * 11%);
+  width: 12px; height: 20px; border-radius: 0 100% 0 100%;
+  background: color-mix(in srgb, var(--leaf) 75%, #8bbd62);
+  opacity: .0;
+  animation: leaf-fall calc(5s + var(--i) * .45s) linear calc(var(--i) * .35s + .4s) 1 forwards;
+}
+.sent-leaves span:nth-child(3n) { background: #8bbd62; }
+.sent-leaves span:nth-child(4n) { background: var(--bloom); width: 9px; height: 15px; }
+@keyframes leaf-fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: .85; }
+  100% { transform: translate(calc((var(--i) - 4) * 9px), 105vh) rotate(540deg); opacity: .7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sent-circle, .sent-tick { stroke-dashoffset: 0; }
+  .ticket { clip-path: none; }
+  .sent-leaves { display: none; }
+}
