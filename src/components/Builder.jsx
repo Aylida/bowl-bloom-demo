@@ -364,64 +364,89 @@ function Option({ item, on, disabled, mode, priceStyle, onToggle, drag }) {
   );
 }
 
+// Fiş görünümü: bowl-builder projesindeki OrderReceipt'in kâğıt fişi.
 function Summary({ resolved, bowlPrice, total, onEdit }) {
-  const priced = (items) =>
-    items.map((it) => (
-      <div className="sum-line" key={it.id}>
-        <span>{it.label || it.name}</span>
-        <span>{fmt(it.price)}</span>
-      </div>
-    ));
-  const names = (items) => (items.length ? <div className="sum-names">{items.map((i) => i.name).join(", ")}</div> : <div className="sum-empty">Eklenmedi</div>);
+  const groups = [
+    { label: "TABAN", step: 0, items: [resolved.base].filter(Boolean) },
+    { label: "MEZE", step: 1, items: resolved.mezes, note: "dahil" },
+    { label: "PROTEİN", step: 2, items: [resolved.protein].filter(Boolean) },
+    { label: "EXTRA", step: 3, items: resolved.extras },
+    { label: "GARNİTÜR", step: 4, items: resolved.garnish, note: "ücretsiz" },
+    { label: "SOS", step: 5, items: resolved.sauces, note: "ücretsiz" },
+  ];
 
   return (
     <div className="step">
       <div className="step-head">
-        <h2>Sipariş özeti</h2>
-        <p>Kontrol et, istersen herhangi bir adımı düzenle.</p>
+        <h2>Bowl'un hazır!</h2>
+        <p>Fişini kontrol et; bir satıra dokunup o adımı düzenleyebilirsin.</p>
       </div>
 
       <div className="summary-art">
         <PhotoBowl sel={resolved} label="Bowl'unun son hali" />
       </div>
 
-      <div className="sum">
-        <SumSec title="Taban" onEdit={() => onEdit(0)}>{priced([resolved.base])}</SumSec>
-        <SumSec title="Meze · dahil" onEdit={() => onEdit(1)}>{names(resolved.mezes)}</SumSec>
-        <SumSec title="Protein" onEdit={() => onEdit(2)}>
-          {priced([resolved.protein])}
-        </SumSec>
-        <SumSec title="Extra" onEdit={() => onEdit(3)}>
-          {resolved.extras.length ? priced(resolved.extras) : <div className="sum-empty">Eklenmedi</div>}
-        </SumSec>
-        <SumSec title="Garnitür" onEdit={() => onEdit(4)}>{names(resolved.garnish)}</SumSec>
-        <SumSec title="Sos" onEdit={() => onEdit(5)}>{names(resolved.sauces)}</SumSec>
-        <div className="sum-sub">
-          <span>Bowl</span>
-          <span>{fmt(bowlPrice)}</span>
-        </div>
-        <SumSec title="İçecek" onEdit={() => onEdit(6)}>
-          {resolved.drinks.length ? priced(resolved.drinks) : <div className="sum-empty">Eklenmedi</div>}
-        </SumSec>
-        <div className="sum-total">
-          <span>Toplam</span>
-          <strong>{fmt(total)}</strong>
-        </div>
-      </div>
-    </div>
-  );
-}
+      <div className="receipt-wrap">
+        <article className="receipt" aria-label="Bowl fişin">
+          <header className="receipt-head">
+            <span className="receipt-mark" aria-hidden="true">✳</span>
+            <h3>BOWL BLOOM</h3>
+            <p>TAZE ESERİN</p>
+          </header>
 
-function SumSec({ title, onEdit, children }) {
-  return (
-    <div className="sum-sec">
-      <div className="sum-title">
-        <span>{title}</span>
-        <button type="button" className="link" onClick={onEdit}>
-          Düzenle
-        </button>
+          <div className="receipt-divider" />
+
+          <div className="receipt-items">
+            {groups.map((g) =>
+              g.items.length === 0 ? null : (
+                <button type="button" className="receipt-group" key={g.label} onClick={() => onEdit(g.step)} aria-label={`${g.label} adımını düzenle`}>
+                  <h4>{g.label}</h4>
+                  {g.items.map((it) => (
+                    <span className="receipt-item" key={it.id}>
+                      <span>{it.label || it.name}</span>
+                      <span>{g.note || fmt(it.price)}</span>
+                    </span>
+                  ))}
+                </button>
+              )
+            )}
+          </div>
+
+          <div className="receipt-divider" />
+          <div className="receipt-row">
+            <span>BOWL</span>
+            <span>{fmt(bowlPrice)}</span>
+          </div>
+
+          {resolved.drinks.length > 0 && (
+            <>
+              <div className="receipt-divider" />
+              <button type="button" className="receipt-group" onClick={() => onEdit(6)} aria-label="İçecek adımını düzenle">
+                <h4>İÇECEK</h4>
+                {resolved.drinks.map((it) => (
+                  <span className="receipt-item" key={it.id}>
+                    <span>{it.label || it.name}</span>
+                    <span>{fmt(it.price)}</span>
+                  </span>
+                ))}
+              </button>
+            </>
+          )}
+
+          <div className="receipt-divider" />
+          <div className="receipt-total">
+            <span>TOPLAM</span>
+            <strong>{fmt(total)}</strong>
+          </div>
+
+          <footer className="receipt-foot">
+            <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true">
+              <path d="M4 10.5l3.5 3.5L16 5.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>Taze hazırlandı, sadece senin için.</span>
+          </footer>
+        </article>
       </div>
-      {children}
     </div>
   );
 }
