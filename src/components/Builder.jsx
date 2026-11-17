@@ -378,7 +378,7 @@ function Summary({ resolved, bowlPrice, total, onEdit }) {
   return (
     <div className="step">
       <div className="step-head">
-        <h2>Bowl'un hazır!</h2>
+        <h2>Bowl siparişin hazır!</h2>
         <p>Fişini kontrol et; bir satıra dokunup o adımı düzenleyebilirsin.</p>
       </div>
 
@@ -460,7 +460,7 @@ function OrderSheet({ order, resolved, total, onClose, onNew }) {
         </div>
         <p className="eyebrow">Sipariş no</p>
         <div className="code">#{order.code}</div>
-        <h2 id="order-title">Bowl'un hazır!</h2>
+        <h2 id="order-title">Bowl siparişin hazır!</h2>
         <p className="muted">
           {resolved.base?.name} · {resolved.protein?.name}
           {resolved.drinks.length > 0 && ` · ${resolved.drinks.length} içecek`}

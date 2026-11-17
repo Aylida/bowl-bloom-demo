@@ -2,7 +2,8 @@
 // Menü arayüzü (src/menu-ui) her işletme için aynıdır; bir işletmeyi uyarlamak için
 // yalnızca bu dosyadaki bilgileri, renkleri ve menüyü değiştirmek yeterli.
 
-import { bases, mezes, proteins, extras, drinkGroups, PRICE_VALID_DATE } from "./data/menu";
+import { drinkGroups, PRICE_VALID_DATE } from "./data/menu";
+import { bowlBases, bowlMezes, bowlProteins, bowlToppings, bowlGarnishes, bowlSauces } from "./data/bowlIngredients";
 
 export const business = {
   name: "Bowl Bloom",
@@ -68,11 +69,14 @@ export const menu = [
       ],
       text: "Fiyatı baz ve protein belirler, mezeler dahildir.",
     },
+    // Malzemeler bowl oluşturucuyla aynı listeden gelir (data/bowlIngredients.js)
     sections: [
-      { id: "baz", title: "Bazlar", note: "3 meze dahil", items: bases.map(row) },
-      { id: "meze", title: "Mezeler", note: "3 tane seç", items: mezes.map((m) => ({ ...row(m), price: null })) },
-      { id: "protein", title: "Proteinler", note: "Baz fiyatına eklenir", items: proteins.map(row) },
-      { id: "extra", title: "Extralar", note: "İsteğe bağlı", items: extras.map(row) },
+      { id: "baz", title: "Bazlar", note: "3 meze dahil", items: bowlBases.map(row) },
+      { id: "meze", title: "Mezeler", note: "3 tane seç · dahil", items: bowlMezes.map((m) => ({ ...row(m), price: null })) },
+      { id: "protein", title: "Proteinler", note: "Baz fiyatına eklenir", items: bowlProteins.map(row) },
+      { id: "extra", title: "Extralar", note: "İsteğe bağlı · en fazla 5", items: bowlToppings.map(row) },
+      { id: "garnitur", title: "Garnitür", note: "Ücretsiz", items: bowlGarnishes.map((g) => ({ ...row(g), price: null })) },
+      { id: "sos", title: "Soslar", note: "Ücretsiz · en fazla 2", items: bowlSauces.map((s) => ({ ...row(s), price: null })) },
     ],
   },
   {

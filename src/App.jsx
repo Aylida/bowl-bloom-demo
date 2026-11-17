@@ -62,10 +62,10 @@ function Masthead({ tag }) {
   return (
     <header className="masthead">
       <div className="wrap">
-        <span className="brand">
+        <a className="brand" href="/" aria-label="Bowl Bloom ana sayfa">
           <Logo />
           Bowl Bloom
-        </span>
+        </a>
         <span className="masthead-tag">{tag}</span>
       </div>
     </header>

@@ -803,3 +803,6 @@ body { font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   .receipt { max-width: 320px; }
 }
 @media (prefers-reduced-motion: reduce) { .receipt { animation: none; } }
+
+/* Logo / işletme adı ana sayfaya götürür */
+a.brand, .mu-name a { color: inherit; text-decoration: none; }

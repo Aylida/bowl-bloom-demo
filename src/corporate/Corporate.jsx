@@ -38,7 +38,7 @@ export default function Corporate({ business }) {
     <div className="cp" style={vars}>
       <header className={`cp-header${scrolled ? " is-scrolled" : ""}`}>
         <div className="cp-wrap cp-header-in">
-          <a href="/kurumsal" className="cp-logo">{business.name}</a>
+          <a href="/" className="cp-logo">{business.name}</a>
           <nav className="cp-nav" aria-label="Ana menü">
             {c.nav.map((n) => (
               <a key={n.href} href={n.href}>{n.label}</a>

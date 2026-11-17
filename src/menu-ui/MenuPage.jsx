@@ -62,7 +62,7 @@ export default function MenuPage({ business, menu, embedded = false, active = tr
     <div className="mu" style={vars}>
       {!embedded && (
         <header className="mu-head">
-          <h1 className="mu-name">{business.name}</h1>
+          <h1 className="mu-name"><a href="/" aria-label={`${business.name} ana sayfa`}>{business.name}</a></h1>
           {business.tagline && <p className="mu-tagline">{business.tagline}</p>}
           {info.length > 0 && (
             <ul className="mu-info">
