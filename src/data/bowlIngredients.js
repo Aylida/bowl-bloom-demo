@@ -24,6 +24,12 @@ const item = (folder, id, name, price) => ({
     plate: PLATES.has(id) ? `/assets/${folder}/plate/bowl/${id}.webp` : null,
     pan: `/assets/${folder}/gastronom/pan/${id}.webp`,
   },
+  // Tabanın sol ve sağ yarısı: iki taban seçilince birlikte bir daire oluşturur
+  // (bowl-builder/scripts/split_half_bases.py ile üretildi).
+  half:
+    folder === "base"
+      ? { left: `/assets/base/plate/bowl/half-base/${id}-left.webp`, right: `/assets/base/plate/bowl/half-base/${id}-right.webp` }
+      : null,
 });
 
 export const bowlBases = [

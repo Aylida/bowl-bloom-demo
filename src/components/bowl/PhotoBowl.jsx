@@ -15,6 +15,8 @@ const Z = { base: 10, topping: 20, protein: 40, meze: 50, garnish: 55, sauce: 60
 const PhotoBowl = forwardRef(function PhotoBowl({ sel = {}, label = "Bowl görseli", className = "", ready = false }, ref) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const { base, mezes = [], protein, extras = [], garnish = [], sauces = [] } = sel;
+  // İki taban seçiliyse kase yarım yarım dolar: ilk taban solda, ikincisi sağda.
+  const halves = sel.bases?.length === 2 && sel.bases.every((b) => b?.half) ? sel.bases : null;
 
   // Her garnitür seçili kaldığı sürece kasedeki yerini korur (Hilal'in BowlBuilder'ındaki gibi).
   const slotsRef = useRef({});
@@ -40,7 +42,24 @@ const PhotoBowl = forwardRef(function PhotoBowl({ sel = {}, label = "Bowl görse
 
         {/* TABAN */}
         <AnimatePresence>
-          {base && (
+          {halves &&
+            [
+              { b: halves[0], side: "left" },
+              { b: halves[1], side: "right" },
+            ].map(({ b, side }) => (
+              <motion.div
+                key={`${b.id}-${side}`}
+                className="pbowl-base"
+                style={{ zIndex: Z.base }}
+                initial={{ opacity: 0, x: side === "left" ? -8 : 8 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.4 }}
+              >
+                <img className="pbowl-base-img is-half" src={b.half[side]} alt="" draggable={false} />
+              </motion.div>
+            ))}
+          {!halves && base && (
             <motion.div
               key={base.id}
               className="pbowl-base"
