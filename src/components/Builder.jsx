@@ -211,6 +211,7 @@ export default function Builder() {
 
   return (
     <section className="builder">
+      <div className="countertop" aria-hidden="true" />
       <div className="wrap b-layout">
         <aside className="preview">
           <div className="preview-inner">

@@ -689,3 +689,52 @@ body { font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 700; text-transform: none; letter-spacing: -.01em;
 }
 .p-total { font-size: 34px; }
+
+/* =========================================================
+   Büyük tezgâh: çelik tezgâh fotoğrafı sert kenar yerine
+   zeytin yeşili zemine yumuşakça erir.
+   ========================================================= */
+.preview { border-bottom: 0; }
+.preview::before {
+  background:
+    linear-gradient(180deg, rgba(58, 72, 28, 0) 62%, rgba(58, 72, 28, .7) 88%, #3a481c 100%),
+    linear-gradient(90deg, rgba(58, 72, 28, 0) 35%, rgba(58, 72, 28, .82) 100%);
+}
+.preview-art { width: clamp(168px, 57vw, 260px); padding: 18px 0 14px; }
+
+@media (min-width: 900px) {
+  .b-layout { grid-template-columns: minmax(440px, 540px) 1fr; gap: 44px; padding-top: 10px; }
+  .preview {
+    display: flex; flex-direction: column;
+    min-height: min(calc(100svh - var(--tabs-h) - 28px), 860px);
+    padding: 30px 30px 26px;
+    border-radius: 0; box-shadow: none;
+    background: none;
+  }
+  .preview::before { display: none; }
+  .preview-inner { flex: 1; justify-content: space-between; }
+  .preview-art { width: min(100%, 470px, 54svh); max-width: none; margin: auto; padding: 24px 0 12px; }
+}
+
+/* Tüm ekranı kaplayan tezgâh (bowl-builder'daki gibi). Sabit durur,
+   sayfa kayınca büyüyüp bulanıklaşmaz. Yalnızca geniş ekranda; telefonda
+   yapışkan önizleme kendi tezgâh şeridini kullanır. */
+.countertop { display: none; }
+@media (min-width: 900px) {
+  .countertop {
+    display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  }
+  .countertop::before,
+  .countertop::after { content: ""; position: absolute; inset: 0; }
+  .countertop::before { background: #b9b9b4 url("/assets/counter/counter.jpg") center center / cover no-repeat; }
+  .countertop::after {
+    background:
+      /* üstte başlık şeridiyle birleşir */
+      linear-gradient(180deg, #3a481c 0, rgba(58, 72, 28, .75) 60px, rgba(58, 72, 28, 0) 190px),
+      /* sağda seçenekler yeşil zeminde okunur */
+      linear-gradient(90deg, rgba(58, 72, 28, .12) 0, rgba(58, 72, 28, .1) 40%, rgba(58, 72, 28, .86) 56%, rgba(58, 72, 28, .94) 100%),
+      /* altta fiyat ve adım yazıları için yeşile iner */
+      linear-gradient(180deg, rgba(58, 72, 28, 0) 58%, rgba(58, 72, 28, .88) 80%, #3a481c 100%);
+  }
+  .foot { background: var(--bg); }
+}
