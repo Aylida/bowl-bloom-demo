@@ -230,7 +230,8 @@
 /* Ana sayfa: sağ üst köşede web sitesine giden küçük link */
 .home-site {
   position: absolute; z-index: 2; top: max(16px, env(safe-area-inset-top)); right: 16px;
-  padding: 8px 2px; color: var(--mu-on-brand); text-decoration: none;
+  padding: 8px 2px; color: var(--mu-on-brand);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px;
   font: 600 11px/1 "Archivo", system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase;
   opacity: .8; transition: opacity .2s;
 }
