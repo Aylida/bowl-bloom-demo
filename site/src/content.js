@@ -116,14 +116,6 @@ export const favorites = {
   ],
 };
 
-// 7 · İmza bowl
-export const signature = {
-  eyebrow: "İmza bowl",
-  title: "Bloom Signature",
-  text: "Kahverengi pirinç, glaze proteini, rafadan yumurta, buharda brokoli, edamame ve turşu kırmızı soğan. Susam ve ev yapımı sosla biter.",
-  note: "Şefin önerisi",
-};
-
 // 8 · Dürümler: 1 büyük + 2 küçük
 export const wraps = {
   eyebrow: "Dürümler",

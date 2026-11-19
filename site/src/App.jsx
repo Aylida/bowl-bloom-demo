@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import {
   BUILDER_URL, brand, branches, city, contact, favorites, franchise, hero, images, kitchen, moments, nav,
-  services, signature, steps, wraps,
+  services, steps, wraps,
 } from "./content";
 import { useProgress, useReveal } from "./motion";
 
@@ -226,20 +226,6 @@ function Favorites() {
   );
 }
 
-// 7 · K — İmza bowl: yarı ekran görsel (kenara dayalı), yarı ekran yazı
-function Signature() {
-  return (
-    <section className="t-green signature">
-      <div className="signature-copy reveal">
-        <Label>{signature.eyebrow}</Label>
-        <h2>{signature.title}</h2>
-        <p className="body">{signature.text}</p>
-        <span className="signature-note">{signature.note}</span>
-      </div>
-    </section>
-  );
-}
-
 // 8 · S — Dürümler: büyük görsel (8 kolon) + sağda üst üste iki küçük (4 kolon).
 // Küçükler büyüğün üst ve alt kenarına tam hizalı (yan sütun büyüğün yüksekliğini paylaşır).
 function Wraps() {
@@ -384,7 +370,6 @@ export default function App() {
         <Steps />
         <Moment image={images.skatepark} caption={moments.skatepark} pos="55% 50%" next="cream" />
         <Favorites />
-        <Signature />
         <Wraps />
         <Moment image={images.family} caption={moments.family} pos="50% 50%" next="cream" />
         <City />
