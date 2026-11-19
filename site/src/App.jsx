@@ -118,7 +118,6 @@ function Header() {
 function Hero() {
   return (
     <section className="hero">
-      <div className="hero-bg"><Photo image={images.counter} eager pos="35% 50%" /></div>
       <div className="wrap grid hero-in">
         <div className="hero-copy">
           <p className="label hero-fade" style={{ "--d": "0ms" }}>{hero.eyebrow}</p>
@@ -186,7 +185,6 @@ function Steps() {
           </ol>
           <a className="btn" href={BUILDER_URL}>{steps.cta}<Arrow /></a>
         </div>
-        <Fig className="steps-big reveal" image={images.bar} ratio="45" pos="40% 50%" sizes="(min-width: 1024px) 55vw, 100vw" />
       </div>
     </section>
   );
@@ -196,8 +194,10 @@ function Steps() {
 function Moment({ image, caption, pos, next }) {
   return (
     <section className={`moment t-${next}`}>
-      <div className="frame r-219 moment-frame"><Photo image={image} pos={pos} sizes="100vw" /></div>
-      <p className="wrap cap">{caption}</p>
+      <div className="frame moment-frame">
+        <Photo image={image} pos={pos} sizes="100vw" />
+        <p className="moment-cap"><span className="wrap">{caption}</span></p>
+      </div>
     </section>
   );
 }
@@ -207,7 +207,6 @@ function Favorites() {
   return (
     <section className="sec t-cream favs">
       <div className="wrap grid">
-        <Fig className="favs-art reveal" image={images.bowlBrand} ratio="45" pos="58% 50%" sizes="(min-width: 1024px) 40vw, 100vw" caption={favorites.caption} />
         <div className="favs-copy reveal">
           <Label>{favorites.eyebrow}</Label>
           <h2>{favorites.title}</h2>
@@ -231,7 +230,6 @@ function Favorites() {
 function Signature() {
   return (
     <section className="t-green signature">
-      <div className="signature-art reveal"><div className="frame r-11"><Photo image={images.signature} pos="74% 50%" sizes="(min-width: 1024px) 50vw, 100vw" /></div></div>
       <div className="signature-copy reveal">
         <Label>{signature.eyebrow}</Label>
         <h2>{signature.title}</h2>
@@ -384,12 +382,13 @@ export default function App() {
         <Brand />
         <Kitchen />
         <Steps />
-        <Moment image={images.wrapPacking} caption={moments.packing} pos="30% 50%" next="cream" />
+        <Moment image={images.skatepark} caption={moments.skatepark} pos="55% 50%" next="cream" />
         <Favorites />
         <Signature />
         <Wraps />
+        <Moment image={images.family} caption={moments.family} pos="50% 50%" next="cream" />
         <City />
-        <Moment image={images.catering} caption={moments.catering} pos="50% 55%" next="cream" />
+        <Moment image={images.office} caption={moments.office} pos="50% 50%" next="cream" />
         <Branches />
         <Services />
         <Franchise />

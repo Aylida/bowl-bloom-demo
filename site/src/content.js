@@ -13,13 +13,8 @@ const img = (name, alt) => ({ src: `/images/${name}.webp`, sm: `/images/${name}-
 
 // Sitede kullanılan görseller (tamamı public/images içinde; kullanılmayanlar burada yok).
 export const images = {
-  counter: img("counter", "Bowl Bloom'un yeşil fayanslı açık mutfağı ve taze malzeme vitrini"),
   drizzle: img("sauce-drizzle", "Kinoa, avokado ve ızgara tavuklu bowl'un üzerine sos dökülüyor"),
   prep: img("prep-board", "Kesme tahtasında doğranmış mor lahana, turp, çeri domates ve maydanoz"),
-  bar: img("ingredient-bar", "Çelik malzeme barında tabanlar, proteinler ve soslar; yanında kraft kaseler"),
-  wrapPacking: img("wrap-packing", "Eldivenli eller dürüm sarıyor, yanında Bowl Bloom kraft çantalar"),
-  bowlBrand: img("bowl-brand", "Ceviz masada tavuklu Bowl Bloom kasesi, etrafında avokado, humus ve limon"),
-  signature: img("signature-bowl", "Ceviz masada pirinç, yumurta, brokoli ve edamameli imza bowl"),
   wrapFlat: img("wrap-flatlay", "Lavaş üzerinde dana şerit, közlenmiş sebze ve süzme yoğurt"),
   crispyWrap: img("crispy-wrap", "İkiye kesilmiş çıtır tavuklu dürüm, yakın çekim"),
   burrito: img("burrito-cut", "Izgara tavuk, siyah fasulye ve guacamoleli dürümün kesiti"),
@@ -29,7 +24,9 @@ export const images = {
   tee: img("team-tee", "Sırtında Bowl Bloom yazan tişörtle önlüğünü bağlayan çalışan"),
   bag: img("kraft-bag", "Bowl Bloom etiketli kraft paket çanta, zeytin yeşili zeminde"),
   bags: img("takeaway-bags", "Pas tezgâhında paket servise hazır Bowl Bloom çantaları"),
-  catering: img("catering-bowls", "Yeşil zeminde dizili, kapaklı Bowl Bloom kaseleri"),
+  family: img("family-wraps", "Kafede gülerek Bowl Bloom dürümü yiyen bir anne ve oğlu"),
+  office: img("office-table", "Toplantı masasında Bowl Bloom kaseleri ve dürümleri paylaşan bir ekip"),
+  skatepark: img("skatepark", "Kaykay parkında bankta oturup Bowl Bloom kasesinden yiyen iki genç"),
   storefront: img("storefront", "Yeşil-krem çizgili tenteli Bowl Bloom dükkânı, kapı önünde saksılar"),
 };
 
@@ -90,8 +87,9 @@ export const steps = {
 
 // 5 ve 10 · Tam ekran fotoğraf anları
 export const moments = {
-  packing: "Paket servise hazırlanan dürümler",
-  catering: "Ofisler ve etkinlikler için hazırlanan kaseler",
+  skatepark: "Parkta, güneşte bir kase",
+  family: "Hafta sonu, dürümler masada",
+  office: "Ofislere toplu sipariş: herkes kendi kasesini seçer",
 };
 
 // 6 · Sevilenler — malzemeler ve fiyatlar QR menüyle aynı listeden hesaplanır

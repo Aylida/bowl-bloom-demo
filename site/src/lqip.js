@@ -29,4 +29,7 @@ export default {
   "wrap-grill": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAACQBACdASogABIAPuVgpk2pJbQiMAwCgByJZQC7M3JC/BAf4UQvabLSFkvvjAAA/vDfpeoSyck86mgHAxt28za3X+yikQZt9f+9DYxA1o9pB44yqjpJ21OHVdM5K4iAAAA=",
   "wrap-packing": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAwBQCdASogABIAPuVep02pJSOiMAwBIByJZQCxH0LCAwe/yi9lsXYNK/PhAHX2+mcLwAD9GV1eLU+hoeaOwTMjgwOiaHhXv9Q+nwsffvT1/jsAkaqawWKBtBbwMhA+3lVOChzdYKJNYv7+t9buxEe0NgAAAA==",
   "wrap-stack": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACQAwCdASogABIAPu1mq04ppaQiMAgBMB2JQBYdhTd47xKpw2WgAP7tvpCe/z8uDyC0jWZntDlUiv0quoCudGscfeKI0qtbsEAdRAEjvkbl86n+GLk9Au0i9FGUAAAA",
+  "family-wraps": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAABwBACdASogABIAPu1iqU2ppaOiMAgBMB2JQAAIZVd2rR5M6m5WKY+NlanVgAD+58wuXI5omoGA2cZRBtFAttj4bA6Q1ACfdOcInVsnsve6618ix1ueyZixrjRa2tFoYg+cSnMeu9xNovNFS7+p5LgDn2Udno3yWAvIRaH7t0BE0azPoSHcy7wAAAA=",
+  "office-table": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAABwBQCdASogABIAPu1mq04ppaQiMAgBMB2JYwCdMsvIgCf0e+PYm3xbaG7BoSUlln4PCGlYAPDYxGp4J7YoPuuRy9ibDyuV7/JXd3WAOZ79ss59Mp7eXTmyLJwRCvk6eE2QTVufOaEZyjE28r+cRnAFRy+WsHB25vGxphQejYKdDaM5R7xToocTWwVNRF8n/Zk8B+gOwPIAAA==",
+  "skatepark": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAACQBQCdASogABIAPu1qqk8ppiOiMBgIATAdiWMAuwA0XIg8snIOx6pH5NKT2Gx3mjpnboqPgAD+k8NSnhnt8/2/Diht4mm26G2k/1aEMrSHoGEZn32WXeOjD0wf3PxPVo+54cJKpyXOckeMZkcOY3P7njfG6OA5/Ez+93SW5WcFUKrg+PHlzW0KR92NcAAA",
 };
