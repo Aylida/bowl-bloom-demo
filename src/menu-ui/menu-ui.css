@@ -43,13 +43,55 @@
   position: sticky; top: var(--tabs-h, 0px); z-index: 20;
   background: var(--mu-paper);
   border-bottom: 1px solid var(--mu-rule);
+  /* Sekme çubuğu yalnızca yana kayar: üzerinde dikey sürükleme sayfayı oynatmaz. */
+  touch-action: pan-x;
 }
 .mu-nav-scroll {
   display: flex; gap: 22px;
   max-width: 720px; margin: 0 auto; padding: 0 var(--mu-pad);
-  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x;
 }
 .mu-nav-scroll::-webkit-scrollbar { display: none; }
+/* Ana gruplar: Bowl / İçecekler — kategori çubuğunun üstünde iki eşit sekme */
+.mu-nav .mu-groups {
+  display: flex; max-width: 720px; margin: 0 auto; padding: 12px var(--mu-pad) 0; gap: 8px;
+}
+.mu-nav .mu-groups button {
+  flex: 1; padding: 11px 0; border: 1px solid var(--mu-rule); background: none; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--mu-muted); transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.mu-nav .mu-groups button:hover { color: var(--mu-ink); border-color: var(--mu-muted); }
+.mu-nav .mu-groups button.on { background: var(--mu-ink); border-color: var(--mu-ink); color: var(--mu-paper); }
+.mu-nav .mu-groups button.on::after { content: none; }
+
+/* Grubun sonunda sıradaki gruba geçiş */
+.mu-next-group {
+  display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%;
+  margin: 48px 0 24px; padding: 20px 0; border: 1px solid var(--mu-rule); background: none; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--mu-ink);
+  transition: border-color .2s ease;
+}
+.mu-next-group span { color: var(--mu-muted); font-weight: 500; }
+.mu-next-group svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.mu-next-group:hover { border-color: var(--mu-ink); }
+.mu-next-group:hover svg { transform: translateX(3px); }
+
+/* Bilgisayarda (fare ile) minimal sağ/sol oklar; dokunmatikte gizli, orada parmakla kaydırılır. */
+.mu-nav-inner { position: relative; max-width: 720px; margin: 0 auto; }
+.mu-nav .mu-nav-arrow {
+  display: none; position: absolute; top: 0; bottom: 0; z-index: 1; width: 48px;
+  align-items: center; border: 0; padding: 0; cursor: pointer; color: var(--mu-ink);
+  transition: opacity .2s ease;
+}
+.mu-nav .mu-nav-arrow.is-left { left: 0; justify-content: flex-start; padding-left: 6px; background: linear-gradient(to right, var(--mu-paper) 55%, transparent); }
+.mu-nav .mu-nav-arrow.is-right { right: 0; justify-content: flex-end; padding-right: 6px; background: linear-gradient(to left, var(--mu-paper) 55%, transparent); }
+.mu-nav .mu-nav-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .7; transition: opacity .2s ease, transform .2s ease; }
+.mu-nav .mu-nav-arrow:hover svg { opacity: 1; }
+.mu-nav .mu-nav-arrow.is-left:hover svg { transform: translateX(-2px); }
+.mu-nav .mu-nav-arrow.is-right:hover svg { transform: translateX(2px); }
+.mu-nav .mu-nav-arrow.is-off { opacity: 0; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .mu-nav .mu-nav-arrow { display: flex; } }
 .mu-nav button {
   flex: none; position: relative;
   border: 0; background: none; cursor: pointer; padding: 15px 0 13px;

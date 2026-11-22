@@ -7,10 +7,38 @@ import "./menu-ui.css";
 const fmt = (n) => n.toLocaleString("tr-TR");
 
 export default function MenuPage({ business, menu, embedded = false, active = true }) {
-  const sections = menu.flatMap((g) => g.sections.map((s) => ({ ...s, group: g.id })));
+  // Gruplar (Bowl / İçecekler) ayrı gösterilir; adres ?grup=icecek ile doğrudan bir gruba açılabilir.
+  const [groupId, setGroupId] = useState(() => {
+    const q = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("grup") : null;
+    return menu.some((g) => g.id === q) ? q : menu[0]?.id;
+  });
+  const group = menu.find((g) => g.id === groupId) || menu[0];
+  const groupIndex = menu.indexOf(group);
+  const nextGroup = menu[groupIndex + 1] || null;
+  const sections = group.sections;
   const [current, setCurrent] = useState(sections[0]?.id);
   const lock = useRef(0);
   const navRef = useRef(null);
+  const barRef = useRef(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+
+  // Bilgisayarda oklar: çubuğun başında/sonunda olup olmadığımıza göre gösterilir.
+  const updateEdges = () => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const left = bar.scrollLeft > 4;
+    const right = bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4;
+    setEdges((e) => (e.left === left && e.right === right ? e : { left, right }));
+  };
+  useEffect(() => {
+    updateEdges();
+    window.addEventListener("resize", updateEdges);
+    return () => window.removeEventListener("resize", updateEdges);
+  }, []);
+  const nudge = (dir) => {
+    const bar = barRef.current;
+    if (bar) bar.scrollBy({ left: dir * bar.clientWidth * 0.6, behavior: "smooth" });
+  };
 
   // Hangi kategorideyiz? (yapışkan çubuğun hemen altındaki bölüm)
   useEffect(() => {
@@ -32,11 +60,32 @@ export default function MenuPage({ business, menu, embedded = false, active = tr
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active]);
+  }, [active, groupId]);
+
+  // Grup değişince kategori çubuğu başa döner, oklar yeniden hesaplanır.
+  useEffect(() => {
+    if (barRef.current) barRef.current.scrollLeft = 0;
+    updateEdges();
+  }, [groupId]);
+
+  const switchGroup = (id) => {
+    if (id === groupId) return;
+    setGroupId(id);
+    setCurrent(menu.find((g) => g.id === id)?.sections[0]?.id);
+    lock.current = Date.now() + 600;
+    const url = new URL(window.location.href);
+    if (id === menu[0].id) url.searchParams.delete("grup");
+    else url.searchParams.set("grup", id);
+    window.history.replaceState(window.history.state, "", url);
+    // Menünün başına dön (başlık görünmeden, çubuk yapışık kalacak şekilde).
+    const nav = navRef.current;
+    const navTop = nav ? nav.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+    if (window.scrollY > navTop) window.scrollTo({ top: navTop });
+  };
 
   // Seçili kategori çubukta görünür kalsın
   useEffect(() => {
-    const bar = navRef.current?.querySelector(".mu-nav-scroll");
+    const bar = barRef.current;
     const link = bar?.querySelector(`[data-id="${current}"]`);
     if (!bar || !link) return;
     bar.scrollTo({ left: link.offsetLeft - 16, behavior: "smooth" });
@@ -77,7 +126,33 @@ export default function MenuPage({ business, menu, embedded = false, active = tr
       )}
 
       <nav className="mu-nav" ref={navRef} aria-label="Kategoriler">
-        <div className="mu-nav-scroll">
+        {menu.length > 1 && (
+          <div className="mu-groups" role="tablist" aria-label="Menü">
+            {menu.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                role="tab"
+                aria-selected={g.id === group.id}
+                className={g.id === group.id ? "on" : undefined}
+                onClick={() => switchGroup(g.id)}
+              >
+                {g.title}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="mu-nav-inner">
+        <button
+          type="button"
+          className={`mu-nav-arrow is-left${edges.left ? "" : " is-off"}`}
+          aria-label="Önceki kategoriler"
+          tabIndex={edges.left ? 0 : -1}
+          onClick={() => nudge(-1)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <div className="mu-nav-scroll" ref={barRef} onScroll={updateEdges}>
           {sections.map((s) => (
             <button
               key={s.id}
@@ -91,10 +166,20 @@ export default function MenuPage({ business, menu, embedded = false, active = tr
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          className={`mu-nav-arrow is-right${edges.right ? "" : " is-off"}`}
+          aria-label="Sonraki kategoriler"
+          tabIndex={edges.right ? 0 : -1}
+          onClick={() => nudge(1)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+        </div>
       </nav>
 
       <main className="mu-body">
-        {menu.map((g) => (
+        {[group].map((g) => (
           <div className="mu-group" key={g.id}>
             {menu.length > 1 && <h2 className="mu-group-title">{g.title}</h2>}
             {g.intro && (
@@ -113,6 +198,13 @@ export default function MenuPage({ business, menu, embedded = false, active = tr
             {g.sections.map((s) => (
               <Section key={s.id} section={s} />
             ))}
+            {nextGroup && (
+              <button type="button" className="mu-next-group" onClick={() => switchGroup(nextGroup.id)}>
+                <span>Sırada</span>
+                {nextGroup.title}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </button>
+            )}
           </div>
         ))}
       </main>

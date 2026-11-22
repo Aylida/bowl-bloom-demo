@@ -5,11 +5,11 @@ import { bowlBases, bowlMezes, bowlProteins, bowlToppings, bowlGarnishes, bowlSa
 import { fmt, sum } from "../lib/format";
 import { loadCart, saveCart, useOpenCartRequest } from "../lib/cart";
 
-// Zorunlu olan yalnızca 1 taban (ya da 2 yarım) ve 1 protein; diğer adımlar isteğe bağlı.
+// Zorunlu olan yalnızca 1 taban ve 1 protein; diğer adımlar isteğe bağlı.
 // Malzemeler Hilal Polat'ın bowl-bloom projesinden (data/bowlIngredients.js).
 const STEPS = [
-  // İki taban seçilebilir: kase yarım yarım dolar (ilk seçilen solda, ikincisi sağda), her birinin yarı fiyatı alınır.
-  { key: "base", short: "Taban", title: "Tabanını seç", hint: "1 seçim · ya da 2 taban yarım yarım", mode: "half", items: bowlBases, min: 1, max: 2, priceStyle: "plain" },
+  // Tek taban seçilir; başka bir tabana dokunmak seçimi değiştirir.
+  { key: "base", short: "Taban", title: "Tabanını seç", hint: "1 seçim", mode: "pick", items: bowlBases, min: 1, max: 1, priceStyle: "plain" },
   { key: "mezes", short: "Meze", title: "Mezeni seç", hint: "İsteğe bağlı · en fazla 3 · fiyata dahil", mode: "multi", items: bowlMezes, max: 3, priceStyle: "included" },
   { key: "protein", short: "Protein", title: "Proteinini seç", hint: "1 seçim · fiyata eklenir", mode: "single", items: bowlProteins, priceStyle: "plus" },
   { key: "extras", short: "Extra", title: "Extra ekle", hint: "İsteğe bağlı · en fazla 5 · fiyata eklenir", mode: "multi", items: bowlToppings, max: 5, priceStyle: "plus" },
@@ -94,8 +94,8 @@ export default function Builder() {
     setSel((prev) => {
       if (s.mode === "single") return { ...prev, [s.key]: id };
       const list = prev[s.key];
-      // Yarım yarım taban: üçüncü seçim sağdaki yarımı değiştirir, soldaki yerinde kalır.
-      if (s.mode === "half" && !list.includes(id) && list.length >= s.max) return { ...prev, [s.key]: [list[0], id] };
+      // Tek taban: yeni seçim öncekinin yerine geçer.
+      if (s.mode === "pick" && !list.includes(id)) return { ...prev, [s.key]: [id] };
       if (list.includes(id)) return { ...prev, [s.key]: list.filter((x) => x !== id) };
       if (s.max && list.length >= s.max) return prev;
       return { ...prev, [s.key]: [...list, id] };
@@ -353,8 +353,8 @@ export default function Builder() {
 function StepView({ step, sel, onToggle, drag }) {
   const chosen = sel[step.key];
   const isOn = (id) => (step.mode === "single" ? chosen === id : chosen.includes(id));
-  // Yarım yarım tabanda seçenekler kilitlenmez: üçüncü seçim sağdaki yarımı değiştirir.
-  const full = step.mode !== "half" && step.max && chosen.length >= step.max;
+  // Tek tabanda seçenekler kilitlenmez: yeni seçim öncekinin yerine geçer.
+  const full = step.mode !== "pick" && step.max && chosen.length >= step.max;
 
   const renderOpt = (item) => (
     <Option
