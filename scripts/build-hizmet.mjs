@@ -52,4 +52,6 @@ execSync("npx react-scripts build", {
 rmSync(out, { recursive: true, force: true });
 cpSync(join(work, "build"), out, { recursive: true });
 writeFileSync(join(out, "VERSION.txt"), `${sha}\n`);
+// Sayfa başına başlık/açıklama taşıyan HTML'ler (hizmetler.html, sss.html, interaktif-menu.html)
+execSync(`node "${join(import.meta.dirname, "seo-sayfalari.mjs")}" "${out}"`, { stdio: "inherit" });
 console.log(`hizmet: ${out} hazır`);
