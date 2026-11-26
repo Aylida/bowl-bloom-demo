@@ -2,6 +2,17 @@
   "buildCommand": "npm run build:all",
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.gastrocosmic.com"
+        }
+      ],
+      "destination": "https://gastrocosmic.com/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
