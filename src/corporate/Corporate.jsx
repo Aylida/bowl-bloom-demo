@@ -4,6 +4,7 @@ import { bowlBases, bowlMezes, bowlProteins, bowlToppings, bowlGarnishes, bowlSa
 import { findIn } from "../data/menu";
 import { corporate as c } from "./content";
 import "./corporate.css";
+import { appHref } from "../lib/base";
 
 // Bowl Bloom kurumsal sitesi (/kurumsal). Renkler ve ad src/business.js'den.
 
@@ -38,13 +39,13 @@ export default function Corporate({ business }) {
     <div className="cp" style={vars}>
       <header className={`cp-header${scrolled ? " is-scrolled" : ""}`}>
         <div className="cp-wrap cp-header-in">
-          <a href="/" className="cp-logo">{business.name}</a>
+          <a href={appHref("/")} className="cp-logo">{business.name}</a>
           <nav className="cp-nav" aria-label="Ana menü">
             {c.nav.map((n) => (
               <a key={n.href} href={n.href}>{n.label}</a>
             ))}
           </nav>
-          <a href="/menu" className="cp-btn small cp-header-cta">Menü</a>
+          <a href={appHref("/menu")} className="cp-btn small cp-header-cta">Menü</a>
           <button type="button" className="cp-burger" aria-label="Menüyü aç" aria-expanded={open} onClick={() => setOpen(true)}>
             <span /><span />
           </button>
@@ -63,8 +64,8 @@ export default function Corporate({ business }) {
             ))}
           </nav>
           <div className="cp-drawer-actions">
-            <a href="/menu" className="cp-btn light">Menüyü gör</a>
-            <a href="/bowl" className="cp-btn outline-light">Bowl'unu oluştur</a>
+            <a href={appHref("/menu")} className="cp-btn light">Menüyü gör</a>
+            <a href={appHref("/bowl")} className="cp-btn outline-light">Bowl'unu oluştur</a>
           </div>
         </div>
       )}
@@ -77,8 +78,8 @@ export default function Corporate({ business }) {
             <h1>{c.hero.title}</h1>
             <p className="cp-lead">{c.hero.text}</p>
             <div className="cp-actions">
-              <a href="/menu" className="cp-btn">Menüyü gör</a>
-              <a href="/bowl" className="cp-btn outline">Bowl'unu oluştur</a>
+              <a href={appHref("/menu")} className="cp-btn">Menüyü gör</a>
+              <a href={appHref("/bowl")} className="cp-btn outline">Bowl'unu oluştur</a>
             </div>
           </div>
           <figure className="cp-hero-photo">
@@ -138,8 +139,8 @@ export default function Corporate({ business }) {
             ))}
           </ol>
           <div className="cp-actions">
-            <a href="/bowl" className="cp-btn light">Bowl'unu oluştur</a>
-            <a href="/menu" className="cp-btn outline-light">Menüyü gör</a>
+            <a href={appHref("/bowl")} className="cp-btn light">Bowl'unu oluştur</a>
+            <a href={appHref("/menu")} className="cp-btn outline-light">Menüyü gör</a>
           </div>
         </div>
       </section>
@@ -208,8 +209,8 @@ export default function Corporate({ business }) {
             {c.nav.map((n) => (
               <a key={n.href} href={n.href}>{n.label}</a>
             ))}
-            <a href="/menu">QR Menü</a>
-            <a href="/bowl">Bowl Oluştur</a>
+            <a href={appHref("/menu")}>QR Menü</a>
+            <a href={appHref("/bowl")}>Bowl Oluştur</a>
           </nav>
         </div>
         <div className="cp-wrap cp-footer-bottom">

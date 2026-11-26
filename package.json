@@ -6,7 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "build:site": "vite build --config site/vite.config.js site && node -e \"require('fs').cpSync('site/dist','dist/bowlbloom',{recursive:true})\"",
+    "build:all": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && vite build && npm run build:site && npm run copy:hizmet",
+    "build:hizmet": "node scripts/build-hizmet.mjs",
+    "copy:hizmet": "node -e \"require('fs').cpSync('hizmet-dist','dist',{recursive:true})\"",
+    "yayinla": "node scripts/yayinla.mjs"
   },
   "dependencies": {
     "framer-motion": "^14.14.0",

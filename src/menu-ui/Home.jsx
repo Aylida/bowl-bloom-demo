@@ -3,7 +3,9 @@ import "./menu-ui.css";
 // Ana sayfa: tam ekran fotoğraf, işletme adı ve iki büyük buton.
 // Fotoğraflar ve butonlar src/business.js > home'dan gelir.
 // Web sitesinin adresi (site/ klasörü). Canlıda VITE_SITE_URL ile verilir.
-const SITE_URL = import.meta.env.VITE_SITE_URL || `${window.location.protocol}//${window.location.hostname}:3004`;
+const SITE_URL =
+  import.meta.env.VITE_SITE_URL ||
+  (import.meta.env.DEV ? `${window.location.protocol}//${window.location.hostname}:3004` : "/bowlbloom/");
 
 export default function Home({ business }) {
   const t = business.theme;

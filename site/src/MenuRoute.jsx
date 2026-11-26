@@ -11,5 +11,5 @@ export default function MenuRoute() {
     document.title = "Menü · Bowl Bloom";
     document.body.style.background = business.theme.paper;
   }, []);
-  return <MenuPage business={business} menu={menu} />;
+  return <MenuPage business={business} menu={menu} homeHref={import.meta.env.BASE_URL} />;
 }
