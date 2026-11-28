@@ -42,9 +42,14 @@ Sayfadaki QR kod, localhost'tan açılsa bile bilgisayarın Wi-Fi adresini göst
 - QR menüdeki isimler ve fiyatlar: **`src/data/menu.js`** (fiyat geçerlilik tarihi: `PRICE_VALID_DATE`)
 - Bowl oluşturucunun malzemeleri: **`src/data/bowlIngredients.js`**
 
-## Yayına alma (Vercel)
+## Yayına alma (Cloudflare)
 
-1. Vercel'de **Add New → Project** ile bu repoyu seç. Ayarlar otomatik gelir (Vite).
-2. İstersen **Environment Variables** kısmına sitenin kalıcı adresini ekle:
-   `VITE_SITE_URL = https://bowl-bloom-demo.vercel.app`
-   Eklemezsen QR, sitenin açıldığı adresi kullanır.
+Demo **demo.gastrocosmic.com** adresinde, Cloudflare Worker `gastrocosmic-demo` olarak yayınlanır
+(QR menü `/qrmenu/`, Bowl Bloom sitesi `/bowlbloom/`). Ayarlar `cloudflare/` klasöründe.
+
+```sh
+npm run yayinla
+```
+
+Komut iki uygulamayı derler, Cloudflare'e yükler ve canlı adresleri kontrol eder.
+Hizmet sitesi (gastrocosmic.com) ayrı bir repodur ve GitHub'a gönderilince Cloudflare kendisi yayınlar.
