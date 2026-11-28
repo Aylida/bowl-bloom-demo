@@ -1,0 +1,5 @@
+# Cloudflare yönlendirmeleri. Yayında dist/ köküne kopyalanır.
+/menu            /qrmenu/menu      302
+/bowl            /qrmenu/bowl      302
+/kurumsal        /qrmenu/kurumsal  302
+/qr              /qrmenu/qr        302

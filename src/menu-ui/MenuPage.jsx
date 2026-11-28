@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import "./menu-ui.css";
+import { appHref } from "../lib/base";
 
 // Ortak QR menü arayüzü. Her işletme için aynı; içerik ve renkler src/business.js'den gelir.
 // embedded: sayfa başka bir başlığın altında gösteriliyorsa (sekmeli görünüm) işletme başlığını gizler.
 
 const fmt = (n) => n.toLocaleString("tr-TR");
 
-export default function MenuPage({ business, menu, embedded = false, active = true }) {
+export default function MenuPage({ business, menu, embedded = false, active = true, homeHref = appHref("/") }) {
   // Gruplar (Bowl / İçecekler) ayrı gösterilir; adres ?grup=icecek ile doğrudan bir gruba açılabilir.
   const [groupId, setGroupId] = useState(() => {
     const q = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("grup") : null;
@@ -111,7 +112,7 @@ export default function MenuPage({ business, menu, embedded = false, active = tr
     <div className="mu" style={vars}>
       {!embedded && (
         <header className="mu-head">
-          <h1 className="mu-name"><a href="/" aria-label={`${business.name} ana sayfa`}>{business.name}</a></h1>
+          <h1 className="mu-name"><a href={homeHref} aria-label={`${business.name} ana sayfa`}>{business.name}</a></h1>
           {business.tagline && <p className="mu-tagline">{business.tagline}</p>}
           {info.length > 0 && (
             <ul className="mu-info">

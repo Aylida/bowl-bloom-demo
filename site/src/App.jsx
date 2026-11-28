@@ -124,7 +124,7 @@ function Hero() {
           <h1><Words text={hero.title} /></h1>
           <p className="hero-text hero-fade" style={{ "--d": "650ms" }}>{hero.text}</p>
           <div className="actions hero-fade" style={{ "--d": "800ms" }}>
-            <a className="btn" href="/menu">Menüyü incele<Arrow /></a>
+            <a className="btn" href={`${import.meta.env.BASE_URL}menu`}>Menüyü incele<Arrow /></a>
             <a className="btn ghost" href={BUILDER_URL}>Bowl'unu oluştur</a>
           </div>
         </div>
@@ -219,7 +219,7 @@ function Favorites() {
               </li>
             ))}
           </ul>
-          <a className="link" href="/menu">Tüm menü <Arrow /></a>
+          <a className="link" href={`${import.meta.env.BASE_URL}menu`}>Tüm menü <Arrow /></a>
         </div>
       </div>
     </section>
@@ -347,7 +347,7 @@ function Footer() {
         </div>
         <div className="ft-col ft-contact"><h4 className="label">İletişim</h4><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}>{contact.phone}</a></div>
         <div className="ft-col"><h4 className="label">Takip et</h4><a href="https://instagram.com/bowlbloom" target="_blank" rel="noreferrer">Instagram {contact.instagram}</a></div>
-        <div className="ft-col"><h4 className="label">Keşfet</h4><a href="/menu">Menü</a><a href="#subeler">Şubeler</a><a href="#franchise">Franchise</a></div>
+        <div className="ft-col"><h4 className="label">Keşfet</h4><a href={`${import.meta.env.BASE_URL}menu`}>Menü</a><a href="#subeler">Şubeler</a><a href="#franchise">Franchise</a></div>
       </div>
       <div className="wrap ft-bottom">
         <span>© {new Date().getFullYear()} Bowl Bloom</span>

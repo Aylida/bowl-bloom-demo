@@ -1,3 +1,4 @@
+import { appHref } from "./lib/base";
 // İŞLETME AYARLARI
 // Menü arayüzü (src/menu-ui) her işletme için aynıdır; bir işletmeyi uyarlamak için
 // yalnızca bu dosyadaki bilgileri, renkleri ve menüyü değiştirmek yeterli.
@@ -30,8 +31,8 @@ export const business = {
     photoDesktop: "/assets/banner/Gemini_Generated_Image_twun68twun68twun.jpg",
     photoAlt: "Mermer masada iki bowl, matcha ve buzlu latte",
     actions: [
-      { href: "/menu", label: "Menü" },
-      { href: "/bowl", label: "Bowl Oluştur" },
+      { href: appHref("/menu"), label: "Menü" },
+      { href: appHref("/bowl"), label: "Bowl Oluştur" },
     ],
   },
 

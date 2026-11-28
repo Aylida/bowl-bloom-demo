@@ -9,6 +9,7 @@ import { BowlFilters } from "./components/bowl/PhotoBowl";
 import { PRICE_VALID_DATE } from "./data/menu";
 import Logo from "./components/Logo";
 import { openCart, useCartCount } from "./lib/cart";
+import { APP_BASE, appHref } from "./lib/base";
 
 // Sayfalar:
 //   /menu  → yalnızca QR menü (menü QR'ı buraya açılır)
@@ -16,7 +17,11 @@ import { openCart, useCartCount } from "./lib/cart";
 //   /kurumsal → Bowl Bloom kurumsal sitesi (hakkımızda, şubeler, kurumsal hizmetler, iletişim)
 //   /qr    → işletme için: iki QR'ı da basılabilir kartlar halinde gösterir
 //   /      → ana sayfa: fotoğraf + "Menü" ve "Bowl Oluştur" butonları
-const route = () => window.location.pathname.replace(/\/+$/, "").split("/")[1] || "";
+const route = () => {
+  const path = window.location.pathname;
+  const rest = APP_BASE && path.startsWith(APP_BASE) ? path.slice(APP_BASE.length) : path;
+  return rest.replace(/\/+$/, "").split("/")[1] || "";
+};
 
 export default function App() {
   const page = route();
@@ -63,7 +68,7 @@ function Masthead({ tag, showCart }) {
   return (
     <header className="masthead">
       <div className="wrap">
-        <a className="brand" href="/" aria-label="Bowl Bloom ana sayfa">
+        <a className="brand" href={appHref("/")} aria-label="Bowl Bloom ana sayfa">
           <Logo />
           Bowl Bloom
         </a>

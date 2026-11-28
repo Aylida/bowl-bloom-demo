@@ -1,0 +1,15 @@
+// demo.gastrocosmic.com — Bowl Bloom QR menü (/qrmenu/) ve Bowl Bloom sitesi (/bowlbloom/).
+// Yayınlamak için: npm run yayinla. Hizmet sitesi (gastrocosmic.com) ayrı: bowl-bloom reposundan GitHub ile yayınlanır.
+{
+  "name": "gastrocosmic-demo",
+  "compatibility_date": "2026-11-26",
+  "main": "worker.js",
+  "workers_dev": true,
+  "assets": {
+    "directory": "../dist",
+    "binding": "ASSETS"
+  },
+  "routes": [
+    { "pattern": "demo.gastrocosmic.com", "custom_domain": true }
+  ]
+}

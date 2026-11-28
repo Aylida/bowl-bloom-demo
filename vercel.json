@@ -1,3 +1,62 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "buildCommand": "npm run build:all",
+  "redirects": [
+    {
+      "source": "/hizmet",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/hizmet/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/hizmet/:path*",
+      "destination": "/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/menu",
+      "destination": "/qrmenu/menu",
+      "permanent": false
+    },
+    {
+      "source": "/bowl",
+      "destination": "/qrmenu/bowl",
+      "permanent": false
+    },
+    {
+      "source": "/kurumsal",
+      "destination": "/qrmenu/kurumsal",
+      "permanent": false
+    },
+    {
+      "source": "/qr",
+      "destination": "/qrmenu/qr",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/qrmenu",
+      "destination": "/qrmenu/index.html"
+    },
+    {
+      "source": "/qrmenu/(.*)",
+      "destination": "/qrmenu/index.html"
+    },
+    {
+      "source": "/bowlbloom",
+      "destination": "/bowlbloom/index.html"
+    },
+    {
+      "source": "/bowlbloom/(.*)",
+      "destination": "/bowlbloom/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }

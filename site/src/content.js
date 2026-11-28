@@ -6,10 +6,11 @@ import { bowlBases, bowlMezes, bowlProteins, bowlToppings } from "@app/data/bowl
 // Bowl oluşturucu QR menü uygulamasında (kök proje). Canlıda VITE_BUILDER_URL ile verilir;
 // geliştirmede aynı bilgisayardaki 3003 portu kullanılır.
 export const BUILDER_URL =
-  import.meta.env.VITE_BUILDER_URL || `${window.location.protocol}//${window.location.hostname}:3003/bowl`;
+  import.meta.env.VITE_BUILDER_URL ||
+  (import.meta.env.DEV ? `${window.location.protocol}//${window.location.hostname}:3003/bowl` : "/qrmenu/bowl");
 
 // Görsel: { src: büyük, sm: telefon, alt, blur: yüklenirken görünen bulanık ön izleme }
-const img = (name, alt) => ({ src: `/images/${name}.webp`, sm: `/images/${name}-sm.webp`, alt, blur: lqip[name] });
+const img = (name, alt) => ({ src: `${import.meta.env.BASE_URL}images/${name}.webp`, sm: `${import.meta.env.BASE_URL}images/${name}-sm.webp`, alt, blur: lqip[name] });
 
 // Sitede kullanılan görseller (tamamı public/images içinde; kullanılmayanlar burada yok).
 export const images = {

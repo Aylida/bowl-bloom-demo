@@ -5,3 +5,6 @@ dist
 .vercel
 *.log
 .DS_Store
+.env*
+hizmet-dist/
+hizmet-api/

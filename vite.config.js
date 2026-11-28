@@ -1,6 +1,7 @@
 import os from "node:os";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import appBaseAssets from "./scripts/app-base-plugin.js";
 
 // Bilgisayarın Wi-Fi adresi (ör. 192.168.1.106). QR sayfası localhost'tan açılsa bile
 // telefonların okuyabileceği bir adres üretmek için kullanılır.
@@ -13,8 +14,11 @@ function lanAddress() {
   return all.sort((a, b) => rank(a) - rank(b))[0] || null;
 }
 
-export default defineConfig({
-  plugins: [react()],
+// Canlıda gastrocosmic.com kökü hizmet sitesidir; QR menü /qrmenu/ altında yayınlanır.
+export default defineConfig(({ command }) => ({
+  base: command === "build" ? "/qrmenu/" : "/",
+  build: { outDir: "dist/qrmenu" },
+  plugins: [react(), appBaseAssets()],
   define: {
     __LAN_HOST__: JSON.stringify(lanAddress()),
   },
@@ -22,4 +26,4 @@ export default defineConfig({
   // (3000 ve 3001 bu bilgisayarda başka projelerce kullanılıyor.)
   server: { host: true, port: 3002 },
   preview: { host: true, port: 3002 },
-});
+}));

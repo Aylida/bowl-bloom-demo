@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import appBaseAssets from "../scripts/app-base-plugin.js";
 import { fileURLToPath } from "node:url";
 import { cpSync, createReadStream, existsSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -34,10 +35,13 @@ function menuAssets() {
 
 // Bowl Bloom'un herkese açık web sitesi (tarayıcıda "bowl bloom" aratınca açılan site).
 // QR menü / bowl oluşturucu kökteki projede (3002); bu site ayrı çalışır: 3004.
-export default defineConfig({
-  plugins: [react(), menuAssets()],
+// Canlıda site gastrocosmic.com/bowlbloom/ altında yayınlanır (kök: hizmet sitesi, QR menü: /qrmenu/).
+// Menü görselleri derlemede /qrmenu/assets/ yolundan okunur (scripts/app-base-plugin.js).
+export default defineConfig(({ command }) => ({
+  base: command === "build" ? "/bowlbloom/" : "/",
+  plugins: [react(), menuAssets(), appBaseAssets()],
   // Menü verisi QR menüyle ortak: kökteki src/ klasöründen okunur (@app/business.js).
   resolve: { alias: { "@app": appSrc } },
   server: { host: true, port: 3004, fs: { allow: [".."] } },
   preview: { host: true, port: 3004 },
-});
+}));

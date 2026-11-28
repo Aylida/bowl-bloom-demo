@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { APP_BASE } from "../lib/base";
 
 /* global __LAN_HOST__ */
 
@@ -7,7 +8,8 @@ import { QRCodeSVG } from "qrcode.react";
 // 1) VITE_SITE_URL tanımlıysa o (yayındaki adres),
 // 2) bilgisayarda localhost'tan açıldıysa aynı Wi-Fi'deki telefonların açabileceği http://<ip>:<port>,
 // 3) aksi halde sitenin kendi adresi.
-export function siteUrl(path = "/") {
+export function siteUrl(sub = "/") {
+  const path = APP_BASE + sub;
   const configured = import.meta.env.VITE_SITE_URL;
   if (configured) return configured.replace(/\/$/, "") + path;
   const { protocol, hostname, port, origin } = window.location;

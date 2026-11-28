@@ -1,6 +1,7 @@
 // SEPET: tarayıcıda saklanır (telefonda sayfa yenilense de kaybolmaz).
 // Bowl oluşturucu sepeti değiştirir; üst şeritteki sepet simgesi sayıyı buradan okur.
 import { useEffect, useState } from "react";
+import { appHref } from "./base";
 
 const CART_KEY = "bowlbloom-cart";
 const CHANGE = "bowlbloom-cart-change";
@@ -37,10 +38,10 @@ export function useCartCount() {
 
 /** Sepeti aç: bowl sayfasındaysa pencereyi açar, değilse bowl sayfasına sepet açık gider. */
 export function openCart() {
-  if (window.location.pathname.replace(/\/+$/, "") === "/bowl") {
+  if (window.location.pathname.replace(/\/+$/, "") === appHref("/bowl")) {
     window.dispatchEvent(new Event(OPEN));
   } else {
-    window.location.href = "/bowl#sepet";
+    window.location.href = appHref("/bowl#sepet");
   }
 }
 
