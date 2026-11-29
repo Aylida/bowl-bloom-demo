@@ -84,3 +84,13 @@ import BakeryBuilder from "./components/BakeryBuilder";
 ```
 
 Hazır kutu için `resolveBakeryPreset` sonucundaki `preset` değerini `preset` prop'una ver.
+
+## Yayın
+
+Canlı adres: https://bakery.gastrocosmic.com (Cloudflare Worker `gastrocosmic-bakery`, yalnızca statik dosyalar).
+
+```
+npm run yayinla
+```
+
+Uygulamayı derler, `cloudflare/wrangler.jsonc` ile Cloudflare'e yükler ve canlı adresi kontrol eder. GitHub'a göndermek siteyi güncellemez; yayın bu komutla yapılır.

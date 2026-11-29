@@ -1,0 +1,14 @@
+// bakery.gastrocosmic.com — Bakery Bloom pastane kutusu oluşturucu.
+// Yayınlamak için: npm run yayinla. Tek sayfalık uygulama: bulunamayan yollar index.html'e düşer.
+{
+  "name": "gastrocosmic-bakery",
+  "compatibility_date": "2026-11-26",
+  "workers_dev": true,
+  "assets": {
+    "directory": "../build",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    { "pattern": "bakery.gastrocosmic.com", "custom_domain": true }
+  ]
+}
