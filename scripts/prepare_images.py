@@ -389,7 +389,7 @@ def save_background(img, name="bg", pad=None):
 # (kaynak piksel: x, y, genişlik, yükseklik). Görselin geri kalanı, ekran sahneden geniş/uzun olunca gerçek duvar,
 # tezgâh ve parkeyle doldurur. Çok uzun/geniş pencereler için görsel ayrıca BG_WIDE_PAD kadar kenarından uzatılır.
 # CSS konumu: BakeryBuilder.js LAYOUTS.wide.frame (bu değerlerden hesaplanır).
-BG_CROP = (292, 97, 1000, 558)
+BG_CROP = (192, 1, 1200, 670)  # az yakınlaştırma: görselin neredeyse tam yüksekliği, netlik için
 BG_WIDE_PAD = (190, 134)  # piksel, her yana
 BG_FLOOR_Y = 588  # parkenin başladığı satır; sol yarıdaki bozuk desen sağ yarının aynasıyla değiştirilir
 

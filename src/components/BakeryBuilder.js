@@ -17,12 +17,12 @@ import "../assets/css/bakery-builder.css";
 // boxWidth/boxBottom: kutunun genişliği ve tabanı, boxX: kutunun yatay ortası.
 const LAYOUTS = {
   wide: {
-    bg: "/assets/scene/bg.webp", aspect: scene.bg, cm: 0.43, plate: 7.1, boxX: { kucuk: 50, orta: 50, buyuk: 50 },
-    // Görselin sahneye göre konumu: prepare_images.py BG_CROP = 292, 97, 1000, 558 ve BG_WIDE_PAD = 190, 134
+    bg: "/assets/scene/bg.webp", aspect: scene.bg, cm: 0.36, plate: 5.9, boxX: { kucuk: 50, orta: 50, buyuk: 50 },
+    // Görselin sahneye göre konumu: prepare_images.py BG_CROP = 192, 1, 1200, 670 ve BG_WIDE_PAD = 190, 134
     // (görsel 1584×672, uzatılmış hali 1964×940).
-    frame: { left: -48.2, top: -41.4, width: 196.4, height: 168.46 },
-    shelves: [{ y: 33.9, x0: 21, x1: 79, count: 7 }, { y: 43.2, x0: 20, x1: 80, count: 7 }],
-    boxWidth: { kucuk: 17, orta: 22, buyuk: 23.5 }, boxBottom: { kucuk: 90, orta: 87.5, buyuk: 90 },
+    frame: { left: -31.83, top: -20.15, width: 163.67, height: 140.3 },
+    shelves: [{ y: 42.5, x0: 26, x1: 74, count: 7 }, { y: 50.3, x0: 25, x1: 75, count: 7 }],
+    boxWidth: { kucuk: 15.5, orta: 20, buyuk: 21.5 }, boxBottom: { kucuk: 90, orta: 88, buyuk: 90 },
   },
   phone: {
     bg: "/assets/scene/bg-mobile.webp", aspect: scene.bgMobile,
