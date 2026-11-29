@@ -36,7 +36,7 @@ PRODUCTS = {
 
 # Sahne görselleri (kaynak/sahne/). Hepsi beyaz zeminde; arka plan hariç dekupe edilir.
 SCENE = {
-    "bg": "Gemini_Generated_Image_m2kehcm2kehcm2ke.jpg",  # ceviz vitrin ve tezgâh, pembe duvar
+    "bg": "Gemini_Generated_Image_w49gu5w49gu5w49g.jpg",  # 21:9 geniş çekim: ceviz vitrin ortada, çevresi duvar/tezgâh/parke
     "tabak": "Gemini_Generated_Image_x8wlosx8wlosx8wl.jpg",
     "sos-krem-peynir": "Gemini_Generated_Image_75q0k075q0k075q0.jpg",
     "sos-cikolata": "Gemini_Generated_Image_s9zc5bs9zc5bs9zc.jpg",
@@ -354,10 +354,11 @@ BG_PAD = (0.35, 0.4)
 BG_BAND = (0, 0.045, 0.09, 0.07)
 
 
-def save_background(img, name="bg"):
+def save_background(img, name="bg", pad=None):
     os.makedirs(os.path.join(OUT, "scene"), exist_ok=True)
     arr = np.asarray(img)
-    px, py = round(img.width * BG_PAD[0]), round(img.height * BG_PAD[1])
+    pad = pad or BG_PAD
+    px, py = round(img.width * pad[0]), round(img.height * pad[1])
     # Uzatma net kalır (esnetme/bulanıklık yok):
     # - üst: duvar çıtaları dikey olduğundan en üst satır yukarı doğru tekrarlanır, çıtalar kesintisiz devam eder;
     # - alt, sol, sağ: kenardaki şerit (BG_BAND) ileri geri aynalanarak tekrarlanır (parke, tezgâh panelleri, duvar).
@@ -384,18 +385,23 @@ def save_background(img, name="bg"):
     return round(img.width / img.height, 4)
 
 
+# Geniş ekran arka planı 21:9 geniş çekim: sahne (vitrin + tezgâh) görselin içindeki BG_CROP dikdörtgenidir
+# (kaynak piksel: x, y, genişlik, yükseklik). Görselin geri kalanı, ekran sahneden geniş/uzun olunca gerçek duvar,
+# tezgâh ve parkeyle doldurur. Çok uzun/geniş pencereler için görsel ayrıca BG_WIDE_PAD kadar kenarından uzatılır.
+# CSS konumu: BakeryBuilder.js LAYOUTS.wide.frame (bu değerlerden hesaplanır).
+BG_CROP = (292, 97, 1000, 558)
+BG_WIDE_PAD = (190, 134)  # piksel, her yana
+BG_FLOOR_Y = 588  # parkenin başladığı satır; sol yarıdaki bozuk desen sağ yarının aynasıyla değiştirilir
+
+
 def prepare_background():
     img = Image.open(os.path.join(SRC, "sahne", SCENE["bg"])).convert("RGB")
-    w, h = img.size
-    s, f0, f1 = round(h * BG_SHIFT), round(h * BG_FRONT[0]), round(h * BG_FRONT[1])
-    if not s:
-        return save_background(img)
-    front = img.crop((0, f0, w, f1)).resize((w, f1 - f0 + s), Image.LANCZOS)
-    out = Image.new("RGB", (w, h))
-    out.paste(img.crop((0, s, w, f0)), (0, 0))
-    out.paste(front, (0, f0 - s))
-    out.paste(img.crop((0, f1, w, h)), (0, f1 + 0))
-    return save_background(out)
+    arr = np.asarray(img).copy()
+    h, w = arr.shape[:2]
+    half = w // 2
+    arr[BG_FLOOR_Y:, :half] = arr[BG_FLOOR_Y:, w - half:][:, ::-1]
+    save_background(Image.fromarray(arr), "bg", (BG_WIDE_PAD[0] / w, BG_WIDE_PAD[1] / h))
+    return round(BG_CROP[2] / BG_CROP[3], 4)
 
 
 # Not kartının dokusu: eski kraft kutu fotoğrafının düz ön duvarından alınan gerçek karton yüzeyi.

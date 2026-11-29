@@ -17,13 +17,17 @@ import "../assets/css/bakery-builder.css";
 // boxWidth/boxBottom: kutunun genişliği ve tabanı, boxX: kutunun yatay ortası.
 const LAYOUTS = {
   wide: {
-    bg: "/assets/scene/bg.webp", aspect: scene.bg, cm: 0.46, plate: 7.6, boxX: { kucuk: 50, orta: 50, buyuk: 50 },
-    // Ceviz vitrinin tabanı ön çıtanın arkasında kalıyor; ürünler iki cam rafa dizilir.
-    shelves: [{ y: 32.6, x0: 19.5, x1: 80.5, count: 7 }, { y: 43.6, x0: 18.5, x1: 81.5, count: 7 }],
-    boxWidth: { kucuk: 17, orta: 22, buyuk: 23.5 }, boxBottom: { kucuk: 94, orta: 90.5, buyuk: 94 },
+    bg: "/assets/scene/bg.webp", aspect: scene.bg, cm: 0.43, plate: 7.1, boxX: { kucuk: 50, orta: 50, buyuk: 50 },
+    // Görselin sahneye göre konumu: prepare_images.py BG_CROP = 292, 97, 1000, 558 ve BG_WIDE_PAD = 190, 134
+    // (görsel 1584×672, uzatılmış hali 1964×940).
+    frame: { left: -48.2, top: -41.4, width: 196.4, height: 168.46 },
+    shelves: [{ y: 33.9, x0: 21, x1: 79, count: 7 }, { y: 43.2, x0: 20, x1: 80, count: 7 }],
+    boxWidth: { kucuk: 17, orta: 22, buyuk: 23.5 }, boxBottom: { kucuk: 90, orta: 87.5, buyuk: 90 },
   },
   phone: {
-    bg: "/assets/scene/bg-mobile.webp", aspect: scene.bgMobile, cm: 1.55, plate: 13.6, boxX: { kucuk: 73, orta: 67.5, buyuk: 70 }, // kutu sağda, solda kasa
+    bg: "/assets/scene/bg-mobile.webp", aspect: scene.bgMobile,
+    // Dikey görsel her yana kenarından uzatılmış (prepare_images.py BG_PAD = 0.35, 0.4).
+    frame: { left: -35, top: -40, width: 170, height: 180 }, cm: 1.55, plate: 13.6, boxX: { kucuk: 73, orta: 67.5, buyuk: 70 }, // kutu sağda, solda kasa
     shelves: [{ y: 36.4, x0: 12.5, x1: 87.5, count: 5 }, { y: 45.1, x0: 12.5, x1: 87.5, count: 5 }, { y: 53.9, x0: 16, x1: 84, count: 4 }],
     boxWidth: { kucuk: 46, orta: 60, buyuk: 55 }, boxBottom: { kucuk: 84.5, orta: 84.5, buyuk: 84.5 },
   },
@@ -214,7 +218,8 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
     <section className="bk-builder" aria-label="Pastane kutusu oluşturucu">
       <div className="bk-scene-scroll" ref={scrollRef}>
         <div className={`bk-scene${phone ? " is-phone" : ""}`} style={{ aspectRatio: layout.aspect }}>
-          <img className="bk-scene-bg" src={layout.bg} alt="" draggable="false" />
+          <img className="bk-scene-bg" src={layout.bg} alt="" draggable="false"
+            style={{ left: `${layout.frame.left}%`, top: `${layout.frame.top}%`, width: `${layout.frame.width}%`, height: `${layout.frame.height}%` }} />
 
           <p className="bk-brand">Bakery Bloom</p>
           <p className="bk-box-pill" aria-live="polite">Kutun <strong>{entries.length}</strong></p>
