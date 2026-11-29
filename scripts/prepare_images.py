@@ -36,7 +36,7 @@ PRODUCTS = {
 
 # Sahne görselleri (kaynak/sahne/). Hepsi beyaz zeminde; arka plan hariç dekupe edilir.
 SCENE = {
-    "bg": "Gemini_Generated_Image_szk8tcszk8tcszk8.jpg",  # geniş çekim: ceviz vitrin ortada, çevresi bol duvar/tezgâh/parke
+    "bg": "Gemini_Generated_Image_m2kehcm2kehcm2ke.jpg",  # ceviz vitrin ve tezgâh, pembe duvar
     "tabak": "Gemini_Generated_Image_x8wlosx8wlosx8wl.jpg",
     "sos-krem-peynir": "Gemini_Generated_Image_75q0k075q0k075q0.jpg",
     "sos-cikolata": "Gemini_Generated_Image_s9zc5bs9zc5bs9zc.jpg",
@@ -384,25 +384,18 @@ def save_background(img, name="bg"):
     return round(img.width / img.height, 4)
 
 
-# Geniş ekran arka planı geniş çekim bir fotoğraf: sahne (vitrin + tezgâh) görselin ortasındaki BG_CROP dikdörtgenidir
-# (kaynak piksel: x, y, genişlik, yükseklik). Görselin geri kalanı ekran sahneden geniş/uzun olunca gerçek duvar,
-# tezgâh ve parkeyle doldurur; uzatma ya da bulanıklık gerekmez. CSS konumu BakeryBuilder.js LAYOUTS.wide.frame.
-BG_CROP = (274, 144, 826, 461)
-BG_FLOOR_Y = 573  # parkenin başladığı satır; sol yarıdaki bozuk desen sağ yarının aynasıyla değiştirilir
-BG_UPSCALE = 2
-
-
 def prepare_background():
     img = Image.open(os.path.join(SRC, "sahne", SCENE["bg"])).convert("RGB")
-    arr = np.asarray(img).copy()
-    h, w = arr.shape[:2]
-    half = w // 2
-    arr[BG_FLOOR_Y:, :half] = arr[BG_FLOOR_Y:, w - half:][:, ::-1]
-    big = Image.fromarray(arr).resize((w * BG_UPSCALE, h * BG_UPSCALE), Image.LANCZOS)
-    big = big.filter(ImageFilter.UnsharpMask(radius=2, percent=70, threshold=2))
-    os.makedirs(os.path.join(OUT, "scene"), exist_ok=True)
-    big.save(os.path.join(OUT, "scene", "bg.webp"), "WEBP", quality=82, method=6)
-    return round(BG_CROP[2] / BG_CROP[3], 4)
+    w, h = img.size
+    s, f0, f1 = round(h * BG_SHIFT), round(h * BG_FRONT[0]), round(h * BG_FRONT[1])
+    if not s:
+        return save_background(img)
+    front = img.crop((0, f0, w, f1)).resize((w, f1 - f0 + s), Image.LANCZOS)
+    out = Image.new("RGB", (w, h))
+    out.paste(img.crop((0, s, w, f0)), (0, 0))
+    out.paste(front, (0, f0 - s))
+    out.paste(img.crop((0, f1, w, h)), (0, f1 + 0))
+    return save_background(out)
 
 
 # Not kartının dokusu: eski kraft kutu fotoğrafının düz ön duvarından alınan gerçek karton yüzeyi.
