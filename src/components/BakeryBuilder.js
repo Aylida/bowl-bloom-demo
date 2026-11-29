@@ -18,12 +18,15 @@ import "../assets/css/bakery-builder.css";
 const LAYOUTS = {
   wide: {
     bg: "/assets/scene/bg.webp", aspect: scene.bg, cm: 0.46, plate: 7.6, boxX: { kucuk: 50, orta: 50, buyuk: 50 },
-    // Ceviz vitrinin tabanı ön çıtanın arkasında kalıyor; ürünler iki cam rafa dizilir.
-    shelves: [{ y: 32.6, x0: 19.5, x1: 80.5, count: 7 }, { y: 43.6, x0: 18.5, x1: 81.5, count: 7 }],
+    // Geniş çekim görselin sahneye göre konumu (prepare_images.py BG_CROP = 274, 144, 826, 461; görsel 1376×768).
+    frame: { left: -33.17, top: -31.24, width: 166.59, height: 166.59 },
+    shelves: [{ y: 34.7, x0: 20.5, x1: 79.5, count: 7 }, { y: 44.5, x0: 19, x1: 81, count: 7 }],
     boxWidth: { kucuk: 17, orta: 22, buyuk: 23.5 }, boxBottom: { kucuk: 94, orta: 90.5, buyuk: 94 },
   },
   phone: {
-    bg: "/assets/scene/bg-mobile.webp", aspect: scene.bgMobile, cm: 1.55, plate: 13.6, boxX: { kucuk: 73, orta: 67.5, buyuk: 70 }, // kutu sağda, solda kasa
+    bg: "/assets/scene/bg-mobile.webp", aspect: scene.bgMobile,
+    // Dikey görsel her yana kenarından uzatılmış (prepare_images.py BG_PAD = 0.35, 0.4).
+    frame: { left: -35, top: -40, width: 170, height: 180 }, cm: 1.55, plate: 13.6, boxX: { kucuk: 73, orta: 67.5, buyuk: 70 }, // kutu sağda, solda kasa
     shelves: [{ y: 36.4, x0: 12.5, x1: 87.5, count: 5 }, { y: 45.1, x0: 12.5, x1: 87.5, count: 5 }, { y: 53.9, x0: 16, x1: 84, count: 4 }],
     boxWidth: { kucuk: 46, orta: 60, buyuk: 55 }, boxBottom: { kucuk: 84.5, orta: 84.5, buyuk: 84.5 },
   },
@@ -214,7 +217,8 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
     <section className="bk-builder" aria-label="Pastane kutusu oluşturucu">
       <div className="bk-scene-scroll" ref={scrollRef}>
         <div className={`bk-scene${phone ? " is-phone" : ""}`} style={{ aspectRatio: layout.aspect }}>
-          <img className="bk-scene-bg" src={layout.bg} alt="" draggable="false" />
+          <img className="bk-scene-bg" src={layout.bg} alt="" draggable="false"
+            style={{ left: `${layout.frame.left}%`, top: `${layout.frame.top}%`, width: `${layout.frame.width}%`, height: `${layout.frame.height}%` }} />
 
           <p className="bk-brand">Bakery Bloom</p>
           <p className="bk-box-pill" aria-live="polite">Kutun <strong>{entries.length}</strong></p>
