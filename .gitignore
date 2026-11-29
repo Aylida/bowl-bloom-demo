@@ -25,5 +25,6 @@ yarn-error.log*
 # ham kaynaklardan siteye girmeyenler
 /kaynak/ilham/
 /kaynak/bg/
-/kaynak/packages/
+/kaynak/packages/*
+!/kaynak/packages/Gemini_Generated_Image_q3ky3q3ky3q3ky3q.jpg
 __pycache__/

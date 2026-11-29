@@ -192,10 +192,11 @@
   },
   "scene": {
     "bg": 1.7917,
+    "bgMobile": 0.5581,
     "tabak": 2.9867,
     "sos-krem-peynir": 1.1204,
     "sos-cikolata": 1.1225,
     "sos-fistik": 1.0365,
-    "kasa": 1.0385
+    "kasa": 0.9506
   }
 }

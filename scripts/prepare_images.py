@@ -36,12 +36,14 @@ PRODUCTS = {
 
 # Sahne görselleri (kaynak/sahne/). Hepsi beyaz zeminde; arka plan hariç dekupe edilir.
 SCENE = {
-    "bg": "Gemini_Generated_Image_g7pthlg7pthlg7pt.jpg",  # altın çerçeveli cam vitrin, üç sıra
+    "bg": "Gemini_Generated_Image_m2kehcm2kehcm2ke.jpg",  # ceviz vitrin ve tezgâh, pembe duvar
     "tabak": "Gemini_Generated_Image_x8wlosx8wlosx8wl.jpg",
     "sos-krem-peynir": "Gemini_Generated_Image_75q0k075q0k075q0.jpg",
     "sos-cikolata": "Gemini_Generated_Image_s9zc5bs9zc5bs9zc.jpg",
     "sos-fistik": "Gemini_Generated_Image_sdv06fsdv06fsdv0.jpg",
 }
+# Telefon için dikey sahne (9:16): üç katlı ceviz vitrin, altında tezgâh. → public/assets/scene/bg-mobile.webp
+BG_MOBILE = "Gemini_Generated_Image_169g8r169g8r169g.jpg"
 
 # Açık kutular ve kapalı hali. Ölçüler kaynak görselde piksel:
 #   body: kutunun gövdesi (arka kenar üstü → ön yüz altı); üstündeki kısım açık kapak kanadıdır.
@@ -69,7 +71,7 @@ BOXES = {
     "orta": {"open": "Gemini_Generated_Image_asusdasusdasusda.jpg", "closed": "Gemini_Generated_Image_i2lp85i2lp85i2lp.jpg"},
     "buyuk": {"open": "Gemini_Generated_Image_uawpxmuawpxmuawp.jpg", "closed": "Gemini_Generated_Image_pxpxh9pxpxh9pxpx.jpg"},
 }
-KASA = "Gemini_Generated_Image_3boq03boq03boq03.jpg"  # önden kasa (kaynak/ustten/sahne)
+KASA = "Gemini_Generated_Image_jnjoyfjnjoyfjnjo.jpg"  # önden, cevizli ve altın varaklı vintage kasa (kaynak/sahne)
 
 
 def whiten(arr):
@@ -343,22 +345,74 @@ BG_SHIFT = 0  # yeni vitrin zaten yukarıda; eski arka plan için 0.08 kullanıl
 BG_FRONT = (0.68, 0.92)
 
 
+# Ekran sahneden geniş ya da uzun olunca kalan boşluk bulanık değil, aynı görüntüyle dolsun: arka plan her yöne
+# kenarından aynalanarak uzatılır (BG_PAD: genişliğin/yüksekliğin oranı). Ayna kenardan başladığı için dikiş görünmez.
+# CSS'teki .bk-scene-bg konumu bu oranlarla aynı olmalı.
+BG_PAD = (0.35, 0.4)
+# Uzatmada aynalanan kenar şeritleri (üst, alt parke, sol tezgâh+duvar, sağ duvar+parke), görselin oranı. 0 = kenar satırı tekrarı.
+# Alt şerit tezgâhın süpürgeliğine değmeyecek kadar ince olmalı.
+BG_BAND = (0, 0.045, 0.09, 0.07)
+
+
+def save_background(img, name="bg"):
+    os.makedirs(os.path.join(OUT, "scene"), exist_ok=True)
+    arr = np.asarray(img)
+    px, py = round(img.width * BG_PAD[0]), round(img.height * BG_PAD[1])
+    # Uzatma net kalır (esnetme/bulanıklık yok):
+    # - üst: duvar çıtaları dikey olduğundan en üst satır yukarı doğru tekrarlanır, çıtalar kesintisiz devam eder;
+    # - alt, sol, sağ: kenardaki şerit (BG_BAND) ileri geri aynalanarak tekrarlanır (parke, tezgâh panelleri, duvar).
+    def extend(a, n, band, axis, at_start):
+        if band <= 1:
+            edge = np.take(a, [0] if at_start else [a.shape[axis] - 1], axis=axis)
+            ext = np.repeat(edge, n, axis=axis)
+            return np.concatenate([ext, a] if at_start else [a, ext], axis=axis)
+        size = a.shape[axis]
+        strip = np.take(a, range(band) if at_start else range(size - band, size), axis=axis)
+        parts, total, k = [], 0, 0
+        while total < n:
+            part = np.flip(strip, axis=axis) if k % 2 == 0 else strip
+            parts.append(part); total += part.shape[axis]; k += 1
+        ext = np.take(np.concatenate(parts, axis=axis), range(n), axis=axis)
+        return np.concatenate([np.flip(ext, axis=axis), a] if at_start else [a, ext], axis=axis)
+
+    top, bottom, left, right = BG_BAND
+    wide = extend(arr, py, round(img.height * top), 0, True)
+    wide = extend(wide, py, round(img.height * bottom), 0, False)
+    wide = extend(wide, px, round(img.width * left), 1, True)
+    wide = extend(wide, px, round(img.width * right), 1, False)
+    Image.fromarray(wide).save(os.path.join(OUT, "scene", f"{name}.webp"), "WEBP", quality=80, method=6)
+    return round(img.width / img.height, 4)
+
+
 def prepare_background():
     img = Image.open(os.path.join(SRC, "sahne", SCENE["bg"])).convert("RGB")
     w, h = img.size
     s, f0, f1 = round(h * BG_SHIFT), round(h * BG_FRONT[0]), round(h * BG_FRONT[1])
     if not s:
-        img.save(os.path.join(OUT, "scene", "bg.webp"), "WEBP", quality=82, method=6)
-        return round(img.width / img.height, 4)
+        return save_background(img)
     front = img.crop((0, f0, w, f1)).resize((w, f1 - f0 + s), Image.LANCZOS)
     out = Image.new("RGB", (w, h))
     out.paste(img.crop((0, s, w, f0)), (0, 0))
     out.paste(front, (0, f0 - s))
     out.paste(img.crop((0, f1, w, h)), (0, f1 + 0))
-    img = out
-    os.makedirs(os.path.join(OUT, "scene"), exist_ok=True)
-    img.save(os.path.join(OUT, "scene", "bg.webp"), "WEBP", quality=82, method=6)
-    return round(img.width / img.height, 4)
+    return save_background(out)
+
+
+# Not kartının dokusu: eski kraft kutu fotoğrafının düz ön duvarından alınan gerçek karton yüzeyi.
+# Işık farkı düzeltilir, parça aynalanarak dikey çoğaltılır (dikiş görünmez) → src/assets/img/kraft-card.webp
+CARD_SRC = ("packages", "Gemini_Generated_Image_q3ky3q3ky3q3ky3q.jpg", (160, 632, 860, 708))
+CARD_OUT = os.path.join(ROOT, "src", "assets", "img", "kraft-card.webp")
+
+
+def prepare_card_texture():
+    folder, name, box = CARD_SRC
+    patch = np.asarray(Image.open(os.path.join(SRC, folder, name)).convert("RGB").crop(box)).astype(float)
+    light = np.asarray(Image.fromarray(patch.astype(np.uint8)).filter(ImageFilter.GaussianBlur(40))).astype(float)
+    flat = patch / np.maximum(light, 1) * light.reshape(-1, 3).mean(axis=0)
+    tiles = [flat if i % 2 == 0 else flat[::-1] for i in range(5)]
+    tex = np.clip(np.vstack(tiles), 0, 255).astype(np.uint8)
+    os.makedirs(os.path.dirname(CARD_OUT), exist_ok=True)
+    Image.fromarray(tex).save(CARD_OUT, "WEBP", quality=86, method=6)
 
 
 GEOMETRY = os.path.join(ROOT, "src", "data", "boxGeometry.json")
@@ -392,10 +446,12 @@ def main():
 
     scene_out = lambda key: [os.path.join(OUT, "scene", f"{key}.webp")]
     scene = {"bg": cache("scene", "bg", scene_out("bg"), [os.path.join(SRC, "sahne", SCENE["bg"])], prepare_background)}
+    scene["bgMobile"] = cache("scene", "bgMobile", scene_out("bg-mobile"), [os.path.join(SRC, "sahne", BG_MOBILE)],
+                              lambda: save_background(Image.open(os.path.join(SRC, "sahne", BG_MOBILE)).convert("RGB"), "bg-mobile"))
     for key, name in SCENE.items():
         if key != "bg":
             scene[key] = cache("scene", key, scene_out(key), [os.path.join(SRC, "sahne", name)], lambda key=key, name=name: prepare_scene_item(key, name))
-    scene["kasa"] = cache("scene", "kasa", scene_out("kasa"), [os.path.join(SRC, "ustten", "sahne", KASA)], lambda: prepare_scene_item("kasa", KASA, folder="ustten/sahne"))
+    scene["kasa"] = cache("scene", "kasa", scene_out("kasa"), [os.path.join(SRC, "sahne", KASA)], lambda: prepare_scene_item("kasa", KASA))
 
     sizes = {}
     for pid, name in PRODUCTS.items():
@@ -420,6 +476,10 @@ def main():
         outs = [os.path.join(OUT, "scene", f"box-{size}-{v}.webp") for v in ("open", "closed")]
         srcs = [os.path.join(SRC, "ustten", "sahne", spec[v]) for v in ("open", "closed")]
         boxes[size] = cache("boxes", size, outs, srcs, lambda size=size, spec=spec: prepare_box(size, spec))
+
+    if force or not fresh([CARD_OUT], [os.path.join(SRC, CARD_SRC[0], CARD_SRC[1])]):
+        print("işleniyor: not kartı dokusu")
+        prepare_card_texture()
 
     out = {"products": sizes, "boxes": boxes, "scene": scene}
     with open(GEOMETRY, "w", encoding="utf-8") as fh:

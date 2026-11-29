@@ -11,20 +11,38 @@ import "../assets/css/bakery-builder.css";
 // sağda ekstra kapları, altta boyut + sayaç + kapatma çubuğu. Tüm konumlar sahnenin yüzdesi olarak verilir;
 // sahne arka plan görselinin en/boy oranını korur ve yazılar sahne genişliğine (cqw) göre ölçeklenir.
 
-// Vitrin rafları: ürünlerin tabana oturduğu yükseklik ve rafın yatay aralığı (arka plan görselinden ölçüldü).
-const SHELVES = [
-  { y: 32.9, x0: 21, x1: 79, count: 5 },
-  { y: 43.4, x0: 26.8, x1: 73.2, count: 4 }, // üst rafın etiketleri ürünlere binmesin: aralara denk gelir
-  { y: 53.6, x0: 19, x1: 81, count: 5 },
-];
-const CM_TO_STAGE = 0.5; // 1 cm ürün = sahne genişliğinin %0,5'i
-const PLATE_W = 8.2;
+// İki sahne düzeni: geniş ekranda yatay sahne, telefonda dikey sahne (yana kaydırma yok). Değerler arka plan
+// görsellerinden ölçüldü, sahnenin yüzdesi. shelves: ürünlerin tabana oturduğu yükseklik, rafın yatay aralığı
+// ve raftaki ürün sayısı; cm: 1 cm ürün = sahne genişliğinin yüzde kaçı; plate: tabak genişliği (cqw);
+// boxWidth/boxBottom: kutunun genişliği ve tabanı, boxX: kutunun yatay ortası.
+const LAYOUTS = {
+  wide: {
+    bg: "/assets/scene/bg.webp", aspect: scene.bg, cm: 0.46, plate: 7.6, boxX: { kucuk: 50, orta: 50, buyuk: 50 },
+    // Ceviz vitrinin tabanı ön çıtanın arkasında kalıyor; ürünler iki cam rafa dizilir.
+    shelves: [{ y: 32.6, x0: 19.5, x1: 80.5, count: 7 }, { y: 43.6, x0: 18.5, x1: 81.5, count: 7 }],
+    boxWidth: { kucuk: 17, orta: 22, buyuk: 23.5 }, boxBottom: { kucuk: 94, orta: 90.5, buyuk: 94 },
+  },
+  phone: {
+    bg: "/assets/scene/bg-mobile.webp", aspect: scene.bgMobile, cm: 1.55, plate: 13.6, boxX: { kucuk: 73, orta: 67.5, buyuk: 70 }, // kutu sağda, solda kasa
+    shelves: [{ y: 36.4, x0: 12.5, x1: 87.5, count: 5 }, { y: 45.1, x0: 12.5, x1: 87.5, count: 5 }, { y: 53.9, x0: 16, x1: 84, count: 4 }],
+    boxWidth: { kucuk: 46, orta: 60, buyuk: 55 }, boxBottom: { kucuk: 84.5, orta: 84.5, buyuk: 84.5 },
+  },
+};
+const PHONE_QUERY = "(max-width: 700px)";
+const usePhone = () => {
+  const [phone, setPhone] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.(PHONE_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.(PHONE_QUERY);
+    if (!mq) return undefined;
+    const update = () => setPhone(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return phone;
+};
 // Vitrinde tabakta daha büyük ya da küçük durması gereken ürünler (kutudaki boyutu etkilemez).
 const SHELF_SCALE = { brownie: 1.3 };
-
-// Kutunun sahnedeki genişliği (boyuna göre) ve tabanı.
-const BOX_WIDTH = { kucuk: 17, orta: 22, buyuk: 23.5 };
-const BOX_BOTTOM = 94;
 
 let uidCounter = 0;
 const nextUid = () => `item-${(uidCounter += 1)}`;
@@ -39,25 +57,26 @@ const freeSlot = (entries) => {
 // Kutu küçülürse yerler baştan, boşluksuz dağıtılır.
 const compactSlots = (entries) => [...entries].sort((a, b) => a.slot - b.slot).map((entry, slot) => ({ ...entry, slot }));
 
-// Ürünleri raflara (iki cam raf + vitrin tabanı) her rafın count değeri kadar sırayla böler; fazlası son rafa.
-const shelfRows = (() => {
+// Ürünleri raflara her rafın count değeri kadar sırayla böler; fazlası son rafa.
+const shelfRowsFor = (shelves) => {
   const rows = [];
   let start = 0;
-  SHELVES.forEach((shelf, r) => {
-    const end = r === SHELVES.length - 1 ? products.length : start + shelf.count;
+  shelves.forEach((shelf, r) => {
+    const end = r === shelves.length - 1 ? products.length : start + shelf.count;
     rows.push(products.slice(start, end));
     start = end;
   });
   return rows;
-})();
+};
+const SHELF_ROWS = { wide: shelfRowsFor(LAYOUTS.wide.shelves), phone: shelfRowsFor(LAYOUTS.phone.shelves) };
 
-function ShelfItem({ product, x, y, row, count, onAdd, full }) {
-  const width = product.sizeCm * CM_TO_STAGE * (SHELF_SCALE[product.id] ?? 1);
+function ShelfItem({ product, x, y, row, count, onAdd, full, cm, plate }) {
+  const width = product.sizeCm * cm * (SHELF_SCALE[product.id] ?? 1);
   return (
     <button type="button" className={`bk-shelf-item${count ? " is-picked" : ""}`} style={{ left: `${x}%`, top: `${y}%`, zIndex: 12 - row }}
       onClick={(event) => onAdd(product, event)} aria-disabled={full}
       aria-label={`${product.name} ekle, ${formatPrice(product.price)}${count ? `, kutuda ${count} adet` : ""}`}>
-      <img className="bk-plate" src="/assets/scene/tabak.webp" alt="" draggable="false" style={{ width: `${PLATE_W}cqw` }} />
+      <img className="bk-plate" src="/assets/scene/tabak.webp" alt="" draggable="false" style={{ width: `${plate}cqw` }} />
       {/* Tabakta iki tane: arkadaki biraz solda ve geride, öndeki sağda ve onun üstünde. */}
       <span className="bk-shelf-art is-back" style={{ width: `${width * 0.8}cqw`, aspectRatio: product.aspect, "--dx": `${-width * 0.15}cqw` }}><PastryArt product={product} /></span>
       <span className="bk-shelf-art is-front" style={{ width: `${width * 0.84}cqw`, aspectRatio: product.aspect, "--dx": `${width * 0.13}cqw` }}><PastryArt product={product} /></span>
@@ -79,6 +98,9 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
   const [closed, setClosed] = useState(false);
   const [notice, setNotice] = useState("");
   const scrollRef = useRef(null);
+  const phone = usePhone();
+  const layout = LAYOUTS[phone ? "phone" : "wide"];
+  const shelfRows = SHELF_ROWS[phone ? "phone" : "wide"];
   // Sürükleme dinleyicileri bir kez kurulur; en güncel ürün listesini buradan okurlar.
   const entriesRef = useRef(entries);
   entriesRef.current = entries;
@@ -109,6 +131,7 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
     const rect = event?.currentTarget?.querySelector(".bk-shelf-art.is-front")?.getBoundingClientRect();
     const from = rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null;
     setEntries((current) => [...current, { uid: nextUid(), productId: product.id, slot: freeSlot(current), from }]);
+    if (phone) setNotice(`${product.name} kutuna eklendi · ${formatPrice(product.price)}`);
   };
   const removeEntry = (uid) => setEntries((current) => current.filter((entry) => entry.uid !== uid));
 
@@ -184,24 +207,24 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
   const restart = () => { setClosed(false); setEntries([]); setNote(""); setRibbonId(ribbons[0].id); setBoxId("orta"); };
 
   const countOf = (id) => items.filter((item) => item === id).length;
-  const boxWidth = BOX_WIDTH[box.id];
-  const boxHeight = (boxWidth / box.geometry.aspect) * scene.bg;
+  const boxWidth = layout.boxWidth[box.id];
+  const boxHeight = (boxWidth / box.geometry.aspect) * layout.aspect;
 
   return (
     <section className="bk-builder" aria-label="Pastane kutusu oluşturucu">
       <div className="bk-scene-scroll" ref={scrollRef}>
-        <div className="bk-scene" style={{ aspectRatio: scene.bg }}>
-          <img className="bk-scene-bg" src="/assets/scene/bg.webp" alt="" draggable="false" />
+        <div className={`bk-scene${phone ? " is-phone" : ""}`} style={{ aspectRatio: layout.aspect }}>
+          <img className="bk-scene-bg" src={layout.bg} alt="" draggable="false" />
 
           <p className="bk-brand">Bakery Bloom</p>
           <p className="bk-box-pill" aria-live="polite">Kutun <strong>{entries.length}</strong></p>
 
           {/* Vitrin */}
           {shelfRows.map((row, r) => {
-            const { y, x0, x1 } = SHELVES[r];
+            const { y, x0, x1 } = layout.shelves[r];
             return row.map((product, i) => (
               <ShelfItem key={product.id} product={product} y={y} row={r} x={x0 + ((i + 0.5) / row.length) * (x1 - x0)}
-                count={countOf(product.id)} onAdd={addProduct} full={full || closed} />
+                count={countOf(product.id)} onAdd={addProduct} full={full || closed} cm={layout.cm} plate={layout.plate} />
             ));
           })}
 
@@ -215,7 +238,7 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
           </motion.p>
 
           {/* Kutu */}
-          <div className="bk-box-spot" style={{ width: `${boxWidth}%`, top: `${BOX_BOTTOM - boxHeight}%` }}>
+          <div className="bk-box-spot" style={{ width: `${boxWidth}%`, left: `${layout.boxX[box.id]}%`, top: `${layout.boxBottom[box.id] - boxHeight}%` }}>
             <BakeryBox box={box} items={entries} ribbon={ribbon} note={note} closed={closed} onRemove={removeEntry} targetUid={drag?.target || null} />
           </div>
 

@@ -13,12 +13,20 @@
   background: #efd3d4;
   color: var(--bk-ink);
   font-family: var(--font-family-primary);
+  isolation: isolate;
+  overflow: clip;
 }
 
 /* Sahne: arka plan görselinin oranını korur; içindeki her şey yüzde ile yerleşir, yazılar cqw ile ölçeklenir. */
 .bk-scene-scroll { width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
-.bk-scene { position: relative; width: min(100%, 100svh * 1.7917); min-width: 860px; margin-inline: auto; overflow: clip; container-type: inline-size; }
-.bk-scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; pointer-events: none; }
+/* Geniş ekranda kaydırma yok: uzatılmış arka plan sahnenin dışına taşar, sayfa kenarında (.bk-builder) kırpılır.
+   Dar ekranda sahne yana kayar ve kendi sınırında kırpılır. */
+@media (min-width: 861px) { .bk-scene-scroll { overflow: visible; } }
+.bk-scene { position: relative; width: min(100%, 100svh * 1.7917); min-width: 860px; margin-inline: auto; overflow: visible; container-type: inline-size; }
+@media (max-width: 860px) { .bk-scene { overflow: clip; } }
+/* Arka plan sahnenin her yanına aynalanarak uzatılmış görsel (prepare_images.py BG_PAD = 0.35, 0.4):
+   sahne kendi yerinde kalır, ekranın geri kalanı aynı dükkânla, net olarak dolar. */
+.bk-scene-bg { position: absolute; z-index: 0; left: -35%; top: -40%; width: 170%; height: 180%; max-width: none; user-select: none; pointer-events: none; }
 .bk-scene button { font-family: inherit; cursor: pointer; }
 
 .bk-brand { position: absolute; z-index: 40; left: 2%; top: 3.5%; margin: 0; padding: .5cqw 1.3cqw; border-radius: 1.2cqw; background: rgba(255, 250, 246, .92); color: var(--bk-accent); font-family: Georgia, "Times New Roman", serif; font-size: max(14px, 1.6cqw); font-style: italic; font-weight: 700; letter-spacing: -.02em; box-shadow: 0 .4cqw 1.2cqw rgba(122, 31, 43, .12); }
@@ -50,13 +58,13 @@
 }
 
 /* Kasa ve fiyat */
-.bk-vitrin-glass { position: absolute; z-index: 13; left: 13.6%; top: 21%; width: 72.8%; height: 35.8%; border-radius: 6% 6% 0 0 / 22% 22% 0 0; pointer-events: none;
+.bk-vitrin-glass { position: absolute; z-index: 13; left: 12.6%; top: 20.2%; width: 74.8%; height: 32.8%; border-radius: 6% 6% 0 0 / 22% 22% 0 0; pointer-events: none;
   background:
     linear-gradient(105deg, transparent 0 9%, rgba(255, 255, 255, .22) 11%, rgba(255, 255, 255, .06) 15%, transparent 17% 62%, rgba(255, 255, 255, .16) 64%, transparent 68%),
     linear-gradient(105deg, transparent 0 20%, rgba(255, 255, 255, .1) 21% 23%, transparent 24% 74%, rgba(255, 255, 255, .09) 75% 76.5%, transparent 77.5%),
     linear-gradient(to bottom, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 30% 80%, rgba(255, 255, 255, .06)); }
-.bk-register { position: absolute; z-index: 12; left: 2.5%; bottom: 6%; width: 17%; user-select: none; pointer-events: none; filter: drop-shadow(0 .6cqw .8cqw rgba(90, 40, 50, .2)); }
-.bk-price-plaque { position: absolute; z-index: 13; left: 11%; top: 60%; translate: -50% 0; margin: 0; padding: .45cqw 1.3cqw .5cqw; border: .18cqw solid var(--bk-gold); border-radius: .9cqw; background: linear-gradient(#8c2534, #6c1a26); color: #fff3e2; font-family: Georgia, "Times New Roman", serif; font-size: max(16px, 2cqw); font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 .5cqw 1.2cqw rgba(90, 20, 30, .3); }
+.bk-register { position: absolute; z-index: 12; left: .2%; bottom: 41.6%; width: 15%; user-select: none; pointer-events: none; filter: drop-shadow(0 .6cqw .8cqw rgba(90, 40, 50, .2)); }
+.bk-price-plaque { position: absolute; z-index: 13; left: 7.7%; top: 26.5%; translate: -50% 0; margin: 0; padding: .45cqw 1.3cqw .5cqw; border: .18cqw solid var(--bk-gold); border-radius: .9cqw; background: linear-gradient(#8c2534, #6c1a26); color: #fff3e2; font-family: Georgia, "Times New Roman", serif; font-size: max(14px, 1.6cqw); font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 .5cqw 1.2cqw rgba(90, 20, 30, .3); }
 
 /* Kutu */
 .bk-box-spot { position: absolute; z-index: 20; left: 50%; translate: -50% 0; transition: width .35s ease, top .35s ease; }
@@ -78,15 +86,14 @@
 .bk-extra.is-held { opacity: .35; }
 .bk-extras-hint { position: absolute; left: 50%; bottom: 100%; translate: -50% -.6cqw; margin: 0; padding: .3cqw .9cqw; border-radius: 999px; background: rgba(255, 250, 246, .92); color: var(--bk-accent); font-size: max(10px, .85cqw); font-weight: 600; white-space: nowrap; pointer-events: none; }
 .bk-sauce-ghost { position: fixed; z-index: 300; width: 96px; translate: -72% -78%; transform-origin: 20% 30%; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(90, 40, 50, .3)); }
-.bk-note-card { position: absolute; z-index: 34; right: -9%; bottom: 5%; width: 11.5cqw; min-height: 6.5cqw; box-sizing: border-box; padding: .9cqw 1cqw .8cqw 1.6cqw; border-radius: .25cqw;
-  background:
-    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .12) 0 12%, transparent 40%),
-    radial-gradient(circle at 80% 75%, rgba(90, 55, 25, .12) 0 15%, transparent 45%),
-    repeating-linear-gradient(8deg, rgba(90, 55, 25, .05) 0 2px, transparent 2px 5px),
-    #c69f74;
-  color: #3f2412; box-shadow: 0 .35cqw .8cqw rgba(60, 30, 15, .35), inset 0 0 0 .08cqw rgba(90, 55, 25, .25); }
-.bk-note-card p { margin: 0; font-family: "Caveat", "Segoe Script", cursive; font-size: max(13px, 1.45cqw); font-weight: 600; line-height: 1.05; overflow-wrap: anywhere; }
-.bk-note-hole { position: absolute; left: .55cqw; top: .7cqw; width: .55cqw; height: .55cqw; border-radius: 50%; background: rgba(60, 30, 15, .55); box-shadow: inset 0 .06cqw .1cqw rgba(0, 0, 0, .4); }
+/* Not kartı: gerçek kraft karton fotoğrafından alınmış doku; ince kenar ve yumuşak gölge. Delikten kurdeleye sicim uzanır. */
+.bk-note-card { position: absolute; z-index: 34; right: 5%; bottom: 9%; width: 9.2cqw; min-height: 5cqw; box-sizing: border-box; padding: .75cqw .85cqw .7cqw 1.35cqw; border-radius: .12cqw;
+  background: url("../img/kraft-card.webp") center / cover, #c49b6c;
+  color: #3a2110;
+  box-shadow: inset 0 0 0 .04cqw rgba(110, 75, 40, .35), 0 .06cqw .06cqw rgba(70, 40, 18, .45), .15cqw .45cqw .7cqw rgba(60, 30, 15, .32); }
+.bk-note-card p { margin: 0; font-family: "Caveat", "Segoe Script", cursive; font-size: max(12px, 1.25cqw); font-weight: 600; line-height: 1.05; overflow-wrap: anywhere; }
+.bk-note-hole { position: absolute; left: .5cqw; top: .6cqw; width: .45cqw; height: .45cqw; border-radius: 50%; background: #f3e4cf; box-shadow: inset 0 .06cqw .1cqw rgba(60, 30, 15, .55); }
+.bk-note-hole::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3.2cqw; height: .12cqw; border-radius: 1px; background: #e9dcc4; box-shadow: 0 .03cqw .05cqw rgba(60, 30, 15, .35); transform-origin: 0 50%; rotate: -128deg; }
 .bk-film { position: absolute; inset: 0; z-index: 29; pointer-events: none; background: linear-gradient(115deg, rgba(255, 255, 255, .28) 0 18%, rgba(255, 255, 255, 0) 30% 62%, rgba(255, 255, 255, .18) 70%, rgba(255, 255, 255, 0) 80%); }
 .bk-ribbon-layer { position: absolute; inset: 0; z-index: 31; width: 100%; height: 100%; pointer-events: none; }
 .bk-bow-wrap { position: absolute; z-index: 32; width: 32%; max-width: 9cqw; translate: -50% -50%; }
@@ -154,7 +161,11 @@
 
 /* Telefon: sahne ekran yüksekliğini doldurur ve yana kayar; marka, kutu rozeti ve alt çubuk ekrana sabitlenir. */
 @media (max-width: 700px) {
-  .bk-scene { width: calc(100svh * 1.7917); min-width: 0; max-width: none; }
+  /* Telefonda dikey sahne ekran genişliğine oturur, alta yaslanır; üstte kalan boşluğu uzatılmış duvar doldurur. */
+  .bk-builder { place-items: end center; }
+  .bk-scene-scroll { overflow: visible; }
+  .bk-scene { width: min(100vw, 100svh * 0.5581); min-width: 0; max-width: none; }
+  .bk-scene.is-phone { overflow: visible; }
   .bk-brand { position: fixed; left: 10px; top: 10px; padding: 6px 12px; border-radius: 12px; font-size: 16px; }
   .bk-box-pill { position: fixed; right: 10px; top: 10px; gap: 8px; padding: 6px 6px 6px 12px; font-size: 13px; }
   .bk-box-pill strong { min-width: 24px; height: 24px; font-size: 12px; }
@@ -164,7 +175,36 @@
   .bk-bar-done { font-size: 13px; }
   .bk-bar-cta, .bk-bar-ghost { flex: 1 1 auto; justify-content: center; padding: 10px 16px; border-width: 1.5px; font-size: 14px; }
   .bk-toast { top: 60px; }
-  .bk-box-spot { translate: -50% -12svh; }
+  /* Telefon sahnesinde ölçüler (cqw) sahne genişliğine göre büyür. */
+  .is-phone .bk-tag strong { font-size: max(9px, 2.3cqw); }
+  .is-phone .bk-tag span { font-size: max(8.5px, 2.1cqw); }
+  .is-phone .bk-shelf-item .bk-tag { top: .8cqw; max-width: 15.5cqw; line-height: 1.05; }
+  .is-phone .bk-count { min-width: 4.6cqw; height: 4.6cqw; font-size: max(10px, 2.6cqw); }
+  .is-phone .bk-shelf-item .bk-count { left: 5cqw; top: -12cqw; }
+  .is-phone .bk-vitrin-glass { left: 8.5%; top: 25.5%; width: 83%; height: 29.5%; }
+  .is-phone .bk-extras-hint { display: none; }
+  /* Kasa tezgâhın solunda, kutu sağda; fiyat levhası kasanın üstünde. */
+  .is-phone .bk-register { left: 1%; bottom: 16.5%; width: 36.5%; }
+  .is-phone .bk-price-plaque { left: 18.5%; top: 56.5%; padding: .9cqw 2.6cqw 1cqw; border-width: .4cqw; border-radius: 2cqw; font-size: max(13px, 4cqw); }
+  /* Soslar vitrinin üstündeki boş duvarda, ceviz bir duvar rafında; etiketler rafın altında. */
+  .is-phone .bk-extras { top: 13%; bottom: auto; left: 50%; right: auto; translate: -50% 0; flex-direction: row; align-items: flex-end; gap: 7cqw; }
+  .is-phone .bk-extras::after { content: ""; position: absolute; z-index: -1; left: -6cqw; right: -6cqw; bottom: -1.2cqw; height: 2.4cqw; border-radius: .5cqw;
+    background: linear-gradient(to bottom, #d9b26a 0 12%, #6b4128 14%, #4e2c19 70%, #3a2012); box-shadow: 0 1.4cqw 1.8cqw rgba(60, 30, 15, .35); }
+  .is-phone .bk-extra { width: 12.5cqw; gap: 0; }
+  /* Telefonda tabak yok: ürünler doğrudan cam rafta durur, böylece daha büyük gösterilebilir. */
+  .is-phone .bk-plate { display: none; }
+  .is-phone .bk-shelf-art.is-back { bottom: .6cqw; }
+  .is-phone .bk-shelf-art.is-front { bottom: 0; }
+  .is-phone .bk-extra img { filter: drop-shadow(0 .6cqw .5cqw rgba(60, 30, 15, .28)); }
+  .is-phone .bk-extra .bk-tag { position: absolute; top: 100%; margin-top: 2.2cqw; left: 50%; translate: -50% 0; padding: .4cqw 1.4cqw; border-radius: 1.6cqw; }
+  .is-phone .bk-extra .bk-count { right: .4cqw; top: .4cqw; }
+  /* Telefonda tek ürün, büyük; etikette yalnızca fiyat (ad, ürüne dokununca bildirimde çıkar). */
+  .is-phone .bk-shelf-art.is-back { display: none; }
+  .is-phone .bk-shelf-art.is-front { translate: -50% 0; }
+  .is-phone .bk-shelf-item .bk-tag strong { display: none; }
+  .is-phone .bk-shelf-item .bk-tag span { font-size: max(10px, 2.7cqw); }
+  .is-phone .bk-note-card { right: 2%; bottom: 6%; width: 27cqw; min-height: 14cqw; padding: 2cqw 2.2cqw 1.8cqw 3.4cqw; border-radius: .4cqw; }
+  .is-phone .bk-note-card p { font-size: max(13px, 3.6cqw); }
 }
 
 @media (prefers-reduced-motion: reduce) {

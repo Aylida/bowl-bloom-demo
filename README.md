@@ -34,11 +34,11 @@ Yalnızca yeni ya da değişen görseller işlenir (çıktı kaynaktan yeniyse a
 Script (Python + Pillow + NumPy gerekir):
 
 - `kaynak/products/`: ürünlerin beyaz arka planını siler, ürünü sınırından sıkı kırpar → `public/assets/products/<id>.webp`
-- `kaynak/sahne/`: arka planı olduğu gibi alır; kasa, tabak, sos kapları ve kutuları stüdyo zemininden dekupe eder → `public/assets/scene/`
+- `kaynak/sahne/`: arka planları (geniş ekran için yatay, telefon için dikey `BG_MOBILE`) alır ve ekran sahneden büyük olunca boşluk net kalsın diye kenarlarından uzatır; kasa, tabak, sos kapları ve kutuları stüdyo zemininden dekupe eder → `public/assets/scene/`
 - `kaynak/ustten/`: kutunun içi tam üstten görünür. Ürünlerin üstten fotoğrafları → `public/assets/products/top/<id>.webp`; üstten açık ve kapalı kutular (kese kâğıtlı, "Bakery Bloom" baskılı) → `public/assets/scene/box-<boy>-open.webp` / `-closed.webp` (kapalı kutunun penceresi şeffaf yapılır); önden kasa → `scene/kasa.webp`
 - kutu zeminini (kese kâğıdı alanı) ve kapak penceresini otomatik ölçüp `src/data/boxGeometry.json` dosyasına yazar
 
-Ham görsellerin **beyaz (ya da açık gri) zeminde** çekilmiş olması yeterli. Ürünler kutuda gerçek boyutlarına göre (`SIZE_CM`, kutunun `floorCm` genişliğine oranla) dizilir. Vitrindeki raf yükseklikleri ve kutunun sahnedeki genişliği `src/components/BakeryBuilder.js` başındaki `SHELVES` ve `BOX_WIDTH` sabitlerinde.
+Ham görsellerin **beyaz (ya da açık gri) zeminde** çekilmiş olması yeterli. Ürünler kutuda gerçek boyutlarına göre (`SIZE_CM`, kutunun `floorCm` genişliğine oranla) dizilir. Vitrindeki raf yükseklikleri ve kutunun sahnedeki genişliği `src/components/BakeryBuilder.js` başındaki `LAYOUTS` içinde: `wide` (yatay sahne) ve `phone` (700px altı, dikey sahne; yana kaydırma yok, soslar vitrinin üstündeki duvar rafında, kasa gizli).
 
 Vitrindeki ürünler 3/4 açılı fotoğraflarla (`kaynak/products`), kutunun içi üstten fotoğraflarla gösterilir. Seçilen soslar kutudaki ürünlerin üstüne spiral olarak dökülür (`BakeryBox.js` içinde `drizzlePath`). `kaynak/ilham/` sadece tasarım referansıdır, siteye girmez.
 
