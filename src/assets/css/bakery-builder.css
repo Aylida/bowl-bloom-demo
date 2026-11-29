@@ -82,7 +82,8 @@
 .bk-drizzle-shade { opacity: .5; }
 .bk-drizzle-gloss { stroke: #fff; opacity: .5; }
 .bk-slot-item.is-target { filter: drop-shadow(0 0 .35cqw #fff) drop-shadow(0 0 .6cqw rgba(122, 31, 43, .55)); }
-.bk-extra { touch-action: none; cursor: grab; }
+.bk-extra { touch-action: none; cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.bk-extra img { -webkit-touch-callout: none; pointer-events: none; }
 .bk-extra.is-held { opacity: .35; }
 .bk-extras-hint { position: absolute; left: 50%; bottom: 100%; translate: -50% -.6cqw; margin: 0; padding: .3cqw .9cqw; border-radius: 999px; background: rgba(255, 250, 246, .92); color: var(--bk-accent); font-size: max(10px, .85cqw); font-weight: 600; white-space: nowrap; pointer-events: none; }
 .bk-sauce-ghost { position: fixed; z-index: 300; width: 96px; translate: -72% -78%; transform-origin: 20% 30%; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(90, 40, 50, .3)); }

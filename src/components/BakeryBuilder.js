@@ -149,25 +149,44 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
   const startDrag = (extra, event) => {
     if (closed || event.button > 0) return;
     event.preventDefault();
-    dragStart.current = { id: extra.id, x: event.clientX, y: event.clientY, moved: false };
+    dragStart.current = { id: extra.id, x: event.clientX, y: event.clientY, moved: false, touch: event.pointerType !== "mouse" };
     setDrag({ id: extra.id, x: event.clientX, y: event.clientY, target: null });
   };
   const dragging = Boolean(drag);
   useEffect(() => {
     if (!dragging) return undefined;
-    const targetAt = (x, y) => {
+    // Dokunmatikte parmak hedefi kapatır: kap ve döküm noktası parmağın biraz üstünde tutulur. Ürünün tam üstünde
+    // değilse en yakın ürün (parmakta geniş, farede dar bir payla) seçilir.
+    const LIFT = 56;
+    const pointOf = (event) => {
+      const touch = dragStart.current?.touch;
+      return { x: event.clientX, y: event.clientY - (touch ? LIFT : 0), reach: touch ? 46 : 14 };
+    };
+    const targetAt = ({ x, y, reach }) => {
       const hit = document.elementsFromPoint(x, y).find((el) => el.dataset && el.dataset.uid);
-      return hit ? hit.dataset.uid : null;
+      if (hit) return hit.dataset.uid;
+      let best = null;
+      let bestDist = reach;
+      document.querySelectorAll(".bk-slot-item[data-uid]").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const dx = Math.max(r.left - x, 0, x - r.right);
+        const dy = Math.max(r.top - y, 0, y - r.bottom);
+        const dist = Math.hypot(dx, dy);
+        if (dist < bestDist) { bestDist = dist; best = el.dataset.uid; }
+      });
+      return best;
     };
     const move = (event) => {
       const start = dragStart.current;
       if (!start) return;
+      if (event.cancelable) event.preventDefault();
       if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) start.moved = true;
-      if (start.moved) setDrag((current) => current && { ...current, x: event.clientX, y: event.clientY, target: targetAt(event.clientX, event.clientY), moved: true });
+      const point = pointOf(event);
+      if (start.moved) setDrag((current) => current && { ...current, x: point.x, y: point.y, target: targetAt(point), moved: true });
     };
     const up = (event) => {
       const start = dragStart.current;
-      const target = targetAt(event.clientX, event.clientY);
+      const target = targetAt(pointOf(event));
       dragStart.current = null;
       setDrag(null);
       if (!start) return;
@@ -175,7 +194,7 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
       else if (target) applySauce(target, start.id);
     };
     const cancel = () => setDrag(null);
-    window.addEventListener("pointermove", move);
+    window.addEventListener("pointermove", move, { passive: false });
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", cancel);
     return () => {
