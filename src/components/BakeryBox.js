@@ -115,21 +115,20 @@ function seedOf(text) {
   return h / 9973;
 }
 
-function spiralPoints(w, h, seed, index) {
-  const scale = [1, 0.74, 0.52][index] ?? 0.5;
-  const rx = w * 0.36 * scale;
-  const ry = h * 0.36 * scale;
-  const turns = 2.1;
-  const start = seed * Math.PI * 2 + index * Math.PI;
-  const steps = 140;
+// Düzgün (Arşimet) spirali: halkalar arası mesafe eşit, daire biçiminde. Birden çok sos aynı spirali döndürerek
+// halkaların arasına yerleşir (2 sos: yarım tur, 3 sos: üçte bir tur), böylece çizgiler üst üste binmez.
+function spiralPoints(w, h, seed, index, count) {
+  const radius = Math.min(w, h) * 0.37;
+  const turns = 3;
+  const start = seed * Math.PI * 2 + (index * Math.PI * 2) / Math.max(1, count);
+  const inner = radius * 0.06;
+  const steps = 260;
   const pts = [];
   for (let i = 0; i <= steps; i += 1) {
     const t = i / steps;
     const angle = start + t * turns * Math.PI * 2;
-    // Merkezden dışa açılır, son turda biraz hızlanır; yarıçap hafifçe dalgalanır.
-    const grow = 0.06 + 0.94 * Math.pow(t, 0.85);
-    const wobble = 1 + 0.07 * Math.sin(angle * 2.2 + seed * 9) + 0.035 * Math.sin(angle * 5.3 + seed * 4);
-    pts.push([w / 2 + Math.cos(angle) * rx * grow * wobble, h / 2 + Math.sin(angle) * ry * grow * wobble]);
+    const r = inner + (radius - inner) * t;
+    pts.push([w / 2 + Math.cos(angle) * r, h / 2 + Math.sin(angle) * r]);
   }
   return pts;
 }
@@ -145,19 +144,19 @@ function ItemDrizzle({ product, sauces, uid }) {
   return (
     <svg className="bk-item-drizzle" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
       {sauces.map((sauce, index) => {
-        const pts = spiralPoints(w, h, seed, index);
+        const pts = spiralPoints(w, h, seed, index, sauces.length);
         const d = toPath(pts);
         const [ex, ey] = pts[pts.length - 1];
         const draw = reduced ? { duration: 0 } : { duration: 0.85, ease: [0.3, 0.1, 0.3, 1], delay: 0.12 };
-        const thick = index ? 3 : 3.6;
+        const thick = sauces.length > 2 ? 2.6 : 3.2;
         return (
           <g key={sauce.id}>
-            {/* Ortadaki birikinti dökmenin başladığı yer: önce o belirir. */}
-            <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={reduced ? { duration: 0 } : { duration: 0.25 }} style={{ transformOrigin: `${w / 2}px ${h / 2}px` }}>
-              <ellipse cx={w / 2 + 0.7} cy={h / 2 + 1} rx={thick * 1.5} ry={thick * 1.3} fill={sauce.edge} opacity=".5" />
-              <ellipse cx={w / 2} cy={h / 2} rx={thick * 1.5} ry={thick * 1.3} fill={sauce.color} />
+            {/* Ortadaki birikinti dökmenin başladığı yer: önce o belirir (yalnızca ilk sosta). */}
+            {index === 0 && <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={reduced ? { duration: 0 } : { duration: 0.25 }} style={{ transformOrigin: `${w / 2}px ${h / 2}px` }}>
+              <circle cx={w / 2 + 0.7} cy={h / 2 + 1} r={thick * 1.4} fill={sauce.edge} opacity=".5" />
+              <circle cx={w / 2} cy={h / 2} r={thick * 1.4} fill={sauce.color} />
               <ellipse cx={w / 2 - thick * 0.5} cy={h / 2 - thick * 0.45} rx={thick * 0.5} ry={thick * 0.3} fill="#fff" opacity=".55" />
-            </motion.g>
+            </motion.g>}
             <motion.path d={d} className="bk-drizzle-shade" stroke={sauce.edge} strokeWidth={thick + 1} transform="translate(.7 1)"
               initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={draw} />
             <motion.path d={d} stroke={sauce.color} strokeWidth={thick}

@@ -45,7 +45,7 @@
 .bk-tag { display: flex; flex-direction: column; align-items: center; gap: .1cqw; padding: .25cqw .6cqw .28cqw; border-radius: .6cqw; background: #fffaf6; color: var(--bk-ink); line-height: 1.15; text-align: center; white-space: nowrap; box-shadow: 0 .25cqw .7cqw rgba(122, 31, 43, .14); }
 .bk-tag strong { font-size: max(8px, .66cqw); font-weight: 600; }
 .bk-tag span { color: var(--bk-muted); font-size: max(7.5px, .6cqw); font-weight: 600; }
-.bk-shelf-item .bk-tag { position: absolute; left: 50%; top: .35cqw; translate: -50% 0; width: max-content; max-width: 6.6cqw; white-space: normal; }
+.bk-shelf-item .bk-tag { position: absolute; left: 50%; top: .4cqw; translate: -50% 0; width: max-content; max-width: 7cqw; white-space: normal; }
 /* Vitrinde etiket kutusu yok: yazı doğrudan camın üstünde, okunsun diye hafif açık bir hale ile. */
 .bk-shelf-item .bk-tag { padding: 0; border-radius: 0; background: none; box-shadow: none; color: #4a1620; text-shadow: 0 0 .25cqw rgba(255, 250, 246, .95), 0 0 .6cqw rgba(255, 250, 246, .8); }
 .bk-shelf-item .bk-tag strong { font-weight: 700; }
@@ -58,13 +58,13 @@
 }
 
 /* Kasa ve fiyat */
-.bk-vitrin-glass { position: absolute; z-index: 13; left: 22.6%; top: 32.7%; width: 54.8%; height: 27%; border-radius: 6% 6% 0 0 / 22% 22% 0 0; pointer-events: none;
+.bk-vitrin-glass { position: absolute; z-index: 13; left: 17.6%; top: 30%; width: 65%; height: 30.5%; border-radius: 6% 6% 0 0 / 22% 22% 0 0; pointer-events: none;
   background:
     linear-gradient(105deg, transparent 0 9%, rgba(255, 255, 255, .22) 11%, rgba(255, 255, 255, .06) 15%, transparent 17% 62%, rgba(255, 255, 255, .16) 64%, transparent 68%),
     linear-gradient(105deg, transparent 0 20%, rgba(255, 255, 255, .1) 21% 23%, transparent 24% 74%, rgba(255, 255, 255, .09) 75% 76.5%, transparent 77.5%),
     linear-gradient(to bottom, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 30% 80%, rgba(255, 255, 255, .06)); }
-.bk-register { position: absolute; z-index: 12; left: 7.5%; bottom: 39.2%; width: 12.5%; user-select: none; pointer-events: none; filter: drop-shadow(0 .6cqw .8cqw rgba(90, 40, 50, .2)); }
-.bk-price-plaque { position: absolute; z-index: 13; left: 13.6%; top: 31.5%; translate: -50% 0; margin: 0; padding: .45cqw 1.3cqw .5cqw; border: .18cqw solid var(--bk-gold); border-radius: .9cqw; background: linear-gradient(#8c2534, #6c1a26); color: #fff3e2; font-family: Georgia, "Times New Roman", serif; font-size: max(14px, 1.6cqw); font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 .5cqw 1.2cqw rgba(90, 20, 30, .3); }
+.bk-register { position: absolute; z-index: 12; left: 1.5%; bottom: 36.6%; width: 14%; user-select: none; pointer-events: none; filter: drop-shadow(0 .6cqw .8cqw rgba(90, 40, 50, .2)); }
+.bk-price-plaque { position: absolute; z-index: 13; left: 8.5%; top: 31%; translate: -50% 0; margin: 0; padding: .45cqw 1.3cqw .5cqw; border: .18cqw solid var(--bk-gold); border-radius: .9cqw; background: linear-gradient(#8c2534, #6c1a26); color: #fff3e2; font-family: Georgia, "Times New Roman", serif; font-size: max(14px, 1.6cqw); font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 .5cqw 1.2cqw rgba(90, 20, 30, .3); }
 
 /* Kutu */
 .bk-box-spot { position: absolute; z-index: 20; left: 50%; translate: -50% 0; transition: width .35s ease, top .35s ease; }
@@ -100,8 +100,9 @@
 .bk-bow { display: block; width: 100%; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .25)); }
 
 /* Ekstralar */
-.bk-extras { position: absolute; z-index: 15; right: 2.5%; bottom: 12%; display: flex; align-items: flex-end; gap: 1.4cqw; }
-.bk-extra { position: relative; display: grid; justify-items: center; gap: .6cqw; width: 6.4cqw; padding: 0; border: 0; background: none; }
+.bk-extras { position: absolute; z-index: 15; right: .6%; bottom: 36.4%; display: flex; align-items: flex-end; gap: 1cqw; }
+.bk-extra { position: relative; display: grid; justify-items: center; gap: .6cqw; width: 4.6cqw; padding: 0; border: 0; background: none; }
+.bk-extra .bk-tag { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: .5cqw; } /* etiket tezgâhın ön yüzüne sarkar, kap tezgâhta durur */
 .bk-extra img { width: 100%; transition: transform .25s ease, filter .25s ease; filter: drop-shadow(0 .5cqw .6cqw rgba(90, 40, 50, .2)); }
 .bk-extra.is-on img { transform: translateY(-4%); filter: drop-shadow(0 0 .9cqw rgba(255, 255, 255, .95)) drop-shadow(0 .5cqw .6cqw rgba(90, 40, 50, .2)); }
 .bk-extra.is-on .bk-tag { background: var(--bk-accent); color: #fff6ec; }

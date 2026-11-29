@@ -36,7 +36,7 @@ PRODUCTS = {
 
 # Sahne görselleri (kaynak/sahne/). Hepsi beyaz zeminde; arka plan hariç dekupe edilir.
 SCENE = {
-    "bg": "Gemini_Generated_Image_w49gu5w49gu5w49g.jpg",  # 21:9 geniş çekim: ceviz vitrin ortada, çevresi duvar/tezgâh/parke
+    "bg": "Gemini_Generated_Image_t1gqbt1gqbt1gqbt.jpg",  # büyük ceviz vitrin; tezgâhın iki yanı boş (solda kasa, sağda soslar)
     "tabak": "Gemini_Generated_Image_x8wlosx8wlosx8wl.jpg",
     "sos-krem-peynir": "Gemini_Generated_Image_75q0k075q0k075q0.jpg",
     "sos-cikolata": "Gemini_Generated_Image_s9zc5bs9zc5bs9zc.jpg",
@@ -274,8 +274,39 @@ def tight(rgba, pad=0.02):
     return rgba[y0:y1, x0:x1], (x0, y0, x1, y1)
 
 
+# Sos kapları: zemin saf beyaz, altında gri gölge; kap pembe (renkli), sos krem/kahve/yeşil.
+# Kap rengiyle ayrılır; içerideki krem dolgu korunur ama kulpun içindeki beyaz zemin boşaltılır.
+# Kenardaki beyaz hale, beyaz zeminle karışmış renk geri çıkarılarak temizlenir.
+JUG_CUT = {"sos-krem-peynir", "sos-cikolata", "sos-fistik"}
+
+
+def jug_cutout(arr):
+    sat = arr.max(axis=2) - arr.min(axis=2)
+    to_img = lambda m: Image.fromarray((m * 255).astype(np.uint8))
+    # Kap ve sos renkli; gölge ve zemin renksiz (gri/beyaz).
+    fg = sat > 27  # pembe kap ~45+, sosun kendisi de renkli; altındaki pembemsi gölge ~20
+    fg = largest_component(np.asarray(to_img(fg).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))) > 0)
+    h, w = fg.shape
+    # Dıştan ulaşılamayan boşluklar: çevresine göre renkli olanlar (krem dolgu, parlak noktalarıyla) doldurulur,
+    # renksiz olan (kulpun içinden görünen beyaz zemin) boş bırakılır.
+    filled = to_img(fg).copy()  # copy: fromarray görüntüsü salt okunur olabiliyor, floodfill işlemez
+    for seed in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
+        if filled.getpixel(seed) == 0:
+            ImageDraw.floodfill(filled, seed, 128)
+    holes = np.asarray(filled) == 0
+    sat_local = np.asarray(Image.fromarray(np.clip(sat * 8, 0, 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(12))) / 8
+    mask = fg | (holes & (sat_local > 3))
+    mask = np.asarray(to_img(mask).filter(ImageFilter.MinFilter(13)).filter(ImageFilter.MaxFilter(13))) > 0
+    mask = largest_component(mask)
+    alpha = np.asarray(to_img(mask).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(1.2))).astype(float)
+    a = alpha[..., None] / 255
+    clean = np.where(a > 0.02, (arr - (1 - a) * 255) / np.maximum(a, 0.35), arr)
+    return np.dstack([np.clip(clean, 0, 255), alpha])
+
+
 def prepare_scene_item(key, name, max_side=720, folder="sahne"):
-    crop, _ = tight(studio_cutout(load(name, folder), TINT.get(key, 26)))
+    arr = load(name, folder)
+    crop, _ = tight(jug_cutout(arr) if key in JUG_CUT else studio_cutout(arr, TINT.get(key, 26)))
     h, w = crop.shape[:2]
     scale = min(1, max_side / max(h, w))
     save_webp(crop, os.path.join(OUT, "scene", f"{key}.webp"), (round(w * scale), round(h * scale)))
@@ -385,23 +416,10 @@ def save_background(img, name="bg", pad=None):
     return round(img.width / img.height, 4)
 
 
-# Geniş ekran arka planı 21:9 geniş çekim: sahne (vitrin + tezgâh) görselin içindeki BG_CROP dikdörtgenidir
-# (kaynak piksel: x, y, genişlik, yükseklik). Görselin geri kalanı, ekran sahneden geniş/uzun olunca gerçek duvar,
-# tezgâh ve parkeyle doldurur. Çok uzun/geniş pencereler için görsel ayrıca BG_WIDE_PAD kadar kenarından uzatılır.
-# CSS konumu: BakeryBuilder.js LAYOUTS.wide.frame (bu değerlerden hesaplanır).
-BG_CROP = (192, 1, 1200, 670)  # az yakınlaştırma: görselin neredeyse tam yüksekliği, netlik için
-BG_WIDE_PAD = (190, 134)  # piksel, her yana
-BG_FLOOR_Y = 588  # parkenin başladığı satır; sol yarıdaki bozuk desen sağ yarının aynasıyla değiştirilir
-
-
+# Geniş ekran arka planı: görselin tamamı sahnedir; ekran sahneden geniş/uzun olunca kenarlarından uzatılır (BG_PAD).
 def prepare_background():
     img = Image.open(os.path.join(SRC, "sahne", SCENE["bg"])).convert("RGB")
-    arr = np.asarray(img).copy()
-    h, w = arr.shape[:2]
-    half = w // 2
-    arr[BG_FLOOR_Y:, :half] = arr[BG_FLOOR_Y:, w - half:][:, ::-1]
-    save_background(Image.fromarray(arr), "bg", (BG_WIDE_PAD[0] / w, BG_WIDE_PAD[1] / h))
-    return round(BG_CROP[2] / BG_CROP[3], 4)
+    return save_background(img)
 
 
 # Not kartının dokusu: eski kraft kutu fotoğrafının düz ön duvarından alınan gerçek karton yüzeyi.
