@@ -1,0 +1,5 @@
+* { box-sizing: border-box; }
+html, body, #root { min-height: 100%; }
+body { margin: 0; background: #f8f2e7; color: #3a2418; font-family: var(--font-family-primary); -webkit-font-smoothing: antialiased; }
+button { cursor: pointer; font: inherit; }
+h1, h2, h3 { font-family: var(--font-family-primary); }

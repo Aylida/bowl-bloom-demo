@@ -1,0 +1,431 @@
+"""Ham görselleri (kaynak/) sitede kullanılacak hale getirir.
+
+- Ürünler (kaynak/products): beyaz arka plan silinir, ürün sınırından sıkı kırpılır → public/assets/products/<id>.webp.
+  Ürünün en/boy oranı ve tabanının yeri boxGeometry.json'a yazılır.
+- Sahne (kaynak/sahne): arka plan olduğu gibi; kasa, tabak, sos kapları ve kutular stüdyo zemininden dekupe edilir
+  → public/assets/scene/. Açık kutunun zemini ve menteşesi, kapalı kutunun penceresi boxGeometry.json'a yazılır.
+"""
+import json
+import os
+import sys
+from collections import deque
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "kaynak")
+OUT = os.path.join(ROOT, "public", "assets")
+
+PRODUCTS = {
+    "brownie": "Gemini_Generated_Image_2jyww12jyww12jyw.jpg",
+    "cookie": "Gemini_Generated_Image_3llh7b3llh7b3llh.jpg",
+    "kruvasan": "Gemini_Generated_Image_6imgyk6imgyk6img.jpg",
+    "tarcinli-rulo": "Gemini_Generated_Image_du5v25du5v25du5v.jpg",
+    "cupcake": "Gemini_Generated_Image_hyszlfhyszlfhysz.jpg",
+    "limonlu-kek": "Gemini_Generated_Image_mg9mimg9mimg9mim.jpg",
+    "meyveli-tart": "Gemini_Generated_Image_o9zvg0o9zvg0o9zv.jpg",
+    "donut": "Gemini_Generated_Image_vnbfauvnbfauvnbf.jpg",
+    "muffin": "Gemini_Generated_Image_xzg6yzxzg6yzxzg6.jpg",
+    "babka": "Gemini_Generated_Image_4eae334eae334eae.jpg",
+    "cilekli-danish": "Gemini_Generated_Image_7vbc757vbc757vbc.jpg",
+    "san-sebastian": "Gemini_Generated_Image_8wxs2j8wxs2j8wxs.jpg",
+    "fistikli-rulo": "Gemini_Generated_Image_bl1aiubl1aiubl1a.jpg",
+    "kakuleli-dugum": "Gemini_Generated_Image_ffl64bffl64bffl6.jpg",
+}
+
+# Sahne görselleri (kaynak/sahne/). Hepsi beyaz zeminde; arka plan hariç dekupe edilir.
+SCENE = {
+    "bg": "Gemini_Generated_Image_g7pthlg7pthlg7pt.jpg",  # altın çerçeveli cam vitrin, üç sıra
+    "tabak": "Gemini_Generated_Image_x8wlosx8wlosx8wl.jpg",
+    "sos-krem-peynir": "Gemini_Generated_Image_75q0k075q0k075q0.jpg",
+    "sos-cikolata": "Gemini_Generated_Image_s9zc5bs9zc5bs9zc.jpg",
+    "sos-fistik": "Gemini_Generated_Image_sdv06fsdv06fsdv0.jpg",
+}
+
+# Açık kutular ve kapalı hali. Ölçüler kaynak görselde piksel:
+#   body: kutunun gövdesi (arka kenar üstü → ön yüz altı); üstündeki kısım açık kapak kanadıdır.
+#   floor: iç zemin dörtgeni (arka kenar ve ön kenarın iç çizgisi).
+# Şimdilik üç boy da aynı kapalı kutu görselini (büyük) kullanır; düz çekilmiş küçük/orta kapalı kutu gelince değiştirilir.
+# Kutunun içi tam üstten görünür (kaynak/ustten): ürünlerin üstten fotoğrafı, üstten açık ve kapalı kutular.
+TOP_PRODUCTS = {
+    "muffin": "Gemini_Generated_Image_2kazxw2kazxw2kaz.jpg",
+    "donut": "Gemini_Generated_Image_5yfhxu5yfhxu5yfh.jpg",
+    "cookie": "Gemini_Generated_Image_bpa9ebbpa9ebbpa9.jpg",
+    "limonlu-kek": "Gemini_Generated_Image_cayy0xcayy0xcayy.jpg",
+    "tarcinli-rulo": "Gemini_Generated_Image_e6635ne6635ne663.jpg",
+    "meyveli-tart": "Gemini_Generated_Image_lbjtwilbjtwilbjt.jpg",
+    "kruvasan": "Gemini_Generated_Image_m0hrpnm0hrpnm0hr.jpg",
+    "cupcake": "Gemini_Generated_Image_nskg6unskg6unskg.jpg",
+    "brownie": "Gemini_Generated_Image_w1jw16w1jw16w1jw.jpg",
+    "kakuleli-dugum": "Gemini_Generated_Image_a4iuxla4iuxla4iu.jpg",
+    "babka": "Gemini_Generated_Image_ju5rhwju5rhwju5r.jpg",
+    "san-sebastian": "Gemini_Generated_Image_noy6bsnoy6bsnoy6.jpg",
+    "cilekli-danish": "Gemini_Generated_Image_oseicsoseicsosei.jpg",
+    "fistikli-rulo": "Gemini_Generated_Image_rg2kzbrg2kzbrg2k.jpg",
+}
+BOXES = {
+    "kucuk": {"open": "Gemini_Generated_Image_1eugvz1eugvz1eug.jpg", "closed": "Gemini_Generated_Image_e1rptfe1rptfe1rp.jpg"},
+    "orta": {"open": "Gemini_Generated_Image_asusdasusdasusda.jpg", "closed": "Gemini_Generated_Image_i2lp85i2lp85i2lp.jpg"},
+    "buyuk": {"open": "Gemini_Generated_Image_uawpxmuawpxmuawp.jpg", "closed": "Gemini_Generated_Image_pxpxh9pxpxh9pxpx.jpg"},
+}
+KASA = "Gemini_Generated_Image_3boq03boq03boq03.jpg"  # önden kasa (kaynak/ustten/sahne)
+
+
+def whiten(arr):
+    """Köşelerden arka plan rengini bulur, kanalları ona göre ölçekler; açık ve renksiz pikselleri saf beyaz yapar."""
+    corners = np.concatenate([arr[:24, :24].reshape(-1, 3), arr[:24, -24:].reshape(-1, 3), arr[-24:, :24].reshape(-1, 3), arr[-24:, -24:].reshape(-1, 3)])
+    bg = np.median(corners, axis=0)
+    out = np.clip(arr * (255.0 / bg), 0, 255)
+    sat = out.max(axis=2) - out.min(axis=2)
+    light = out.min(axis=2)
+    # Arka plandaki hafif gradyanı yok et: çok açık ve renksiz pikseller beyaza, geçiş yumuşak.
+    t = np.clip((light - 228) / 18.0, 0, 1) * np.clip((14 - sat) / 10.0, 0, 1)
+    out = out * (1 - t[..., None]) + 255 * t[..., None]
+    return out
+
+
+def save_webp(arr, path, size=None, quality=88):
+    mode = "RGBA" if arr.shape[2] == 4 else "RGB"
+    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode)
+    if size:
+        img = img.resize(size, Image.LANCZOS)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path, "WEBP", quality=quality, method=6)
+
+
+def largest_component(mask):
+    """En büyük bağlı bölgeyi bırakır (kırıntılar gider). Hızlı olsun diye küçültülmüş maskede bulunur."""
+    small = Image.fromarray((mask * 255).astype(np.uint8)).resize((256, 256), Image.NEAREST)
+    labels = np.zeros((256, 256), int)
+    sm = np.asarray(small) > 0
+    best, best_size, current = 0, 0, 0
+    for y in range(256):
+        for x in range(256):
+            if sm[y, x] and not labels[y, x]:
+                current += 1
+                stack, size = [(y, x)], 0
+                labels[y, x] = current
+                while stack:
+                    cy, cx = stack.pop()
+                    size += 1
+                    for ny, nx in ((cy + 1, cx), (cy - 1, cx), (cy, cx + 1), (cy, cx - 1)):
+                        if 0 <= ny < 256 and 0 <= nx < 256 and sm[ny, nx] and not labels[ny, nx]:
+                            labels[ny, nx] = current
+                            stack.append((ny, nx))
+                if size > best_size:
+                    best, best_size = current, size
+    keep = Image.fromarray(((labels == best) * 255).astype(np.uint8)).resize(mask.shape[::-1], Image.NEAREST)
+    keep = keep.filter(ImageFilter.MaxFilter(9))  # küçültmede kaybolan kenarı geri ver
+    return mask & (np.asarray(keep) > 0)
+
+
+# Altındaki yansıması ürün rengine yakın olanlar için daha geniş temizleme eşiği (doygunluk).
+GLARE_SAT = {"kruvasan": 80, "meyveli-tart": 70}
+
+
+def cutout(arr, glare_sat=34, trim=True):
+    """Beyaz arka planı ve gölgeyi ayırır. Dönüş: RGBA dizi ve ürün maskesi."""
+    sat = arr.max(axis=2) - arr.min(axis=2)
+    light = arr.min(axis=2)
+    lum = arr.mean(axis=2)
+    # Gölge beyazdan koyudur ama renksizdir; krema/glazür/vurgu ise neredeyse beyazdır ama hafif renklidir.
+    # Bu yüzden doygunluğu koyuluğa oranlıyoruz: düşük oran = arka plan ya da gölge.
+    ratio = sat / (256 - lum)
+    cand = ((lum > 248) & (sat < 7)) | ((ratio < 0.55) & (light > 100))
+    m = Image.fromarray((cand * 255).astype(np.uint8)).copy()
+    h, w = cand.shape
+    for seed in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2)]:
+        if m.getpixel(seed) == 255:
+            ImageDraw.floodfill(m, seed, 128)
+    bg = np.asarray(m) == 128
+    # İkinci geçiş: zemindeki parlak, renksize yakın yansıma ürünün altına yapışık kalabiliyor.
+    # Yalnızca ürünün alt kısmında, arka plandan içeri doğru temizle; üstteki glazür/krema korunur.
+    ys = np.where(~bg)[0]
+    top, bottom = (ys.min(), ys.max()) if len(ys) else (0, h - 1)
+    cut = int(top + (bottom - top) * 0.55)
+    glare = ((lum > 170) & (sat < glare_sat)) | ((lum > 225) & (ratio < 1.6)) | bg
+    glare[:cut] = bg[:cut]
+    m2 = Image.fromarray((glare * 255).astype(np.uint8)).copy()
+    for seed in [(0, h - 1), (w - 1, h - 1), (w // 2, h - 1), (0, cut), (w - 1, cut)]:
+        if m2.getpixel(seed) == 255:
+            ImageDraw.floodfill(m2, seed, 128)
+    bg = bg | (np.asarray(m2) == 128)
+    # Kenardaki beyaz haleyi at: maske birkaç piksel içeri çekilir, sonra yumuşatılır.
+    fg = Image.fromarray(((~bg) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
+    fg_mask = largest_component(np.asarray(fg) > 0)
+    # Alt kenardaki yansıma, ürünle aynı renkte ince ve düzensiz çıkıntılar bırakır: alt kısımda
+    # büyük bir açma (erozyon + genişletme) ile bu çıkıntılar kırpılır, ürünün dolgun gövdesi kalır.
+    ys = np.where(fg_mask)[0]
+    k = max(9, int(min(h, w) * 0.05)) | 1
+    opened = Image.fromarray((fg_mask * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(k)).filter(ImageFilter.MaxFilter(k))
+    low = int(ys.min() + (ys.max() - ys.min()) * 0.6)
+    if trim:  # kulp gibi ince parçası olan nesnelerde (sos kabı) kapatılır
+        fg_mask[low:] &= np.asarray(opened)[low:] > 0
+    inner = Image.fromarray((fg_mask * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))
+    fg_alpha = np.asarray(inner.filter(ImageFilter.GaussianBlur(1.3))).astype(float) / 255
+    # Yarı saydam kenarda kalan beyaz karışımını koyulaştır (beyaz yerine ürün rengine yakın).
+    edge = np.clip(1 - fg_alpha, 0, 1)[..., None] * (fg_alpha > 0)[..., None]
+    arr = arr * (1 - 0.35 * edge)
+    # Gölge eklenmez: ürün olduğu gibi, tamamen şeffaf zeminde kalır (sayfada CSS gölgesi verilir).
+    alpha = fg_alpha
+    color = arr
+    return np.dstack([color, alpha * 255]), fg_mask
+
+
+# Zemini gölgeli / kirli beyaz olan fotoğraflar: ürün zeminden rengiyle (doygunluk) ya da koyuluğuyla ayrılır.
+# Ürünün içindeki açık yerler (inci şeker, krema) delik olarak kalmasın diye maske içi doldurulur.
+SAT_CUT = {"san-sebastian", "kakuleli-dugum"}
+
+
+def sat_cutout(arr, sat_min=34, dark=150):
+    sat = arr.max(axis=2) - arr.min(axis=2)
+    lum = arr.mean(axis=2)
+    mask = (sat > sat_min) | (lum < dark)
+    img = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7))
+    filled = img.copy()
+    h, w = mask.shape
+    for seed in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
+        if filled.getpixel(seed) == 0:
+            ImageDraw.floodfill(filled, seed, 128)
+    mask = np.asarray(filled) != 128
+    mask = largest_component(mask)
+    # Gölge ürünün altına doygun bir şerit bırakabilir: ince çıkıntılar açma ile kırpılır.
+    k = max(5, int(min(h, w) * 0.012)) | 1
+    opened = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(k)).filter(ImageFilter.MaxFilter(k))
+    mask = largest_component(np.asarray(opened) > 0)
+    soft = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.1))
+    return np.dstack([arr, np.asarray(soft).astype(float)]), mask
+
+
+def prepare_product(pid, name):
+    arr = whiten(np.asarray(Image.open(os.path.join(SRC, "products", name)).convert("RGB")).astype(float))
+    rgba, mask = sat_cutout(arr) if pid in SAT_CUT else cutout(arr, GLARE_SAT.get(pid, 34))
+    ys, xs = np.where(mask)
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    pad_x = int((x1 - x0) * 0.03)
+    pad_top = int((y1 - y0) * 0.03)
+    pad_bottom = int((y1 - y0) * 0.08)  # temas gölgesine yer
+    x0, x1 = max(0, x0 - pad_x), min(arr.shape[1] - 1, x1 + pad_x)
+    crop = rgba[max(0, y0 - pad_top):min(arr.shape[0], y1 + pad_bottom + 1), x0:x1 + 1].copy()
+    ch, cw = crop.shape[:2]
+    # Gölge kırpma kenarında aniden kesilmesin: kenara doğru şeffaflaşsın (ürünün kendisine dokunmaz).
+    fade_x = np.clip(np.minimum(np.arange(cw), np.arange(cw)[::-1]) / (cw * 0.06), 0, 1)
+    fade_y = np.clip(np.minimum(np.arange(ch), np.arange(ch)[::-1]) / (ch * 0.06), 0, 1)
+    fade = np.minimum(fade_y[:, None], fade_x[None, :])
+    obj = mask[max(0, y0 - pad_top):min(arr.shape[0], y1 + pad_bottom + 1), x0:x1 + 1]
+    crop[..., 3] = np.where(obj, crop[..., 3], crop[..., 3] * fade)
+    base = (y1 - max(0, y0 - pad_top)) / ch  # ürünün tabanı kırpılmış görselin neresinde
+    scale = 512 / max(ch, cw)
+    save_webp(crop, os.path.join(OUT, "products", f"{pid}.webp"), (round(cw * scale), round(ch * scale)))
+    return {"base": round(float(base), 3), "aspect": round(cw / ch, 4)}
+
+
+def prepare_top_product(pid, name):
+    """Üstten çekilmiş ürün: gölge her yöne düşebilir, bu yüzden yalnızca ilk (oran) geçiş kullanılır."""
+    arr = whiten(np.asarray(Image.open(os.path.join(SRC, "ustten", "urunler", name)).convert("RGB")).astype(float))
+    rgba, mask = sat_cutout(arr) if pid in SAT_CUT else cutout(arr, glare_sat=0, trim=False)
+    ys, xs = np.where(mask)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    crop = rgba[y0:y1, x0:x1]
+    ch, cw = crop.shape[:2]
+    scale = 400 / max(ch, cw)
+    os.makedirs(os.path.join(OUT, "products", "top"), exist_ok=True)
+    save_webp(crop, os.path.join(OUT, "products", "top", f"{pid}.webp"), (round(cw * scale), round(ch * scale)))
+    return round(cw / ch, 4)
+
+
+def studio_cutout(arr, tint=26):
+    """Sahne görselleri için: zemin düz açık gri/beyaz, nesneler pastel renkli.
+    Kenarlardan bağlantılı ve neredeyse tamamen renksiz (gri) pikseller zemin ya da gölgedir."""
+    sat = arr.max(axis=2) - arr.min(axis=2)
+    light = arr.min(axis=2)
+    lum = arr.mean(axis=2)
+    cand = ((sat < 11) | ((sat < tint) & (lum < 226))) & (light > 120)
+    h, w = cand.shape
+    m = Image.fromarray((cand * 255).astype(np.uint8)).copy()
+    seeds = [(x, 0) for x in range(0, w, 16)] + [(x, h - 1) for x in range(0, w, 16)] + [(0, y) for y in range(0, h, 16)] + [(w - 1, y) for y in range(0, h, 16)]
+    for seed in seeds:
+        if m.getpixel(seed) == 255:
+            ImageDraw.floodfill(m, seed, 128)
+    bg = np.asarray(m) == 128
+    fg = Image.fromarray(((~bg) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))
+    mask = largest_component(np.asarray(fg) > 0)
+    inner = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))
+    alpha = np.asarray(inner.filter(ImageFilter.GaussianBlur(1.1))).astype(float)
+    return np.dstack([arr, alpha])
+
+
+# Gölge eşiği (doygunluk): gölgeli yüzü kremaya yakın nesnelerde düşük tutulur.
+TINT = {"tabak": 14}
+
+
+def load(name, folder="sahne"):
+    return whiten(np.asarray(Image.open(os.path.join(SRC, folder, name)).convert("RGB")).astype(float))
+
+
+def tight(rgba, pad=0.02):
+    ys, xs = np.where(rgba[..., 3] > 10)
+    px, py = int((xs.max() - xs.min()) * pad), int((ys.max() - ys.min()) * pad)
+    x0, y0 = max(0, xs.min() - px), max(0, ys.min() - py)
+    x1, y1 = min(rgba.shape[1], xs.max() + px + 1), min(rgba.shape[0], ys.max() + py + 1)
+    return rgba[y0:y1, x0:x1], (x0, y0, x1, y1)
+
+
+def prepare_scene_item(key, name, max_side=720, folder="sahne"):
+    crop, _ = tight(studio_cutout(load(name, folder), TINT.get(key, 26)))
+    h, w = crop.shape[:2]
+    scale = min(1, max_side / max(h, w))
+    save_webp(crop, os.path.join(OUT, "scene", f"{key}.webp"), (round(w * scale), round(h * scale)))
+    return round(w / h, 4)
+
+
+def kraft_mask(arr):
+    """Kese kağıdı (ve üstündeki koyu kahve yazı): kırmızı > yeşil > mavi. Pembe karton ve beyaz zemin elenir."""
+    r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+    mask = (r - g > 12) & (g - b > 8)
+    img = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
+    return largest_component(np.asarray(img) > 0)
+
+
+def solid_rect(mask, frac=0.75):
+    """Maskenin dolu dikdörtgen çekirdeği: satır/sütunların en az frac kadarı maske olan aralık."""
+    ys, xs = np.where(mask)
+    sub = mask[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    cols = np.where(sub.mean(axis=0) > frac)[0]
+    rows = np.where(sub.mean(axis=1) > frac)[0]
+    return xs.min() + cols.min(), ys.min() + rows.min(), xs.min() + cols.max() + 1, ys.min() + rows.max() + 1
+
+
+def box_body(arr):
+    """Üstten kutu: zeminden ayrılır; gölge (renksiz gri) atılır. Dönüş: RGBA ve gövde sınırı."""
+    rgba = studio_cutout(arr, 24)
+    ys, xs = np.where(rgba[..., 3] > 128)
+    return rgba, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
+
+
+def prepare_box(size, spec):
+    """Üstten açık kutu + aynı gövdeye oturtulmuş kapalı hali (penceresi şeffaf). Geometri yüzde olarak yazılır."""
+    arr = load(spec["open"], "ustten/sahne")
+    rgba, (x0, y0, x1, y1) = box_body(arr)
+    crop = rgba[y0:y1, x0:x1].copy()
+    h, w = crop.shape[:2]
+    fx0, fy0, fx1, fy1 = solid_rect(kraft_mask(arr)[y0:y1, x0:x1], 0.9)
+    pct = lambda x, y: [round(100 * x / w, 2), round(100 * y / h, 2)]
+    quad = lambda a, b, c, d: {"tl": pct(a, b), "tr": pct(c, b), "br": pct(c, d), "bl": pct(a, d)}
+
+    closed_arr = load(spec["closed"], "ustten/sahne")
+    crgba, (cx0, cy0, cx1, cy1) = box_body(closed_arr)
+    # Pencere: kapağın ortasındaki kese kağıdı görünen alan. Şeffaf yapılır; kapanınca ürünler görünür.
+    wx0, wy0, wx1, wy1 = solid_rect(kraft_mask(closed_arr)[cy0:cy1, cx0:cx1], 0.6)
+    radius = int(min(wx1 - wx0, wy1 - wy0) * 0.05)
+    hole = Image.new("L", (cx1 - cx0, cy1 - cy0), 0)
+    ImageDraw.Draw(hole).rounded_rectangle((wx0 + 1, wy0 + 1, wx1 - 2, wy1 - 2), radius=radius, fill=255)
+    hole = np.asarray(hole.filter(ImageFilter.GaussianBlur(1))).astype(float) / 255
+    crgba[cy0:cy1, cx0:cx1, 3] *= 1 - hole
+    piece = Image.fromarray(np.clip(crgba[cy0:cy1, cx0:cx1], 0, 255).astype(np.uint8), "RGBA").resize((w, h), Image.LANCZOS)
+    sx, sy = w / (cx1 - cx0), h / (cy1 - cy0)
+
+    scale = min(1, 900 / max(w, h))
+    size_px = (round(w * scale), round(h * scale))
+    save_webp(crop, os.path.join(OUT, "scene", f"box-{size}-open.webp"), size_px)
+    save_webp(np.asarray(piece).astype(float), os.path.join(OUT, "scene", f"box-{size}-closed.webp"), size_px)
+    return {
+        "floor": quad(fx0, fy0, fx1, fy1),
+        "window": quad(wx0 * sx, wy0 * sy, wx1 * sx, wy1 * sy),
+        "aspect": round(w / h, 4),
+    }
+
+
+# Vitrin, büyük kutu üstüne binmesin diye yukarı alınır: üstteki duvardan BG_SHIFT kadar kırpılır, tezgâhın
+# düz mermer ön yüzü (BG_FRONT aralığı, görsel yüksekliğinin oranı) aynı miktarda dikey uzatılır.
+BG_SHIFT = 0  # yeni vitrin zaten yukarıda; eski arka plan için 0.08 kullanılıyordu
+BG_FRONT = (0.68, 0.92)
+
+
+def prepare_background():
+    img = Image.open(os.path.join(SRC, "sahne", SCENE["bg"])).convert("RGB")
+    w, h = img.size
+    s, f0, f1 = round(h * BG_SHIFT), round(h * BG_FRONT[0]), round(h * BG_FRONT[1])
+    if not s:
+        img.save(os.path.join(OUT, "scene", "bg.webp"), "WEBP", quality=82, method=6)
+        return round(img.width / img.height, 4)
+    front = img.crop((0, f0, w, f1)).resize((w, f1 - f0 + s), Image.LANCZOS)
+    out = Image.new("RGB", (w, h))
+    out.paste(img.crop((0, s, w, f0)), (0, 0))
+    out.paste(front, (0, f0 - s))
+    out.paste(img.crop((0, f1, w, h)), (0, f1 + 0))
+    img = out
+    os.makedirs(os.path.join(OUT, "scene"), exist_ok=True)
+    img.save(os.path.join(OUT, "scene", "bg.webp"), "WEBP", quality=82, method=6)
+    return round(img.width / img.height, 4)
+
+
+GEOMETRY = os.path.join(ROOT, "src", "data", "boxGeometry.json")
+
+
+def fresh(outputs, sources):
+    """Çıktıların hepsi var ve kaynaklardan yeni mi? O zaman yeniden üretmeye gerek yok.
+    Scriptin kendisi (eşikler, ölçüler) değişirse `--all` ile hepsi baştan üretilmeli."""
+    try:
+        newest = max(os.path.getmtime(x) for x in sources)
+        return all(os.path.getmtime(x) > newest for x in outputs)
+    except OSError:
+        return False
+
+
+def main():
+    # Varsayılan: yalnızca yeni ya da değişen görseller işlenir; `--all` hepsini baştan üretir.
+    force = "--all" in sys.argv
+    try:
+        old = json.load(open(GEOMETRY, encoding="utf-8"))
+    except (OSError, ValueError):
+        old = {}
+    cached = lambda section, key: (old.get(section) or {}).get(key)
+
+    def cache(section, key, outputs, sources, make):
+        value = cached(section, key)
+        if not force and value is not None and fresh(outputs, sources):
+            return value
+        print("işleniyor:", section, key)
+        return make()
+
+    scene_out = lambda key: [os.path.join(OUT, "scene", f"{key}.webp")]
+    scene = {"bg": cache("scene", "bg", scene_out("bg"), [os.path.join(SRC, "sahne", SCENE["bg"])], prepare_background)}
+    for key, name in SCENE.items():
+        if key != "bg":
+            scene[key] = cache("scene", key, scene_out(key), [os.path.join(SRC, "sahne", name)], lambda key=key, name=name: prepare_scene_item(key, name))
+    scene["kasa"] = cache("scene", "kasa", scene_out("kasa"), [os.path.join(SRC, "ustten", "sahne", KASA)], lambda: prepare_scene_item("kasa", KASA, folder="ustten/sahne"))
+
+    sizes = {}
+    for pid, name in PRODUCTS.items():
+        prev = cached("products", pid) or {}
+        out_path = os.path.join(OUT, "products", f"{pid}.webp")
+        if not force and "base" in prev and fresh([out_path], [os.path.join(SRC, "products", name)]):
+            sizes[pid] = {"base": prev["base"], "aspect": prev["aspect"]}
+        else:
+            print("işleniyor: ürün", pid)
+            sizes[pid] = prepare_product(pid, name)
+    for pid, name in TOP_PRODUCTS.items():
+        prev = (cached("products", pid) or {}).get("top")
+        out_path = os.path.join(OUT, "products", "top", f"{pid}.webp")
+        if not force and prev is not None and fresh([out_path], [os.path.join(SRC, "ustten", "urunler", name)]):
+            sizes[pid]["top"] = prev
+        else:
+            print("işleniyor: üstten", pid)
+            sizes[pid]["top"] = prepare_top_product(pid, name)
+
+    boxes = {}
+    for size, spec in BOXES.items():
+        outs = [os.path.join(OUT, "scene", f"box-{size}-{v}.webp") for v in ("open", "closed")]
+        srcs = [os.path.join(SRC, "ustten", "sahne", spec[v]) for v in ("open", "closed")]
+        boxes[size] = cache("boxes", size, outs, srcs, lambda size=size, spec=spec: prepare_box(size, spec))
+
+    out = {"products": sizes, "boxes": boxes, "scene": scene}
+    with open(GEOMETRY, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=2)
+    print("tamam")
+
+
+if __name__ == "__main__":
+    main()

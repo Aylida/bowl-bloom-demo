@@ -1,0 +1,8 @@
+/* Caveat (Google Fonts, SIL Open Font License 1.1): not kartındaki el yazısı. */
+@font-face {
+  font-family: "Caveat";
+  src: url("./caveat-variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}

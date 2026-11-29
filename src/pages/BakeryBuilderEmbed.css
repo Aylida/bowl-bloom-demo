@@ -1,0 +1,3 @@
+/* Yalnızca iframe/dar görünüm: sahne yatay kayar, toplam sahnedeki çubukta ve kasada görünür. */
+html:has(.bakery-builder-embed), body:has(.bakery-builder-embed) { margin: 0; width: 100%; overflow-x: clip; overscroll-behavior-y: contain; }
+.bakery-builder-embed .bk-builder { min-height: 100vh; }

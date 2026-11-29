@@ -1,0 +1,32 @@
+/* Shared marketing typography. No element-wide size rules: the builder and its
+   iframe keep their own functional type scale. Existing palette tokens stay intact. */
+:root {
+  --font-family-primary: 'Montserrat', sans-serif;
+  --text-hero-title: clamp(34px, 3.5vw, 56px);
+  --text-section-title: clamp(28px, 2.6vw, 48px);
+  --text-section-label: clamp(12px, .95vw, 16px);
+  --text-section-description: clamp(15px, 1.15vw, 20px);
+  --text-card-title: clamp(16px, 1.25vw, 22px);
+  --text-card-description: clamp(14px, .95vw, 16px);
+  --text-body: clamp(14px, 1vw, 17px);
+  --text-small: 12px;
+  --text-button: 15px;
+  --text-button-compact: clamp(9px, .95vw, 17px);
+  --text-price: clamp(34px, 2.8vw, 52px);
+  --text-nav-heading: clamp(20px, 1.6vw, 26px);
+  --leading-title: 1.2;
+  --leading-copy: 1.65;
+  --leading-card-title: 1.35;
+  --tracking-section-title: -.035em;
+  --tracking-card-title: -.025em;
+  --tracking-section-label: .12em;
+}
+@media (max-width: 650px) {
+  :root { --text-hero-title: clamp(30px, 7.5vw, 46px); }
+}
+.type-section-title { font-family: var(--font-family-primary); font-size: var(--text-section-title); line-height: var(--leading-title); letter-spacing: var(--tracking-section-title); }
+.type-section-label { font-family: var(--font-family-primary); font-size: var(--text-section-label); font-weight: 700; letter-spacing: var(--tracking-section-label); text-transform: uppercase; }
+.type-section-description { font-size: var(--text-section-description); line-height: var(--leading-copy); }
+.type-card-title { font-size: var(--text-card-title); line-height: var(--leading-card-title); letter-spacing: var(--tracking-card-title); }
+.type-card-description { font-size: var(--text-card-description); line-height: var(--leading-copy); }
+.type-button { font-size: var(--text-button); }
