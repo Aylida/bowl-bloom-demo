@@ -4,7 +4,7 @@ import { FiArrowUpRight, FiCheck, FiEdit2, FiRefreshCw, FiX } from "react-icons/
 import BakeryBox from "./BakeryBox";
 import OrderReceipt from "./OrderReceipt";
 import PastryArt from "./PastryArt";
-import { boxById, boxSizes, calculateTotal, extraById, extras, formatPrice, GIFT_NOTE_LIMIT, GIFT_NOTE_PRICE, products, ribbons, scene } from "../data/products";
+import { boxById, boxSizes, calculateTotal, extraById, extras, formatPrice, GIFT_NOTE_LIMIT, GIFT_NOTE_PRICE, productById, products, ribbons, scene } from "../data/products";
 import "../assets/css/bakery-builder.css";
 
 // Tek sahne: arkada cam vitrin (ürünler tabaklarda, etiketli), önde açık kutu, solda kasa (toplam fiyat),
@@ -335,11 +335,20 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
       </AnimatePresence>
 
       {/* Sürüklenen kap: imleci takip eder, bir ürünün üstüne gelince dökmeye hazır eğilir. */}
-      {drag?.moved && (
-        <motion.img className="bk-sauce-ghost" src={extraById[drag.id].photo} alt="" draggable="false"
-          style={{ left: drag.x, top: drag.y }} initial={{ rotate: -10, scale: 0.9 }}
-          animate={{ rotate: drag.target ? -48 : -14, scale: drag.target ? 1.05 : 1 }} transition={{ type: "spring", stiffness: 320, damping: 20 }} />
-      )}
+      {drag?.moved && (() => {
+        const sauce = extraById[drag.id];
+        const targetName = drag.target ? productById[entries.find((entry) => entry.uid === drag.target)?.productId]?.name : null;
+        return (
+          <>
+            <motion.img className="bk-sauce-ghost" src={sauce.photo} alt="" draggable="false"
+              style={{ left: drag.x, top: drag.y }} initial={{ rotate: -10, scale: 0.9 }}
+              animate={{ rotate: drag.target ? -38 : -12, scale: 1 }} transition={{ type: "spring", stiffness: 320, damping: 20 }} />
+            {/* Sosun döküleceği nokta ve hedef ürünün adı */}
+            <span className={`bk-pour-dot${drag.target ? " is-on" : ""}`} style={{ left: drag.x, top: drag.y, "--sauce": sauce.color }} aria-hidden="true" />
+            {targetName && <span className="bk-pour-label" style={{ left: drag.x, top: drag.y }}>{sauce.short} → {targetName}</span>}
+          </>
+        );
+      })()}
 
       <AnimatePresence>
         {notice && <motion.p className="bk-toast" role="status" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>{notice}</motion.p>}
