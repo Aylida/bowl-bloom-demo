@@ -282,24 +282,32 @@ JUG_CUT = {"sos-krem-peynir", "sos-cikolata", "sos-fistik"}
 
 def jug_cutout(arr):
     sat = arr.max(axis=2) - arr.min(axis=2)
-    to_img = lambda m: Image.fromarray((m * 255).astype(np.uint8))
-    # Kap ve sos renkli; gölge ve zemin renksiz (gri/beyaz).
-    fg = sat > 27  # pembe kap ~45+, sosun kendisi de renkli; altındaki pembemsi gölge ~20
-    fg = largest_component(np.asarray(to_img(fg).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))) > 0)
-    h, w = fg.shape
-    # Dıştan ulaşılamayan boşluklar: çevresine göre renkli olanlar (krem dolgu, parlak noktalarıyla) doldurulur,
-    # renksiz olan (kulpun içinden görünen beyaz zemin) boş bırakılır.
-    filled = to_img(fg).copy()  # copy: fromarray görüntüsü salt okunur olabiliyor, floodfill işlemez
+    lum = arr.mean(axis=2)
+    to_img = lambda m: Image.fromarray((m * 255).astype(np.uint8)).copy()
+    h, w = sat.shape
+    # 1) Zemin: neredeyse saf beyaz. Kulpun içi de saf beyaz olduğu için kendiliğinden boşalır.
+    bg = (lum > 246) & (sat < 7)
+    # 2) Kabın renkli gövdesi (çekirdek); gölgeyi ayırmak için her sütunda gövdenin en alt noktası bulunur.
+    core = largest_component(np.asarray(to_img(sat > 27).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))) > 0)
+    rows = np.arange(h)[:, None]
+    bottom = np.where(core.any(axis=0), h - 1 - np.argmax(core[::-1], axis=0), -1)
+    # 3) Gölge: gövdenin altında kalan, renksiz/az renkli pikseller. Gövdenin üstündeki açık kenarlar (ağız, parlama) korunur.
+    shadow = (~core) & (sat < 36) & (rows > bottom[None, :] - 1)
+    mask = ~bg & ~shadow
+    mask = np.asarray(to_img(mask).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))) > 0
+    # İç boşluklar: kremdeki parlak noktalar doldurulur; yalnızca büyük boşluk (kulpun içi) boş kalır.
+    filled = to_img(mask)
     for seed in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
         if filled.getpixel(seed) == 0:
             ImageDraw.floodfill(filled, seed, 128)
     holes = np.asarray(filled) == 0
-    sat_local = np.asarray(Image.fromarray(np.clip(sat * 8, 0, 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(12))) / 8
-    mask = fg | (holes & (sat_local > 3))
-    mask = np.asarray(to_img(mask).filter(ImageFilter.MinFilter(13)).filter(ImageFilter.MaxFilter(13))) > 0
+    big = np.asarray(to_img(holes).filter(ImageFilter.MinFilter(25)).filter(ImageFilter.MaxFilter(31))) > 0
+    mask = mask | (holes & ~big)
+    mask = np.asarray(to_img(mask).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))) > 0
     mask = largest_component(mask)
-    alpha = np.asarray(to_img(mask).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(1.2))).astype(float)
+    alpha = np.asarray(to_img(mask).filter(ImageFilter.GaussianBlur(0.8))).astype(float)
     a = alpha[..., None] / 255
+    # Kenarda beyaz zeminle karışmış rengi geri çıkar (beyaz hale kalmasın).
     clean = np.where(a > 0.02, (arr - (1 - a) * 255) / np.maximum(a, 0.35), arr)
     return np.dstack([np.clip(clean, 0, 255), alpha])
 
