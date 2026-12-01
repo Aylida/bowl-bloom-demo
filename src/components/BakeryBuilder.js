@@ -1,10 +1,11 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { FiArrowUpRight, FiCheck, FiEdit2, FiRefreshCw, FiX } from "react-icons/fi";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { FiArrowUpRight, FiCheck, FiEdit2, FiRefreshCw, FiVolume2, FiVolumeX, FiX } from "react-icons/fi";
 import BakeryBox from "./BakeryBox";
 import OrderReceipt from "./OrderReceipt";
 import PastryArt from "./PastryArt";
 import { boxById, boxSizes, calculateTotal, extraById, extras, formatPrice, GIFT_NOTE_LIMIT, GIFT_NOTE_PRICE, productById, products, ribbons, scene } from "../data/products";
+import { playAdd, playCoin, playRemove, playSauce, setSoundOn, soundOn } from "../lib/sounds";
 import "../assets/css/bakery-builder.css";
 
 // Tek sahne: arkada cam vitrin (ürünler tabaklarda, etiketli), önde açık kutu, solda kasa (toplam fiyat),
@@ -17,11 +18,18 @@ import "../assets/css/bakery-builder.css";
 // boxWidth/boxBottom: kutunun genişliği ve tabanı, boxX: kutunun yatay ortası.
 const LAYOUTS = {
   wide: {
-    bg: "/assets/scene/bg.webp", aspect: scene.bg, cm: 0.43, plate: 7.1, boxX: { kucuk: 50, orta: 50, buyuk: 50 },
+    bg: "/assets/scene/bg.webp", aspect: scene.bg, cm: 0.72, plate: 7.5, compact: true, boxX: { kucuk: 50, orta: 50, buyuk: 50 },
     // Görselin tamamı sahne, her yana kenarından uzatılmış (prepare_images.py BG_PAD = 0.35, 0.4).
     frame: { left: -35, top: -40, width: 170, height: 180 },
-    shelves: [{ y: 41.4, x0: 23, x1: 78, count: 7 }, { y: 50.5, x0: 22, x1: 79, count: 7 }],
-    boxWidth: { kucuk: 15.5, orta: 20, buyuk: 21 }, boxBottom: { kucuk: 91, orta: 90.5, buyuk: 91 },
+    // Geniş cam vitrin ayrı görsel (vitrin.webp, oranı 3.026): genişlik %88 → yükseklik %52.1; arka plandaki ceviz
+    // tezgâhın (lambri, üstü %63.5) üstüne oturur. Rafta ve tabanda 9'ar tabak var; ürünler ortadaki 7 tabağa konur
+    // (tabak konumları görselden ölçüldü), her tabakta ikişer; uçtaki tabaklar boş kalır. compact: dar etiketler.
+    counter: { left: 6, top: 11.4, width: 88 },
+    shelves: [
+      { y: 30.6, x0: 21.65, x1: 78.15, count: 7, ownPlates: true },
+      { y: 47.3, x0: 20.6, x1: 79.2, count: 7, ownPlates: true },
+    ],
+    boxWidth: { kucuk: 20, orta: 27, buyuk: 24.5 }, boxBottom: { kucuk: 90.5, orta: 90.5, buyuk: 90.5 },
   },
   phone: {
     bg: "/assets/scene/bg-mobile.webp", aspect: scene.bgMobile,
@@ -45,7 +53,7 @@ const usePhone = () => {
   return phone;
 };
 // Vitrinde tabakta daha büyük ya da küçük durması gereken ürünler (kutudaki boyutu etkilemez).
-const SHELF_SCALE = { brownie: 1.3 };
+const SHELF_SCALE = { brownie: 1.3, kruvasan: 0.8 };
 
 let uidCounter = 0;
 const nextUid = () => `item-${(uidCounter += 1)}`;
@@ -73,19 +81,87 @@ const shelfRowsFor = (shelves) => {
 };
 const SHELF_ROWS = { wide: shelfRowsFor(LAYOUTS.wide.shelves), phone: shelfRowsFor(LAYOUTS.phone.shelves) };
 
-function ShelfItem({ product, x, y, row, count, onAdd, full, cm, plate }) {
+function ShelfItem({ product, x, y, row, count, onAdd, full, cm, plate }) { // plate: tabak genişliği; 0 = vitrinin kendi tabağı var
   const width = product.sizeCm * cm * (SHELF_SCALE[product.id] ?? 1);
   return (
     <button type="button" className={`bk-shelf-item${count ? " is-picked" : ""}`} style={{ left: `${x}%`, top: `${y}%`, zIndex: 12 - row }}
       onClick={(event) => onAdd(product, event)} aria-disabled={full}
       aria-label={`${product.name} ekle, ${formatPrice(product.price)}${count ? `, kutuda ${count} adet` : ""}`}>
-      <img className="bk-plate" src="/assets/scene/tabak.webp" alt="" draggable="false" style={{ width: `${plate}cqw` }} />
+      {plate > 0 && <img className="bk-plate" src="/assets/scene/tabak.webp" alt="" draggable="false" style={{ width: `${plate}cqw` }} />}
       {/* Tabakta iki tane: arkadaki biraz solda ve geride, öndeki sağda ve onun üstünde. */}
       <span className="bk-shelf-art is-back" style={{ width: `${width * 0.8}cqw`, aspectRatio: product.aspect, "--dx": `${-width * 0.15}cqw` }}><PastryArt product={product} /></span>
       <span className="bk-shelf-art is-front" style={{ width: `${width * 0.84}cqw`, aspectRatio: product.aspect, "--dx": `${width * 0.13}cqw` }}><PastryArt product={product} /></span>
       <span className="bk-tag"><strong>{product.name}</strong><span>{formatPrice(product.price)}</span></span>
       {count > 0 && <span className="bk-count" aria-hidden="true">{count}</span>}
     </button>
+  );
+}
+
+// Kasa: toplam artınca yukarıdan küçük altın paralar dönerek düşer ve fiyat göstergesinin arkasından kasaya girer;
+// her biri girerken çınlar. Fiyat eski değerden yeniye sayar. Azalınca yalnızca geri sayar.
+// Hareket azaltma tercihinde para düşmez, fiyat doğrudan değişir (tek çınlama yine çalar).
+let coinBurst = 0;
+const COIN_FALL = 0.62; // saniye
+function PriceRegister({ total }) {
+  const reduced = useReducedMotion();
+  const [shown, setShown] = useState(total);
+  const [coins, setCoins] = useState([]);
+  const prev = useRef(total);
+  useEffect(() => {
+    const from = prev.current;
+    prev.current = total;
+    if (from === total) return undefined;
+    if (total > from) {
+      if (reduced) playCoin();
+      else {
+        const count = Math.min(6, 2 + Math.round((total - from) / 30));
+        const burst = (coinBurst += 1);
+        const fresh = Array.from({ length: count }, (_, i) => ({
+          id: `${burst}-${i}`,
+          x: (Math.random() - 0.5) * 520, // başlangıçta yana açıklık (paranın boyuna göre yüzde)
+          spin: 2 + Math.floor(Math.random() * 3),
+          delay: i * 0.09,
+        }));
+        fresh.forEach((coin) => playCoin(coin.delay + COIN_FALL * 0.85));
+        setCoins((current) => [...current, ...fresh]);
+        // Paralar düşüşünü tamamlasın diye bu zamanlayıcı fiyat yeniden değişince iptal edilmez.
+        setTimeout(() => setCoins((current) => current.filter((coin) => !fresh.includes(coin))), (COIN_FALL + count * 0.09) * 1000 + 200);
+      }
+    }
+    if (reduced) { setShown(total); return undefined; }
+    // Artışta sayaç ilk para kasaya girdiğinde başlar.
+    const start = performance.now() + (total > from ? COIN_FALL * 850 : 0);
+    const duration = 550;
+    let frame;
+    const tick = (now) => {
+      const t = Math.min(1, Math.max(0, (now - start) / duration));
+      const eased = 1 - (1 - t) ** 3;
+      setShown(Math.round(from + (total - from) * eased));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [total, reduced]);
+
+  return (
+    <div className="bk-register">
+      {/* Paralar kasa görselinin ve fiyat göstergesinin arkasında: düşerken göstergenin arkasına girip kaybolurlar. */}
+      <span className="bk-coins" aria-hidden="true">
+        {coins.map((coin) => (
+          <motion.span key={coin.id} className="bk-coin"
+            initial={{ x: `${coin.x}%`, y: "-900%", rotateY: 0, opacity: 0 }}
+            animate={{ x: "0%", y: "160%", rotateY: 360 * coin.spin, opacity: [0, 1, 1] }}
+            transition={{ duration: COIN_FALL, delay: coin.delay, ease: [0.5, 0, 0.9, 0.6], opacity: { duration: COIN_FALL, delay: coin.delay, times: [0, 0.15, 1] } }}>
+            ₺
+          </motion.span>
+        ))}
+      </span>
+      <img src="/assets/scene/kasa.webp" alt="" draggable="false" />
+      <motion.p key={total} className="bk-price-plaque" aria-live="polite" aria-label={formatPrice(total)}
+        initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 14, delay: total > 0 && !reduced ? COIN_FALL * 0.8 : 0 }}>
+        {formatPrice(shown)}
+      </motion.p>
+    </div>
   );
 }
 
@@ -100,6 +176,8 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [closed, setClosed] = useState(false);
   const [notice, setNotice] = useState("");
+  const [sound, setSound] = useState(soundOn);
+  const toggleSound = () => { setSoundOn(!sound); setSound(!sound); };
   const scrollRef = useRef(null);
   const phone = usePhone();
   const layout = LAYOUTS[phone ? "phone" : "wide"];
@@ -133,15 +211,17 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
     if (full) { setNotice("Kutun dolu. Daha büyük bir kutu seçebilir ya da ürüne dokunup çıkarabilirsin."); return; }
     const rect = event?.currentTarget?.querySelector(".bk-shelf-art.is-front")?.getBoundingClientRect();
     const from = rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null;
+    playAdd();
     setEntries((current) => [...current, { uid: nextUid(), productId: product.id, slot: freeSlot(current), from }]);
     if (phone) setNotice(`${product.name} kutuna eklendi · ${formatPrice(product.price)}`);
   };
-  const removeEntry = (uid) => setEntries((current) => current.filter((entry) => entry.uid !== uid));
+  const removeEntry = (uid) => { playRemove(); setEntries((current) => current.filter((entry) => entry.uid !== uid)); };
 
   const applySauce = (uid, sauceId) => {
     const entry = entriesRef.current.find((item) => item.uid === uid);
     if (!entry) return;
     if ((entry.sauces || []).includes(sauceId)) { setNotice(`Bu üründe zaten ${extraById[sauceId].short.toLocaleLowerCase("tr-TR")} var.`); return; }
+    playSauce();
     setEntries((current) => current.map((item) => (item.uid === uid && !(item.sauces || []).includes(sauceId) ? { ...item, sauces: [...(item.sauces || []), sauceId] } : item)));
   };
 
@@ -235,19 +315,27 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
   return (
     <section className="bk-builder" aria-label="Pastane kutusu oluşturucu">
       <div className="bk-scene-scroll" ref={scrollRef}>
-        <div className={`bk-scene${phone ? " is-phone" : ""}`} style={{ aspectRatio: layout.aspect }}>
+        <div className={`bk-scene${phone ? " is-phone" : ""}${layout.compact ? " is-compact" : ""}`} style={{ aspectRatio: layout.aspect }}>
           <img className="bk-scene-bg" src={layout.bg} alt="" draggable="false"
             style={{ left: `${layout.frame.left}%`, top: `${layout.frame.top}%`, width: `${layout.frame.width}%`, height: `${layout.frame.height}%` }} />
 
           <p className="bk-brand">Bakery Bloom</p>
-          <p className="bk-box-pill" aria-live="polite">Kutun <strong>{entries.length}</strong></p>
+          <button type="button" className="bk-sound" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? "Sesi kapat" : "Sesi aç"} title={sound ? "Sesi kapat" : "Sesi aç"}>
+            {sound ? <FiVolume2 aria-hidden="true" /> : <FiVolumeX aria-hidden="true" />}
+          </button>
+
+          {/* Cam vitrin (telefonda arka plan görselinin içinde) */}
+          {layout.counter && (
+            <img className="bk-counter" src="/assets/scene/vitrin.webp" alt="" draggable="false"
+              style={{ left: `${layout.counter.left}%`, top: `${layout.counter.top}%`, width: `${layout.counter.width}%` }} />
+          )}
 
           {/* Vitrin */}
           {shelfRows.map((row, r) => {
-            const { y, x0, x1 } = layout.shelves[r];
+            const { y, x0, x1, ownPlates } = layout.shelves[r];
             return row.map((product, i) => (
               <ShelfItem key={product.id} product={product} y={y} row={r} x={x0 + ((i + 0.5) / row.length) * (x1 - x0)}
-                count={countOf(product.id)} onAdd={addProduct} full={full || closed} cm={layout.cm} plate={layout.plate} />
+                count={countOf(product.id)} onAdd={addProduct} full={full || closed} cm={layout.cm} plate={ownPlates ? 0 : layout.plate} />
             ));
           })}
 
@@ -255,10 +343,8 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
           <span className="bk-vitrin-glass" aria-hidden="true" />
 
           {/* Kasa ve fiyat */}
-          <img className="bk-register" src="/assets/scene/kasa.webp" alt="" draggable="false" />
-          <motion.p key={total} className="bk-price-plaque" initial={{ scale: 1.08 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 18 }}>
-            {formatPrice(total)}
-          </motion.p>
+          {/* Fiyat, eski tip kasanın üstteki cam penceresinde yazar */}
+          <PriceRegister total={total} />
 
           {/* Kutu */}
           <div className="bk-box-spot" style={{ width: `${boxWidth}%`, left: `${layout.boxX[box.id]}%`, top: `${layout.boxBottom[box.id] - boxHeight}%` }}>

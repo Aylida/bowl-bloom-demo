@@ -85,24 +85,9 @@ function SlotItem({ entry, layout, onRemove, disabled, targeted }) {
       <motion.button ref={flyRef} type="button" className="bk-slot-button" initial={{ opacity: 0, scale: 0.6 }} animate={controls}
         onClick={() => onRemove(entry.uid)} disabled={disabled} aria-label={`${product.name} kutudan çıkar`} title={disabled ? product.name : `${product.name} — çıkarmak için dokun`}>
         <img className="bk-top-photo" src={product.top} alt="" draggable="false" />
-        <ItemDrizzle product={product} sauces={(entry.sauces || []).map((id) => extraById[id]).filter(Boolean)} uid={entry.uid} />
+        <ItemDrizzle sauces={(entry.sauces || []).map((id) => extraById[id]).filter(Boolean)} uid={entry.uid} />
       </motion.button>
     </motion.div>
-  );
-}
-
-function Bow({ color }) {
-  return (
-    <svg className="bk-bow" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
-      <path d="M60 40 C40 10 8 10 10 34 C12 54 40 52 60 40Z" fill={color} />
-      <path d="M60 40 C80 10 112 10 110 34 C108 54 80 52 60 40Z" fill={color} />
-      <path d="M60 40 C42 22 22 22 22 34 C24 44 42 44 60 40Z" fill="#000" opacity=".13" />
-      <path d="M60 40 C78 22 98 22 98 34 C96 44 78 44 60 40Z" fill="#000" opacity=".13" />
-      <path d="M56 44 L40 76 L50 72 L56 78 Z M64 44 L80 76 L70 72 L64 78 Z" fill={color} />
-      <rect x="52" y="32" width="16" height="16" rx="5" fill={color} />
-      <rect x="52" y="32" width="16" height="16" rx="5" fill="#000" opacity=".15" />
-      <path d="M20 26 Q32 18 46 30 M100 26 Q88 18 74 30" stroke="#fff" strokeWidth="2.5" fill="none" opacity=".35" strokeLinecap="round" />
-    </svg>
   );
 }
 
@@ -115,61 +100,34 @@ function seedOf(text) {
   return h / 9973;
 }
 
-// Düzgün (Arşimet) spirali: halkalar arası mesafe eşit, daire biçiminde. Birden çok sos aynı spirali döndürerek
-// halkaların arasına yerleşir (2 sos: yarım tur, 3 sos: üçte bir tur), böylece çizgiler üst üste binmez.
-function spiralPoints(w, h, seed, index, count) {
-  const radius = Math.min(w, h) * 0.37;
-  const turns = 3;
-  const start = seed * Math.PI * 2 + (index * Math.PI * 2) / Math.max(1, count);
-  const inner = radius * 0.06;
-  const steps = 260;
-  const pts = [];
-  for (let i = 0; i <= steps; i += 1) {
-    const t = i / steps;
-    const angle = start + t * turns * Math.PI * 2;
-    const r = inner + (radius - inner) * t;
-    pts.push([w / 2 + Math.cos(angle) * r, h / 2 + Math.sin(angle) * r]);
-  }
-  return pts;
-}
+// Sos fotoğrafı (dökülmüş spiral) ürünün üstüne konur. Yeni dökülen sos ortadan dışa doğru açılan yumuşak kenarlı
+// bir daireyle belirir: spiral ortadan başlayıp dışa doğru dökülür gibi. Birden çok sos farklı açıyla üst üste biner.
+export const POUR = 0.75;
+// Bir ürüne dökülen sos yalnızca ilk görünüşünde dökülerek gelir; yeniden çizimde (ör. kutu boyutu) tekrar etmez.
+const poured = new Set();
 
-const toPath = (pts) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
-
-function ItemDrizzle({ product, sauces, uid }) {
+function ItemDrizzle({ sauces, uid }) {
   const reduced = useReducedMotion();
+  const [fresh] = useState(() => new Set());
   if (!sauces.length) return null;
-  const w = 100 * product.topAspect;
-  const h = 100;
   const seed = seedOf(uid);
   return (
-    <svg className="bk-item-drizzle" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <span className="bk-item-drizzle" aria-hidden="true">
       {sauces.map((sauce, index) => {
-        const pts = spiralPoints(w, h, seed, index, sauces.length);
-        const d = toPath(pts);
-        const [ex, ey] = pts[pts.length - 1];
-        const draw = reduced ? { duration: 0 } : { duration: 0.85, ease: [0.3, 0.1, 0.3, 1], delay: 0.12 };
-        const thick = sauces.length > 2 ? 2.6 : 3.2;
+        const key = `${uid}:${sauce.id}`;
+        if (!poured.has(key)) { poured.add(key); fresh.add(key); }
+        const pour = fresh.has(key) && !reduced;
+        const angle = ((seed * 97 + index * 137) % 360);
+        const size = 78 - index * 9;
         return (
-          <g key={sauce.id}>
-            {/* Ortadaki birikinti dökmenin başladığı yer: önce o belirir (yalnızca ilk sosta). */}
-            {index === 0 && <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={reduced ? { duration: 0 } : { duration: 0.25 }} style={{ transformOrigin: `${w / 2}px ${h / 2}px` }}>
-              <circle cx={w / 2 + 0.7} cy={h / 2 + 1} r={thick * 1.4} fill={sauce.edge} opacity=".5" />
-              <circle cx={w / 2} cy={h / 2} r={thick * 1.4} fill={sauce.color} />
-              <ellipse cx={w / 2 - thick * 0.5} cy={h / 2 - thick * 0.45} rx={thick * 0.5} ry={thick * 0.3} fill="#fff" opacity=".55" />
-            </motion.g>}
-            <motion.path d={d} className="bk-drizzle-shade" stroke={sauce.edge} strokeWidth={thick + 1} transform="translate(.7 1)"
-              initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={draw} />
-            <motion.path d={d} stroke={sauce.color} strokeWidth={thick}
-              initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={draw} />
-            <motion.path d={d} className="bk-drizzle-gloss" strokeWidth={thick * 0.28} transform={`translate(${-thick * 0.18} ${-thick * 0.22})`}
-              initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={draw} />
-            {/* Sosun bittiği yerde küçük bir damla */}
-            <motion.circle cx={ex} cy={ey} r={thick * 0.62} fill={sauce.color} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              transition={reduced ? { duration: 0 } : { delay: 0.9, duration: 0.15 }} />
-          </g>
+          <motion.img key={sauce.id} className="bk-drizzle-photo" src={sauce.drizzle} alt="" draggable="false"
+            style={{ width: `${size}%`, rotate: angle, "--r": pour ? "0%" : "75%" }}
+            initial={pour ? { "--r": "0%", scale: 0.94 } : false}
+            animate={{ "--r": "75%", scale: 1 }}
+            transition={pour ? { "--r": { duration: POUR, ease: [0.25, 0.6, 0.35, 1] }, scale: { duration: POUR + 0.2, ease: "easeOut" } } : { duration: 0 }} />
         );
       })}
-    </svg>
+    </span>
   );
 }
 
@@ -179,15 +137,12 @@ export default function BakeryBox({ box, items, ribbon, note = "", closed = fals
   const ribbonColor = ribbon?.color || "#7a1f2b";
   const reduced = useReducedMotion();
   // Kapanış: kapak yukarıdan (büyükten küçüğe) iner ve kutuya oturur; ürünler penceresinden görünür.
-  // Oturunca kurdele çapraz bağlanır, fiyonk ortaya konur.
+  // Oturunca kurdele ve fiyonk belirir.
   const [lidLanded, setLidLanded] = useState(false);
   useEffect(() => { if (!closed) setLidLanded(false); }, [closed]);
 
   const placed = box ? items.slice(0, box.capacity) : [];
   const layouts = box ? boxLayout(box, placed).map((layout, i) => ({ entry: placed[i], layout })).filter((item) => item.layout) : [];
-  // Kurdele: dikey bandın genişliği kutu genişliğine, yatay bandın yüksekliği kutu yüksekliğine göre yüzde.
-  const band = 4.2;
-  const bandY = band * geo.aspect;
 
   return (
     <div className={`bk-box${box ? "" : " is-empty"}${closed ? " is-closed" : ""}`} style={{ aspectRatio: geo.aspect }}>
@@ -214,18 +169,13 @@ export default function BakeryBox({ box, items, ribbon, note = "", closed = fals
       {closed && lidLanded && (
         <>
           <span className="bk-film" style={{ clipPath: polygon(geo.window) }} aria-hidden="true" />
-          <svg className="bk-ribbon-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <motion.g fill={ribbonColor} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-              <rect x={50 - band / 2} y="0" width={band} height="100" />
-              <rect x="0" y={50 - bandY / 2} width="100" height={bandY} />
-            </motion.g>
-            <rect x={50 + band * 0.15} y="0" width={band * 0.35} height="100" fill="#000" opacity=".1" />
-            <rect x="0" y={50 + bandY * 0.15} width="100" height={bandY * 0.35} fill="#000" opacity=".1" />
-          </svg>
-          <motion.div className="bk-bow-wrap" style={{ left: "50%", top: "50%" }}
-            initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.25, type: "spring", stiffness: 260, damping: 12 }}>
-            <Bow color={ribbonColor} />
-          </motion.div>
+          {/* Kurdele: fotoğraftaki kurdele ayrı katman. Şekli maske, rengi seçilen kurdele; üstteki gri ton görsel
+              (hard-light) saten parlaklığını ve gölgesini verir. */}
+          <motion.span className="bk-ribbon-photo" style={{ "--ribbon": ribbonColor, "--ribbon-mask": `url(${shown.ribbon})` }} aria-hidden="true"
+            initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35 }}>
+            <span className="bk-ribbon-color" />
+            <img className="bk-ribbon-shade" src={shown.ribbon} alt="" draggable="false" />
+          </motion.span>
           {/* Not kartı: kese kâğıdı renginde, el yazısıyla; kutunun üstüne hafif eğik bırakılır. */}
           {note.trim() && (
             <motion.div className="bk-note-card" role="note" aria-label="Not kartı"

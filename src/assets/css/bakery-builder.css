@@ -29,9 +29,8 @@
 .bk-scene-bg { position: absolute; z-index: 0; max-width: none; user-select: none; pointer-events: none; }
 .bk-scene button { font-family: inherit; cursor: pointer; }
 
-.bk-brand { position: absolute; z-index: 40; left: 2%; top: 3.5%; margin: 0; padding: .5cqw 1.3cqw; border-radius: 1.2cqw; background: rgba(255, 250, 246, .92); color: var(--bk-accent); font-family: Georgia, "Times New Roman", serif; font-size: max(14px, 1.6cqw); font-style: italic; font-weight: 700; letter-spacing: -.02em; box-shadow: 0 .4cqw 1.2cqw rgba(122, 31, 43, .12); }
-.bk-box-pill { position: absolute; z-index: 40; right: 2%; top: 3.5%; display: flex; align-items: center; gap: .8cqw; margin: 0; padding: .55cqw .6cqw .55cqw 1.2cqw; border-radius: 999px; background: rgba(255, 250, 246, .92); font-size: max(11px, .95cqw); font-weight: 600; box-shadow: 0 .4cqw 1.2cqw rgba(122, 31, 43, .12); }
-.bk-box-pill strong { display: grid; place-items: center; min-width: 1.9cqw; height: 1.9cqw; padding: 0 .5cqw; border-radius: 999px; background: var(--bk-accent); color: #fff6ec; font-size: max(10px, .85cqw); }
+/* Marka: ince serif italik, açık krem zemin üstünde ince çift çerçeve (premium etiket). */
+.bk-brand { position: absolute; z-index: 40; left: 2%; top: 3.5%; margin: 0; padding: .35cqw 1.5cqw .45cqw; border: 1px solid rgba(122, 31, 43, .35); border-radius: .5cqw; outline: 1px solid rgba(255, 250, 246, .9); outline-offset: .25cqw; background: rgba(255, 250, 246, .9); color: var(--bk-accent); font-family: "Cormorant Garamond", Georgia, serif; font-size: max(15px, 1.75cqw); font-style: italic; font-weight: 600; line-height: 1.1; letter-spacing: .02em; box-shadow: 0 .3cqw 1cqw rgba(122, 31, 43, .1); }
 
 /* Vitrin: her ürün rafa oturan bir çapa noktası; tabak, ürün ve etiket bu noktaya göre durur. */
 .bk-shelf-item { position: absolute; z-index: 10; width: 0; height: 0; padding: 0; border: 0; background: none; }
@@ -40,31 +39,54 @@
 .bk-shelf-art { position: absolute; left: 50%; bottom: -.35cqw; translate: -50% 0; display: block; transition: transform .25s ease; transform-origin: 50% 100%; }
 .bk-shelf-art.is-back { bottom: .25cqw; translate: calc(-50% + var(--dx)) 0; z-index: 1; filter: brightness(.94); }
 .bk-shelf-art.is-front { bottom: -.5cqw; translate: calc(-50% + var(--dx)) 0; z-index: 2; }
+/* Geniş vitrin: tabaklar sık (sahnenin %8'i), etiketler dar. */
+.is-compact .bk-shelf-item .bk-tag { max-width: 9.6cqw; }
+.is-compact .bk-shelf-item .bk-tag strong { font-size: max(9px, .95cqw); }
+.is-compact .bk-shelf-item .bk-tag span { font-size: max(8.5px, .9cqw); }
+.is-compact .bk-shelf-item .bk-count { left: 2.6cqw; top: -5.6cqw; }
 .bk-shelf-art .pastry-art, .bk-shelf-art .pastry-art-frame { width: 100%; height: 100%; }
 .bk-shelf-art .pastry-photo { filter: drop-shadow(0 .25cqw .3cqw rgba(70, 30, 20, .25)); }
-.bk-tag { display: flex; flex-direction: column; align-items: center; gap: .1cqw; padding: .25cqw .6cqw .28cqw; border-radius: .6cqw; background: #fffaf6; color: var(--bk-ink); line-height: 1.15; text-align: center; white-space: nowrap; box-shadow: 0 .25cqw .7cqw rgba(122, 31, 43, .14); }
-.bk-tag strong { font-size: max(8px, .66cqw); font-weight: 600; }
-.bk-tag span { color: var(--bk-muted); font-size: max(7.5px, .6cqw); font-weight: 600; }
-.bk-shelf-item .bk-tag { position: absolute; left: 50%; top: .4cqw; translate: -50% 0; width: max-content; max-width: 7cqw; white-space: normal; }
+.bk-tag { display: flex; flex-direction: column; align-items: center; gap: .15cqw; padding: .4cqw .9cqw .42cqw; border-radius: .9cqw; background: #fffaf6; color: var(--bk-ink); line-height: 1.15; text-align: center; white-space: nowrap; box-shadow: 0 .25cqw .7cqw rgba(122, 31, 43, .14); }
+.bk-tag strong { font-size: max(9px, 1.05cqw); font-weight: 600; }
+.bk-tag span { color: var(--bk-muted); font-size: max(8.5px, .98cqw); font-weight: 600; }
+.bk-shelf-item .bk-tag { position: absolute; left: 50%; top: .35cqw; translate: -50% 0; width: max-content; max-width: 12.5cqw; white-space: normal; }
 /* Vitrinde etiket kutusu yok: yazı doğrudan camın üstünde, okunsun diye hafif açık bir hale ile. */
 .bk-shelf-item .bk-tag { padding: 0; border-radius: 0; background: none; box-shadow: none; color: #4a1620; text-shadow: 0 0 .25cqw rgba(255, 250, 246, .95), 0 0 .6cqw rgba(255, 250, 246, .8); }
 .bk-shelf-item .bk-tag strong { font-weight: 700; }
 .bk-shelf-item .bk-tag span { color: var(--bk-accent); font-weight: 700; }
-.bk-count { position: absolute; display: grid; place-items: center; min-width: 1.5cqw; height: 1.5cqw; padding: 0 .3cqw; border-radius: 999px; background: var(--bk-accent); color: #fff6ec; font-size: max(9px, .75cqw); font-weight: 700; box-shadow: 0 .2cqw .5cqw rgba(122, 31, 43, .3); }
-.bk-shelf-item .bk-count { left: 2.3cqw; top: -2.9cqw; }
+.bk-count { position: absolute; display: grid; place-items: center; min-width: 2.4cqw; height: 2.4cqw; padding: 0 .45cqw; border-radius: 999px; background: var(--bk-accent); color: #fff6ec; font-size: max(10px, 1.2cqw); font-weight: 700; box-shadow: 0 .2cqw .5cqw rgba(122, 31, 43, .3); }
+.bk-shelf-item .bk-count { left: 3.6cqw; top: -5.4cqw; }
 @media (hover: hover) {
   .bk-shelf-item:not([aria-disabled="true"]):hover .bk-shelf-art { transform: translateY(-6%) scale(1.06); }
   .bk-extra:not(:disabled):hover img { transform: translateY(-4%); }
 }
 
 /* Kasa ve fiyat */
-.bk-vitrin-glass { position: absolute; z-index: 13; left: 17.6%; top: 30%; width: 65%; height: 30.5%; border-radius: 6% 6% 0 0 / 22% 22% 0 0; pointer-events: none;
+.bk-vitrin-glass { position: absolute; z-index: 13; left: 7%; top: 12%; width: 86%; height: 39.5%; border-radius: 6% 6% 0 0 / 22% 22% 0 0; pointer-events: none;
   background:
     linear-gradient(105deg, transparent 0 9%, rgba(255, 255, 255, .22) 11%, rgba(255, 255, 255, .06) 15%, transparent 17% 62%, rgba(255, 255, 255, .16) 64%, transparent 68%),
     linear-gradient(105deg, transparent 0 20%, rgba(255, 255, 255, .1) 21% 23%, transparent 24% 74%, rgba(255, 255, 255, .09) 75% 76.5%, transparent 77.5%),
     linear-gradient(to bottom, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 30% 80%, rgba(255, 255, 255, .06)); }
-.bk-register { position: absolute; z-index: 12; left: 1.5%; bottom: 36.6%; width: 14%; user-select: none; pointer-events: none; filter: drop-shadow(0 .6cqw .8cqw rgba(90, 40, 50, .2)); }
-.bk-price-plaque { position: absolute; z-index: 13; left: 8.5%; top: 31%; translate: -50% 0; margin: 0; padding: .45cqw 1.3cqw .5cqw; border: .18cqw solid var(--bk-gold); border-radius: .9cqw; background: linear-gradient(#8c2534, #6c1a26); color: #fff3e2; font-family: Georgia, "Times New Roman", serif; font-size: max(14px, 1.6cqw); font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 .5cqw 1.2cqw rgba(90, 20, 30, .3); }
+/* Cam vitrin görseli (yeşil fondan dekupe); ürünler camın arkasında, raflardaki tabaklarda durur. */
+.bk-counter { position: absolute; z-index: 5; max-width: none; user-select: none; pointer-events: none; filter: drop-shadow(0 .8cqw 1.2cqw rgba(60, 30, 15, .22)); }
+/* Cevizli, altın varaklı eski tip kasa solda, tabanı kutuyla aynı hizada (kutunun tabanı: LAYOUTS boxBottom = %90.5); fiyat tepesindeki krem göstergede yazar. Göstergenin
+   yeri kasa görselinden ölçüldü (yüzde); fiyat uzunsa gösterge iki yana genişler. */
+.bk-register { position: absolute; z-index: 14; left: 1.5%; bottom: 9.5%; width: 20%; pointer-events: none; filter: drop-shadow(0 .6cqw .8cqw rgba(60, 30, 15, .3)); }
+.bk-register img { display: block; width: 100%; user-select: none; }
+/* Fiyat artınca yukarıdan düşüp göstergenin arkasından kasaya giren altın paralar (PriceRegister). Paralar kasa
+   görselinin altında katmanda; göstergenin üst kenarına kadar görünür, sonra kasanın içine girmiş gibi kaybolur. */
+.bk-register { isolation: isolate; }
+.bk-register img { position: relative; z-index: 1; }
+.bk-price-plaque { z-index: 2; }
+.bk-coins { position: absolute; left: 46.2%; top: 6%; width: 0; height: 0; z-index: 0; perspective: 200px; }
+.bk-coin { position: absolute; left: -.8cqw; top: -.8cqw; display: grid; place-items: center; width: 1.6cqw; height: 1.6cqw; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b8 0 12%, #f2c94c 30%, #d4a017 62%, #a87408 100%);
+  box-shadow: inset 0 0 0 .12cqw #b8860b, inset 0 0 0 .22cqw #f7dc6f, 0 .15cqw .3cqw rgba(80, 50, 0, .35);
+  color: #8a5a00; font-family: Georgia, serif; font-size: .9cqw; font-weight: 700; line-height: 1; }
+.is-phone .bk-coin { left: -1.7cqw; top: -1.7cqw; width: 3.4cqw; height: 3.4cqw; font-size: 1.9cqw; }
+/* Ses aç/kapat: kutu rozetinin altında küçük yuvarlak düğme. */
+.bk-sound { position: absolute; z-index: 40; right: 2%; top: 3.5%; display: grid; place-items: center; width: 3.4cqw; min-width: 34px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 250, 246, .92); color: var(--bk-accent); font-size: max(16px, 1.6cqw); box-shadow: 0 .4cqw 1.2cqw rgba(122, 31, 43, .12); }
+.bk-price-plaque { position: absolute; left: 46.2%; top: 7.4%; translate: -50% 0; min-width: 30%; height: 8.8%; box-sizing: border-box; display: grid; place-items: center; margin: 0; padding: 0 .5cqw; border-radius: .3cqw; background: linear-gradient(#fbf5e4, #ecdfc0); color: #3b2312; font-family: Georgia, "Times New Roman", serif; font-size: max(13px, 1.7cqw); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: inset 0 .15cqw .35cqw rgba(60, 35, 10, .3); }
 
 /* Kutu */
 .bk-box-spot { position: absolute; z-index: 20; left: 50%; translate: -50% 0; transition: width .35s ease, top .35s ease; }
@@ -77,10 +99,6 @@
 .bk-slot-button:disabled { cursor: default; }
 .bk-top-photo { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; }
 @media (hover: hover) { .bk-slot-button:not(:disabled):hover { filter: brightness(.9); } }
-.bk-item-drizzle { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 .08cqw .1cqw rgba(40, 15, 5, .3)); }
-.bk-item-drizzle path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.bk-drizzle-shade { opacity: .5; }
-.bk-drizzle-gloss { stroke: #fff; opacity: .5; }
 .bk-slot-item.is-target { z-index: 40 !important; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px rgba(122, 31, 43, .9)); scale: 1.08; transition: scale .15s ease; }
 .bk-pour-dot { position: fixed; z-index: 301; width: 14px; height: 14px; border-radius: 50%; translate: -50% -50%; background: var(--sauce); box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(60, 25, 15, .45); pointer-events: none; opacity: .75; transition: transform .15s ease, opacity .15s ease; }
 .bk-pour-dot.is-on { opacity: 1; transform: scale(1.35); }
@@ -88,25 +106,28 @@
 .bk-extra { touch-action: none; cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .bk-extra img { -webkit-touch-callout: none; pointer-events: none; }
 .bk-extra.is-held { opacity: .35; }
-.bk-extras-hint { position: absolute; left: 50%; bottom: 100%; translate: -50% -.6cqw; margin: 0; padding: .3cqw .9cqw; border-radius: 999px; background: rgba(255, 250, 246, .92); color: var(--bk-accent); font-size: max(10px, .85cqw); font-weight: 600; white-space: nowrap; pointer-events: none; }
-.bk-sauce-ghost { position: fixed; z-index: 300; width: 84px; translate: -96% -128%; transform-origin: 100% 100%; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(90, 40, 50, .3)); }
+.bk-extras-hint { position: absolute; left: 50%; bottom: 100%; translate: -50% -1cqw; margin: 0; padding: .45cqw 1.3cqw; border-radius: 999px; background: rgba(255, 250, 246, .92); color: var(--bk-accent); font-size: max(11px, 1.3cqw); font-weight: 600; white-space: nowrap; pointer-events: none; }
+.bk-sauce-ghost { position: fixed; z-index: 300; width: 130px; translate: -96% -128%; transform-origin: 100% 100%; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(90, 40, 50, .3)); }
 /* Not kartı: gerçek kraft karton fotoğrafından alınmış doku; ince kenar ve yumuşak gölge. Delikten kurdeleye sicim uzanır. */
-.bk-note-card { position: absolute; z-index: 34; right: 5%; bottom: 9%; width: 9.2cqw; min-height: 5cqw; box-sizing: border-box; padding: .75cqw .85cqw .7cqw 1.35cqw; border-radius: .12cqw;
+.bk-note-card { position: absolute; z-index: 34; right: 5%; bottom: 9%; width: 14cqw; min-height: 7.5cqw; box-sizing: border-box; padding: 1.1cqw 1.3cqw 1cqw 2cqw; border-radius: .12cqw;
   background: url("../img/kraft-card.webp") center / cover, #c49b6c;
   color: #3a2110;
   box-shadow: inset 0 0 0 .04cqw rgba(110, 75, 40, .35), 0 .06cqw .06cqw rgba(70, 40, 18, .45), .15cqw .45cqw .7cqw rgba(60, 30, 15, .32); }
-.bk-note-card p { margin: 0; font-family: "Caveat", "Segoe Script", cursive; font-size: max(12px, 1.25cqw); font-weight: 600; line-height: 1.05; overflow-wrap: anywhere; }
-.bk-note-hole { position: absolute; left: .5cqw; top: .6cqw; width: .45cqw; height: .45cqw; border-radius: 50%; background: #f3e4cf; box-shadow: inset 0 .06cqw .1cqw rgba(60, 30, 15, .55); }
-.bk-note-hole::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3.2cqw; height: .12cqw; border-radius: 1px; background: #e9dcc4; box-shadow: 0 .03cqw .05cqw rgba(60, 30, 15, .35); transform-origin: 0 50%; rotate: -128deg; }
+.bk-note-card p { margin: 0; font-family: "Caveat", "Segoe Script", cursive; font-size: max(12px, 1.9cqw); font-weight: 600; line-height: 1.05; overflow-wrap: anywhere; }
+.bk-note-hole { position: absolute; left: .75cqw; top: .9cqw; width: .7cqw; height: .7cqw; border-radius: 50%; background: #f3e4cf; box-shadow: inset 0 .06cqw .1cqw rgba(60, 30, 15, .55); }
+.bk-note-hole::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4.8cqw; height: .18cqw; border-radius: 1px; background: #e9dcc4; box-shadow: 0 .03cqw .05cqw rgba(60, 30, 15, .35); transform-origin: 0 50%; rotate: -128deg; }
 .bk-film { position: absolute; inset: 0; z-index: 29; pointer-events: none; background: linear-gradient(115deg, rgba(255, 255, 255, .28) 0 18%, rgba(255, 255, 255, 0) 30% 62%, rgba(255, 255, 255, .18) 70%, rgba(255, 255, 255, 0) 80%); }
-.bk-ribbon-layer { position: absolute; inset: 0; z-index: 31; width: 100%; height: 100%; pointer-events: none; }
-.bk-bow-wrap { position: absolute; z-index: 32; width: 32%; max-width: 9cqw; translate: -50% -50%; }
-.bk-bow { display: block; width: 100%; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .25)); }
+.bk-ribbon-photo { position: absolute; inset: 0; z-index: 31; isolation: isolate; pointer-events: none; filter: drop-shadow(0 .15cqw .2cqw rgba(60, 20, 25, .35)); }
+.bk-ribbon-color { position: absolute; inset: 0; background: var(--ribbon); -webkit-mask: var(--ribbon-mask) center / 100% 100% no-repeat; mask: var(--ribbon-mask) center / 100% 100% no-repeat; }
+.bk-ribbon-shade { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: hard-light; opacity: .85; user-select: none; }
 
 /* Ekstralar */
-.bk-extras { position: absolute; z-index: 15; right: .6%; bottom: 36.4%; display: flex; align-items: flex-end; gap: 1cqw; }
-.bk-extra { position: relative; display: grid; justify-items: center; gap: .6cqw; width: 4.6cqw; padding: 0; border: 0; background: none; }
-.bk-extra .bk-tag { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: .5cqw; } /* etiket tezgâhın ön yüzüne sarkar, kap tezgâhta durur */
+/* Soslar tezgâhın önünde, sağda, ceviz bir rafta; etiketler rafın altında. */
+.bk-extras { position: absolute; z-index: 15; right: 3%; bottom: 20%; display: flex; align-items: flex-end; gap: 2.4cqw; }
+.bk-extras::after { content: ""; position: absolute; z-index: -1; left: -2cqw; right: -2cqw; bottom: -.7cqw; height: 1.4cqw; border-radius: .3cqw;
+  background: linear-gradient(to bottom, #d9b26a 0 12%, #6b4128 14%, #4e2c19 70%, #3a2012); box-shadow: 0 .8cqw 1.1cqw rgba(60, 30, 15, .35); }
+.bk-extra { position: relative; display: grid; justify-items: center; gap: .6cqw; width: 7.6cqw; padding: 0; border: 0; background: none; }
+.bk-extra .bk-tag { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: 1.4cqw; } /* etiket rafın altına sarkar, kap rafta durur */
 .bk-extra img { width: 100%; transition: transform .25s ease, filter .25s ease; filter: drop-shadow(0 .5cqw .6cqw rgba(90, 40, 50, .2)); }
 .bk-extra.is-on img { transform: translateY(-4%); filter: drop-shadow(0 0 .9cqw rgba(255, 255, 255, .95)) drop-shadow(0 .5cqw .6cqw rgba(90, 40, 50, .2)); }
 .bk-extra.is-on .bk-tag { background: var(--bk-accent); color: #fff6ec; }
@@ -115,15 +136,15 @@
 .bk-extra:disabled { cursor: default; }
 
 /* Alt çubuk */
-.bk-bar { position: absolute; z-index: 45; left: 50%; bottom: 2%; translate: -50% 0; display: flex; align-items: center; gap: 1.2cqw; padding: .45cqw .45cqw .45cqw .5cqw; border-radius: 999px; background: rgba(255, 250, 246, .94); box-shadow: 0 .6cqw 1.8cqw rgba(122, 31, 43, .16); backdrop-filter: blur(6px); white-space: nowrap; }
-.bk-sizes { display: inline-flex; padding: .25cqw; border-radius: 999px; background: #f6dfe1; }
-.bk-sizes button { padding: .4cqw .95cqw; border: 0; border-radius: 999px; background: none; color: var(--bk-ink); font-size: max(11px, .85cqw); font-weight: 600; }
+.bk-bar { position: absolute; z-index: 45; left: 50%; bottom: 1.6%; translate: -50% 0; display: flex; align-items: center; gap: 1.4cqw; padding: .5cqw .5cqw .5cqw .6cqw; border-radius: 999px; background: rgba(255, 250, 246, .94); box-shadow: 0 .6cqw 1.8cqw rgba(122, 31, 43, .16); backdrop-filter: blur(6px); white-space: nowrap; }
+.bk-sizes { display: inline-flex; padding: .28cqw; border-radius: 999px; background: #f6dfe1; }
+.bk-sizes button { padding: .45cqw 1.15cqw; border: 0; border-radius: 999px; background: none; color: var(--bk-ink); font-size: max(12px, 1.08cqw); font-weight: 600; }
 .bk-sizes button small { margin-left: .2cqw; opacity: .6; font-size: .9em; }
 .bk-sizes button.is-selected { background: var(--bk-accent); color: #fff6ec; }
-.bk-bar-count { min-width: 9cqw; font-size: max(11px, .95cqw); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.bk-bar-count { min-width: 10.5cqw; font-size: max(12px, 1.2cqw); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
 .bk-bar-count i { margin: 0 .3cqw; color: var(--bk-muted); font-style: normal; }
-.bk-bar-done { padding-left: .8cqw; font-size: max(11px, .95cqw); font-weight: 700; }
-.bk-bar-cta, .bk-bar-ghost { display: inline-flex; align-items: center; gap: .5cqw; padding: .6cqw 1.3cqw; border: .12cqw solid var(--bk-accent); border-radius: 999px; background: var(--bk-accent); color: #fff6ec; font-size: max(11px, .9cqw); font-weight: 700; }
+.bk-bar-done { padding-left: 1cqw; font-size: max(12px, 1.2cqw); font-weight: 700; }
+.bk-bar-cta, .bk-bar-ghost { display: inline-flex; align-items: center; gap: .55cqw; padding: .7cqw 1.6cqw; border: .15cqw solid var(--bk-accent); border-radius: 999px; background: var(--bk-accent); color: #fff6ec; font-size: max(12px, 1.12cqw); font-weight: 700; }
 .bk-bar-ghost { background: transparent; color: var(--bk-accent); }
 .bk-builder button:focus-visible, .bk-builder textarea:focus-visible { outline: 3px solid #e7a3ad; outline-offset: 3px; }
 
@@ -171,9 +192,8 @@
   .bk-scene-scroll { overflow: visible; }
   .bk-scene { width: min(100vw, 100svh * 0.5581); min-width: 0; max-width: none; }
   .bk-scene.is-phone { overflow: visible; }
-  .bk-brand { position: fixed; left: 10px; top: 10px; padding: 6px 12px; border-radius: 12px; font-size: 16px; }
-  .bk-box-pill { position: fixed; right: 10px; top: 10px; gap: 8px; padding: 6px 6px 6px 12px; font-size: 13px; }
-  .bk-box-pill strong { min-width: 24px; height: 24px; font-size: 12px; }
+  .bk-brand { position: fixed; left: 10px; top: 10px; padding: 3px 12px 4px; border-radius: 6px; outline-offset: 3px; font-size: 17px; }
+  .bk-sound { position: fixed; right: 10px; top: 10px; width: 36px; font-size: 17px; }
   .bk-bar { position: fixed; bottom: 10px; flex-wrap: wrap; justify-content: center; gap: 6px 10px; width: calc(100% - 20px); max-width: 420px; padding: 6px; border-radius: 22px; box-sizing: border-box; }
   .bk-sizes button { padding: 6px 10px; font-size: 13px; }
   .bk-bar-count { min-width: 0; font-size: 13px; }
@@ -191,8 +211,8 @@
   .is-phone .bk-vitrin-glass { left: 8.5%; top: 25.5%; width: 83%; height: 29.5%; }
   .is-phone .bk-extras-hint { display: none; }
   /* Kasa tezgâhın solunda, kutu sağda; fiyat levhası kasanın üstünde. */
-  .is-phone .bk-register { left: 1%; bottom: 16.5%; width: 36.5%; }
-  .is-phone .bk-price-plaque { left: 18.5%; top: 56.5%; padding: .9cqw 2.6cqw 1cqw; border-width: .4cqw; border-radius: 2cqw; font-size: max(13px, 4cqw); }
+  .is-phone .bk-register { left: 1%; bottom: 15.5%; width: 36%; }
+  .is-phone .bk-price-plaque { border-radius: .5cqw; font-size: max(12px, 3.8cqw); }
   /* Soslar vitrinin üstündeki boş duvarda, ceviz bir duvar rafında; etiketler rafın altında. */
   .is-phone .bk-extras { top: 13%; bottom: auto; left: 50%; right: auto; translate: -50% 0; flex-direction: row; align-items: flex-end; gap: 7cqw; }
   .is-phone .bk-extras::after { content: ""; position: absolute; z-index: -1; left: -6cqw; right: -6cqw; bottom: -1.2cqw; height: 2.4cqw; border-radius: .5cqw;
@@ -217,3 +237,15 @@
 @media (prefers-reduced-motion: reduce) {
   .bk-builder *, .bk-builder *::before, .bk-builder *::after { transition: none !important; }
 }
+
+/* Dökülmüş sos fotoğrafı: ürünün ortasında; --r açılan dairenin yarıçapı (dökülme). */
+.bk-item-drizzle { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.bk-drizzle-photo { grid-area: 1 / 1; height: auto; max-height: 88%; object-fit: contain;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--r) - 6%), transparent var(--r));
+  mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--r) - 6%), transparent var(--r));
+  filter: drop-shadow(0 .15cqw .2cqw rgba(60, 25, 10, .35)); }
+
+/* Sahnedeki metin ve görseller seçilmez (sürükle-bırak ve tıklamada mavi seçim olmasın); hediye notu yazılabilir kalır. */
+.bk-builder { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.bk-builder img { -webkit-user-drag: none; }
+.bk-builder textarea, .bk-builder input { -webkit-user-select: text; user-select: text; }

@@ -36,11 +36,8 @@ PRODUCTS = {
 
 # Sahne görselleri (kaynak/sahne/). Hepsi beyaz zeminde; arka plan hariç dekupe edilir.
 SCENE = {
-    "bg": "Gemini_Generated_Image_t1gqbt1gqbt1gqbt.jpg",  # büyük ceviz vitrin; tezgâhın iki yanı boş (solda kasa, sağda soslar)
+    "bg": "Gemini_Generated_Image_to0hcsto0hcsto0h.jpg",  # pembe çıtalı duvar, altında ceviz lambri (tezgâh)
     "tabak": "Gemini_Generated_Image_x8wlosx8wlosx8wl.jpg",
-    "sos-krem-peynir": "Gemini_Generated_Image_75q0k075q0k075q0.jpg",
-    "sos-cikolata": "Gemini_Generated_Image_s9zc5bs9zc5bs9zc.jpg",
-    "sos-fistik": "Gemini_Generated_Image_sdv06fsdv06fsdv0.jpg",
 }
 # Telefon için dikey sahne (9:16): üç katlı ceviz vitrin, altında tezgâh. → public/assets/scene/bg-mobile.webp
 BG_MOBILE = "Gemini_Generated_Image_169g8r169g8r169g.jpg"
@@ -67,11 +64,14 @@ TOP_PRODUCTS = {
     "fistikli-rulo": "Gemini_Generated_Image_rg2kzbrg2kzbrg2k.jpg",
 }
 BOXES = {
-    "kucuk": {"open": "Gemini_Generated_Image_1eugvz1eugvz1eug.jpg", "closed": "Gemini_Generated_Image_e1rptfe1rptfe1rp.jpg"},
-    "orta": {"open": "Gemini_Generated_Image_asusdasusdasusda.jpg", "closed": "Gemini_Generated_Image_i2lp85i2lp85i2lp.jpg"},
-    "buyuk": {"open": "Gemini_Generated_Image_uawpxmuawpxmuawp.jpg", "closed": "Gemini_Generated_Image_pxpxh9pxpxh9pxpx.jpg"},
+    # closed: yeşil fonda, üstten çekilmiş kapak; penceresi yeşil (şeffaf olur), üstünde bordo kurdele ve fiyonk.
+    "kucuk": {"open": "Gemini_Generated_Image_1eugvz1eugvz1eug.jpg", "closed": "Gemini_Generated_Image_jup16jjup16jjup1.jpg"},
+    "orta": {"open": "Gemini_Generated_Image_asusdasusdasusda.jpg", "closed": "Gemini_Generated_Image_le1ebcle1ebcle1e.jpg"},
+    "buyuk": {"open": "Gemini_Generated_Image_uawpxmuawpxmuawp.jpg", "closed": "Gemini_Generated_Image_qtk2flqtk2flqtk2.jpg"},
 }
 KASA = "Gemini_Generated_Image_jnjoyfjnjoyfjnjo.jpg"  # önden, cevizli ve altın varaklı vintage kasa (kaynak/sahne)
+# Yeşil fonda çekilmiş vitrin (kaynak/sahne). Yeşil anahtarlanır (chroma key).
+VITRIN = "Gemini_Generated_Image_5u26ki5u26ki5u26.jpg"  # geniş bombeli cam vitrin: mermer raf + mermer taban, her birinde 9 tabak
 
 
 def whiten(arr):
@@ -274,47 +274,52 @@ def tight(rgba, pad=0.02):
     return rgba[y0:y1, x0:x1], (x0, y0, x1, y1)
 
 
-# Sos kapları: zemin saf beyaz, altında gri gölge; kap pembe (renkli), sos krem/kahve/yeşil.
-# Kap rengiyle ayrılır; içerideki krem dolgu korunur ama kulpun içindeki beyaz zemin boşaltılır.
-# Kenardaki beyaz hale, beyaz zeminle karışmış renk geri çıkarılarak temizlenir.
-JUG_CUT = {"sos-krem-peynir", "sos-cikolata", "sos-fistik"}
+# Sos kapları: üçü yan yana, mavi fonda tek fotoğraf (soldan sağa krem peynir, çikolata, fıstık). Mavi anahtarlanır.
+JUGS = ("Gemini_Generated_Image_xdxl5gxdxl5gxdxl.jpg", ["sos-krem-peynir", "sos-cikolata", "sos-fistik"])
 
 
-def jug_cutout(arr):
-    sat = arr.max(axis=2) - arr.min(axis=2)
-    lum = arr.mean(axis=2)
-    to_img = lambda m: Image.fromarray((m * 255).astype(np.uint8)).copy()
-    h, w = sat.shape
-    # 1) Zemin: neredeyse saf beyaz. Kulpun içi de saf beyaz olduğu için kendiliğinden boşalır.
-    bg = (lum > 246) & (sat < 7)
-    # 2) Kabın renkli gövdesi (çekirdek); gölgeyi ayırmak için her sütunda gövdenin en alt noktası bulunur.
-    core = largest_component(np.asarray(to_img(sat > 27).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))) > 0)
-    rows = np.arange(h)[:, None]
-    bottom = np.where(core.any(axis=0), h - 1 - np.argmax(core[::-1], axis=0), -1)
-    # 3) Gölge: gövdenin altında kalan, renksiz/az renkli pikseller. Gövdenin üstündeki açık kenarlar (ağız, parlama) korunur.
-    shadow = (~core) & (sat < 36) & (rows > bottom[None, :] - 1)
-    mask = ~bg & ~shadow
-    mask = np.asarray(to_img(mask).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))) > 0
-    # İç boşluklar: kremdeki parlak noktalar doldurulur; yalnızca büyük boşluk (kulpun içi) boş kalır.
-    filled = to_img(mask)
-    for seed in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
-        if filled.getpixel(seed) == 0:
-            ImageDraw.floodfill(filled, seed, 128)
-    holes = np.asarray(filled) == 0
-    big = np.asarray(to_img(holes).filter(ImageFilter.MinFilter(25)).filter(ImageFilter.MaxFilter(31))) > 0
-    mask = mask | (holes & ~big)
-    mask = np.asarray(to_img(mask).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))) > 0
-    mask = largest_component(mask)
-    alpha = np.asarray(to_img(mask).filter(ImageFilter.GaussianBlur(0.8))).astype(float)
-    a = alpha[..., None] / 255
-    # Kenarda beyaz zeminle karışmış rengi geri çıkar (beyaz hale kalmasın).
-    clean = np.where(a > 0.02, (arr - (1 - a) * 255) / np.maximum(a, 0.35), arr)
-    return np.dstack([np.clip(clean, 0, 255), alpha])
+# Dökülmüş sos spiralleri: aynı düzen (krem peynir, çikolata, fıstık), mavi fonda. Ürünün üstüne konur.
+DRIZZLES = ("Gemini_Generated_Image_tr2544tr2544tr25.jpg", ["drizzle-krem-peynir", "drizzle-cikolata", "drizzle-fistik"])
+
+
+def prepare_jugs(spec=None, max_side=720, warm=False):
+    """Mavi fazlası (B - max(R, G)) yüksekse fon (altındaki koyu mavi gölge de). Kenardaki mavi yansıma silinir.
+    Nesneler sütunlara göre ayrılır, her biri sıkı kırpılır."""
+    name, keys = spec or JUGS
+    a = np.asarray(Image.open(os.path.join(SRC, "sahne", name)).convert("RGB")).astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    excess = b - np.maximum(r, g)
+    to_img = lambda m: Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8))
+    alpha = np.clip((90 - excess) / 50, 0, 1)  # fazla < 40: kap, > 90: fon, arası yumuşak kenar
+    solid = np.asarray(to_img(alpha > 0.5).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))) > 0
+    alpha = np.minimum(alpha, np.asarray(to_img(solid).filter(ImageFilter.MaxFilter(3))) / 255)
+    out = a.copy()
+    out[..., 2] = np.minimum(b, np.maximum(r, g) + 2)  # mavi yansıma
+    if warm:  # soslarda (krem, çikolata, fıstık) hep R ≥ G ≥ B: gölgelerdeki mavi-gri yansıma sıcak tona çekilir
+        out[..., 1] = np.minimum(out[..., 1], out[..., 0] + 3)
+        out[..., 2] = np.minimum(out[..., 2], out[..., 1] - 4)
+    # Yarı saydam kenarda mavi fonla karışmış rengi geri çıkar.
+    bg = np.median(a[:40, :40].reshape(-1, 3), axis=0)
+    al = alpha[..., None]
+    out = np.where(al > 0.05, (out - (1 - al) * np.minimum(bg, out)) / np.maximum(al, 0.4), out)
+    cols = np.where(solid.any(axis=0))[0]
+    gaps = np.where(np.diff(cols) > 20)[0]
+    bounds = np.split(cols, gaps + 1)
+    assert len(bounds) == len(keys), f"{len(bounds)} kap bulundu"
+    aspects = {}
+    for key, xs in zip(keys, bounds):
+        part = np.dstack([np.clip(out, 0, 255), alpha * 255])[:, xs.min():xs.max() + 1]
+        crop, _ = tight(part, 0.02)
+        h, w = crop.shape[:2]
+        scale = min(1, max_side / max(h, w))
+        save_webp(crop, os.path.join(OUT, "scene", f"{key}.webp"), (round(w * scale), round(h * scale)))
+        aspects[key] = round(w / h, 4)
+    return aspects
 
 
 def prepare_scene_item(key, name, max_side=720, folder="sahne"):
     arr = load(name, folder)
-    crop, _ = tight(jug_cutout(arr) if key in JUG_CUT else studio_cutout(arr, TINT.get(key, 26)))
+    crop, _ = tight(studio_cutout(arr, TINT.get(key, 26)))
     h, w = crop.shape[:2]
     scale = min(1, max_side / max(h, w))
     save_webp(crop, os.path.join(OUT, "scene", f"{key}.webp"), (round(w * scale), round(h * scale)))
@@ -345,6 +350,76 @@ def box_body(arr):
     return rgba, (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
 
 
+def fill_from_around(arr, unknown, passes=(24, 10, 4)):
+    """Bilinmeyen pikselleri çevredeki bilinen renklerle doldurur (normalize bulanıklaştırma). Düz kapak yüzeyi için yeterli."""
+    out = arr.copy()
+    known = (~unknown).astype(float)
+    def box(x, r, axis):
+        c = np.cumsum(np.pad(x, [(r + 1, r) if i == axis else (0, 0) for i in range(2)], mode="edge"), axis=axis)
+        hi = np.take(c, range(2 * r + 1, c.shape[axis]), axis=axis)
+        lo = np.take(c, range(0, c.shape[axis] - 2 * r - 1), axis=axis)
+        return (hi - lo) / (2 * r + 1)
+
+    def blur(x, r):  # üç kez kutu bulanıklığı ≈ Gauss
+        for _ in range(3):
+            x = box(box(x, r, 0), r, 1)
+        return x
+    for r in passes:
+        k = blur(known, r)
+        for c in range(3):
+            v = blur(out[..., c] * known, r) / np.maximum(k, 1e-4)
+            out[..., c] = np.where(unknown & (k > 1e-3), v, out[..., c])
+    return out
+
+
+def ribbon_lid(name):
+    """Yeşil fonda kurdeleli kapak → (kurdelesiz kapak RGBA, kurdele RGBA, pencere dikdörtgeni). Kurdele katmanının
+    rengi gri ton (parlaklık), alfası kurdelenin kendisi: sayfada seçilen kurdele rengiyle boyanır."""
+    a = np.asarray(Image.open(os.path.join(SRC, "ustten", "sahne", name)).convert("RGB")).astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    excess = g - np.maximum(r, b)
+    green = excess > 60
+    to_img = lambda m: Image.fromarray((m * 255).astype(np.uint8))
+    # Kurdele koyu ve doygun kırmızı; kutunun gölgeli kenarı da kırmızımsı ama daha açık ve soluk ((r-g)/r düşük).
+    raw = (r - g > 55) & ((r - g) / np.maximum(r, 1) > 0.5) & (a.mean(axis=2) < 175) & ~green
+    # Açma (9 px) ile kenardaki ince çizgiler elenir, sonra kurdelenin ince uçları ham maskeden geri alınır.
+    # Saten parlaklıkları daha açık: çekirdeğin yakınında gevşek renk eşiği (pembe karton lum ~210, hariç).
+    core = np.asarray(to_img(raw).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(19))) > 0
+    ribbon = core & (r - g > 28) & (a.mean(axis=2) < 192) & ~green
+    ribbon = np.asarray(to_img(ribbon).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))) > 0
+    # Kutunun dış sınırı: yeşil olmayan en büyük bölge; pencere: onun içindeki yeşil (kurdele altı da sayılır).
+    outer = to_img(~green).copy()
+    h, w = green.shape
+    for seed in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
+        if outer.getpixel(seed) == 0:
+            ImageDraw.floodfill(outer, seed, 128)
+    outside = np.asarray(outer) == 128
+    body = ~outside
+    ys, xs = np.where(body)
+    bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+    wys, wxs = np.where(green & body)  # kutunun içindeki yeşil yalnızca penceredir
+    wx0, wy0, wx1, wy1 = wxs.min(), wys.min(), wxs.max() + 1, wys.max() + 1
+    in_win = np.zeros_like(green)
+    in_win[wy0:wy1, wx0:wx1] = True
+    # Kapak: kurdelenin kapak üstündeki kısmı çevredeki pembe kartonla doldurulur, penceredeki kısmı şeffaf.
+    under = np.asarray(to_img(ribbon).filter(ImageFilter.MaxFilter(5))) > 0
+    lid = a.copy()
+    lid[..., 1] = np.minimum(g, np.maximum(r, b))  # yeşil yansıma
+    lid = fill_from_around(lid, under | (excess > 8))
+    radius = int(min(wx1 - wx0, wy1 - wy0) * 0.05)
+    hole = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(hole).rounded_rectangle((wx0 + 1, wy0 + 1, wx1 - 2, wy1 - 2), radius=radius, fill=255)
+    hole = np.asarray(hole.filter(ImageFilter.GaussianBlur(1))).astype(float) / 255
+    lid_alpha = np.asarray(to_img(body).filter(ImageFilter.GaussianBlur(0.8))).astype(float) * (1 - hole)
+    # Kurdele: parlaklık, ortalaması orta gri (128) olacak şekilde; kenarı yumuşak.
+    lum = a @ np.array([0.3, 0.55, 0.15])
+    shade = np.clip(128 + (lum - lum[ribbon].mean()) * 1.6, 0, 255)
+    rib_alpha = np.asarray(to_img(ribbon).filter(ImageFilter.GaussianBlur(0.7))).astype(float)
+    rib = np.dstack([shade, shade, shade, rib_alpha])
+    crop = lambda x: x[by0:by1, bx0:bx1]
+    return crop(np.dstack([lid, lid_alpha])), crop(rib), (wx0 - bx0, wy0 - by0, wx1 - bx0, wy1 - by0)
+
+
 def prepare_box(size, spec):
     """Üstten açık kutu + aynı gövdeye oturtulmuş kapalı hali (penceresi şeffaf). Geometri yüzde olarak yazılır."""
     arr = load(spec["open"], "ustten/sahne")
@@ -355,22 +430,18 @@ def prepare_box(size, spec):
     pct = lambda x, y: [round(100 * x / w, 2), round(100 * y / h, 2)]
     quad = lambda a, b, c, d: {"tl": pct(a, b), "tr": pct(c, b), "br": pct(c, d), "bl": pct(a, d)}
 
-    closed_arr = load(spec["closed"], "ustten/sahne")
-    crgba, (cx0, cy0, cx1, cy1) = box_body(closed_arr)
-    # Pencere: kapağın ortasındaki kese kağıdı görünen alan. Şeffaf yapılır; kapanınca ürünler görünür.
-    wx0, wy0, wx1, wy1 = solid_rect(kraft_mask(closed_arr)[cy0:cy1, cx0:cx1], 0.6)
-    radius = int(min(wx1 - wx0, wy1 - wy0) * 0.05)
-    hole = Image.new("L", (cx1 - cx0, cy1 - cy0), 0)
-    ImageDraw.Draw(hole).rounded_rectangle((wx0 + 1, wy0 + 1, wx1 - 2, wy1 - 2), radius=radius, fill=255)
-    hole = np.asarray(hole.filter(ImageFilter.GaussianBlur(1))).astype(float) / 255
-    crgba[cy0:cy1, cx0:cx1, 3] *= 1 - hole
-    piece = Image.fromarray(np.clip(crgba[cy0:cy1, cx0:cx1], 0, 255).astype(np.uint8), "RGBA").resize((w, h), Image.LANCZOS)
-    sx, sy = w / (cx1 - cx0), h / (cy1 - cy0)
+    # Kapalı kutu: kurdelesiz kapak (penceresi şeffaf, kapanınca ürünler görünür) ve ayrı kurdele katmanı,
+    # ikisi de açık kutunun gövdesine oturtulur.
+    lid, rib, (wx0, wy0, wx1, wy1) = ribbon_lid(spec["closed"])
+    to_size = lambda x: Image.fromarray(np.clip(x, 0, 255).astype(np.uint8), "RGBA").resize((w, h), Image.LANCZOS)
+    piece, ribbon = to_size(lid), to_size(rib)
+    sx, sy = w / lid.shape[1], h / lid.shape[0]
 
     scale = min(1, 900 / max(w, h))
     size_px = (round(w * scale), round(h * scale))
     save_webp(crop, os.path.join(OUT, "scene", f"box-{size}-open.webp"), size_px)
     save_webp(np.asarray(piece).astype(float), os.path.join(OUT, "scene", f"box-{size}-closed.webp"), size_px)
+    save_webp(np.asarray(ribbon).astype(float), os.path.join(OUT, "scene", f"box-{size}-ribbon.webp"), size_px)
     return {
         "floor": quad(fx0, fy0, fx1, fy1),
         "window": quad(wx0 * sx, wy0 * sy, wx1 * sx, wy1 * sy),
@@ -402,6 +473,8 @@ def save_background(img, name="bg", pad=None):
     # - üst: duvar çıtaları dikey olduğundan en üst satır yukarı doğru tekrarlanır, çıtalar kesintisiz devam eder;
     # - alt, sol, sağ: kenardaki şerit (BG_BAND) ileri geri aynalanarak tekrarlanır (parke, tezgâh panelleri, duvar).
     def extend(a, n, band, axis, at_start):
+        if n <= 0:
+            return a
         if band <= 1:
             edge = np.take(a, [0] if at_start else [a.shape[axis] - 1], axis=axis)
             ext = np.repeat(edge, n, axis=axis)
@@ -426,8 +499,54 @@ def save_background(img, name="bg", pad=None):
 
 # Geniş ekran arka planı: görselin tamamı sahnedir; ekran sahneden geniş/uzun olunca kenarlarından uzatılır (BG_PAD).
 def prepare_background():
-    img = Image.open(os.path.join(SRC, "sahne", SCENE["bg"])).convert("RGB")
-    return save_background(img)
+    """Pembe çıtalı duvar ve altında ceviz lambri (tezgâhın önü). Sahne oranına (1.7917) göre ortadan kırpılır; alta
+    biraz eklenir ki lambrinin üstü (vitrinin oturduğu tezgâh) sahnenin %63.5'ine gelsin (BakeryBuilder.js wide.counter)."""
+    arr = np.asarray(Image.open(os.path.join(SRC, "sahne", SCENE["bg"])).convert("RGB"))  # 1584 x 672, lambri üstü y=465
+    extra = 60
+    tall = np.concatenate([arr, arr[-extra:][::-1]], axis=0)
+    h = tall.shape[0]
+    w = round(h * 1.7917)
+    x0 = (arr.shape[1] - w) // 2
+    # Yanlara uzatma (BG_PAD) kırpılan gerçek görüntüyle başlar; görsel bitince fotoğrafın kendi kenarından aynalanır.
+    # Kenarda lambri çerçevesi var, ayna orada dikiş bırakmaz (kırpma kenarından aynalamak panelleri ortadan kesiyordu).
+    px = round(w * BG_PAD[0])
+    wide = np.pad(tall, ((0, 0), (px, px), (0, 0)), mode="symmetric")[:, x0:x0 + w + 2 * px]
+    save_background(Image.fromarray(np.ascontiguousarray(wide)), pad=(0, BG_PAD[1]))
+    return round(w / h, 4)
+
+
+def green_cutout(name, glass_alpha, glass_color, interior=None):
+    """Yeşil fondan dekupe. Fon saf yeşil; camın arkasından görünen fon soluk yeşil kalır. Bu yüzden yeşil fazlası
+    (G - max(R, B)) çok yüksekse fon, orta düzeydeyse cam sayılır: cam düz renkle, glass_alpha saydamlığında çizilir.
+    interior (y0, y1, x0, x1): vitrinin içi; oradaki açık renkli tabaklar ve yansımalar da cama çevrilir."""
+    a = np.asarray(Image.open(os.path.join(SRC, "sahne", name)).convert("RGB")).astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    excess = g - np.maximum(r, b)
+    out = a.copy()
+    out[..., 1] = np.minimum(g, np.maximum(r, b))  # kenardaki yeşil yansımayı (spill) sil
+    screen = excess > 150
+    glass = (excess > 14) & ~screen
+    if interior:
+        y0, y1, x0, x1 = interior
+        box = np.zeros_like(glass)
+        box[y0:y1, x0:x1] = True
+        pale = box & (a.mean(axis=2) > 150) & (a.max(axis=2) - a.min(axis=2) < 60) & (excess > -6)
+        glass |= np.asarray(Image.fromarray((pale * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+        glass &= ~screen
+    alpha = np.where(screen, 0.0, np.where(glass, glass_alpha, 1.0))
+    edge = (excess > 60) & ~screen
+    alpha = np.where(edge, np.interp(excess, [60, 150], [glass_alpha, 0]), alpha)
+    out = np.where(glass[..., None], np.array(glass_color, float), out)
+    alpha = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))).astype(float)
+    rgba, _ = tight(np.dstack([np.clip(out, 0, 255), alpha]), 0)
+    return rgba
+
+
+def prepare_green_item(key, rgba, max_side):
+    h, w = rgba.shape[:2]
+    scale = min(1, max_side / max(h, w))
+    save_webp(rgba, os.path.join(OUT, "scene", f"{key}.webp"), (round(w * scale), round(h * scale)))
+    return round(w / h, 4)
 
 
 # Not kartının dokusu: eski kraft kutu fotoğrafının düz ön duvarından alınan gerçek karton yüzeyi.
@@ -483,7 +602,22 @@ def main():
     for key, name in SCENE.items():
         if key != "bg":
             scene[key] = cache("scene", key, scene_out(key), [os.path.join(SRC, "sahne", name)], lambda key=key, name=name: prepare_scene_item(key, name))
+    jug_keys = JUGS[1]
+    if force or any(cached("scene", k) is None for k in jug_keys) or not fresh(sum((scene_out(k) for k in jug_keys), []), [os.path.join(SRC, "sahne", JUGS[0])]):
+        print("işleniyor: sos kapları")
+        scene.update(prepare_jugs())
+    else:
+        scene.update({k: cached("scene", k) for k in jug_keys})
+    dr_keys = DRIZZLES[1]
+    if force or any(cached("scene", k) is None for k in dr_keys) or not fresh(sum((scene_out(k) for k in dr_keys), []), [os.path.join(SRC, "sahne", DRIZZLES[0])]):
+        print("işleniyor: sos spiralleri")
+        scene.update(prepare_jugs(DRIZZLES, 512, warm=True))
+    else:
+        scene.update({k: cached("scene", k) for k in dr_keys})
     scene["kasa"] = cache("scene", "kasa", scene_out("kasa"), [os.path.join(SRC, "sahne", KASA)], lambda: prepare_scene_item("kasa", KASA))
+    # Vitrinin camı saydam, içi görünür.
+    scene["vitrin"] = cache("scene", "vitrin", scene_out("vitrin"), [os.path.join(SRC, "sahne", VITRIN)],
+                            lambda: prepare_green_item("vitrin", green_cutout(VITRIN, 0.22, (238, 240, 242)), 2000))
 
     sizes = {}
     for pid, name in PRODUCTS.items():
@@ -505,7 +639,7 @@ def main():
 
     boxes = {}
     for size, spec in BOXES.items():
-        outs = [os.path.join(OUT, "scene", f"box-{size}-{v}.webp") for v in ("open", "closed")]
+        outs = [os.path.join(OUT, "scene", f"box-{size}-{v}.webp") for v in ("open", "closed", "ribbon")]
         srcs = [os.path.join(SRC, "ustten", "sahne", spec[v]) for v in ("open", "closed")]
         boxes[size] = cache("boxes", size, outs, srcs, lambda size=size, spec=spec: prepare_box(size, spec))
 

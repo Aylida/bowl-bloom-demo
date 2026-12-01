@@ -10,15 +10,15 @@ export const boxSizes = [
   { id: "kucuk", label: "Küçük Kutu", capacity: 4, cols: 2, price: 30, floorCm: 20 },
   { id: "orta", label: "Orta Kutu", capacity: 6, cols: 3, price: 40, floorCm: 28 },
   { id: "buyuk", label: "Büyük Kutu", capacity: 20, cols: 5, price: 50, floorCm: 38 },
-].map((box) => ({ ...box, rows: Math.ceil(box.capacity / box.cols), tray: `/assets/scene/box-${box.id}-open.webp`, lid: `/assets/scene/box-${box.id}-closed.webp`, geometry: geometry.boxes[box.id] }));
+].map((box) => ({ ...box, rows: Math.ceil(box.capacity / box.cols), tray: `/assets/scene/box-${box.id}-open.webp`, lid: `/assets/scene/box-${box.id}-closed.webp`, ribbon: `/assets/scene/box-${box.id}-ribbon.webp`, geometry: geometry.boxes[box.id] }));
 
 export const scene = geometry.scene;
 
 // Sağdaki sos kapları: kutudaki bir ürünün üstüne sürüklenir, sos yalnızca o ürüne color renginde dökülür. Fiyat ürün başına.
 export const extras = [
-  { id: "krem-peynir", name: "Krem peynir kreması", short: "Krem peynir", price: 20, color: "#fbf5ea", edge: "#e2d6c2", photo: "/assets/scene/sos-krem-peynir.webp", aspect: geometry.scene["sos-krem-peynir"] },
-  { id: "cikolata", name: "Çikolata sosu", short: "Çikolata sosu", price: 20, color: "#4a2414", edge: "#2c140a", photo: "/assets/scene/sos-cikolata.webp", aspect: geometry.scene["sos-cikolata"] },
-  { id: "fistik", name: "Fıstık kreması", short: "Fıstık kreması", price: 25, color: "#a9b25a", edge: "#7d8740", photo: "/assets/scene/sos-fistik.webp", aspect: geometry.scene["sos-fistik"] },
+  { id: "krem-peynir", name: "Krem peynir kreması", short: "Krem peynir", price: 20, color: "#fbf5ea", edge: "#e2d6c2", photo: "/assets/scene/sos-krem-peynir.webp", drizzle: "/assets/scene/drizzle-krem-peynir.webp", aspect: geometry.scene["sos-krem-peynir"] },
+  { id: "cikolata", name: "Çikolata sosu", short: "Çikolata sosu", price: 20, color: "#4a2414", edge: "#2c140a", photo: "/assets/scene/sos-cikolata.webp", drizzle: "/assets/scene/drizzle-cikolata.webp", aspect: geometry.scene["sos-cikolata"] },
+  { id: "fistik", name: "Fıstık kreması", short: "Fıstık kreması", price: 25, color: "#cfcb86", edge: "#9e9a55", photo: "/assets/scene/sos-fistik.webp", drizzle: "/assets/scene/drizzle-fistik.webp", aspect: geometry.scene["sos-fistik"] },
 ];
 export const extraById = Object.fromEntries(extras.map((item) => [item.id, item]));
 
