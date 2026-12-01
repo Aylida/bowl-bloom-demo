@@ -113,7 +113,9 @@
 .bk-extra { touch-action: none; cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .bk-extra img { -webkit-touch-callout: none; pointer-events: none; }
 .bk-extra.is-held { opacity: .35; }
-.bk-extras-hint { position: absolute; left: 50%; bottom: 100%; translate: -50% -1cqw; margin: 0; padding: .45cqw 1.3cqw; border-radius: 999px; background: rgba(255, 250, 246, .92); color: var(--bk-accent); font-size: max(11px, 1.3cqw); font-weight: 600; white-space: nowrap; pointer-events: none; }
+.bk-extras-hint { position: absolute; left: 50%; bottom: 100%; translate: -50% -1cqw; margin: 0; padding: .45cqw 1.3cqw; border-radius: 999px; background: rgba(255, 250, 246, .92); color: var(--bk-accent); font-size: max(11px, 1.3cqw); font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+/* İpucu yalnızca soslara gelince (ya da klavyeyle odaklanınca) görünür. */
+.bk-extras:hover .bk-extras-hint, .bk-extras:focus-within .bk-extras-hint { opacity: 1; }
 .bk-sauce-ghost { position: fixed; z-index: 300; width: 130px; translate: -96% -128%; transform-origin: 100% 100%; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(90, 40, 50, .3)); }
 /* Not kartı: gerçek kraft karton fotoğrafından alınmış doku; ince kenar ve yumuşak gölge. Delikten kurdeleye sicim uzanır. */
 .bk-note-card { position: absolute; z-index: 34; right: 5%; bottom: 9%; width: 14cqw; min-height: 7.5cqw; box-sizing: border-box; padding: 1.1cqw 1.3cqw 1cqw 2cqw; border-radius: .12cqw;
@@ -320,3 +322,11 @@
 .bk-audio-tracks button.is-selected { background: var(--bk-accent); color: #fff6ec; }
 .bk-audio-mute { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px; border: 1.5px solid var(--bk-accent); border-radius: 999px; background: none; color: var(--bk-accent); font: inherit; }
 @media (max-width: 700px) { .bk-audio { position: fixed; right: 10px; top: 10px; } }
+
+/* Geniş ekranda marka, soslerin üstündeki ceviz lambride bir dükkân tabelası gibi: krem-altın italik yazı, iki yanında
+   ince altın çizgi. Telefonda sol üstte kalır (aşağıdaki .is-phone kuralı). */
+.bk-scene:not(.is-phone) .bk-brand { left: 80.2%; top: 55.2%; translate: -50% 0; padding: 0; border: 0; border-radius: 0; outline: 0; background: none; box-shadow: none;
+  display: flex; align-items: center; gap: 1cqw; color: #f3dfb6; font-size: 2.5cqw; letter-spacing: .03em; white-space: nowrap;
+  text-shadow: 0 .08cqw 0 rgba(40, 18, 8, .9), 0 0 .8cqw rgba(255, 214, 150, .35); pointer-events: none; }
+.bk-scene:not(.is-phone) .bk-brand::before, .bk-scene:not(.is-phone) .bk-brand::after { content: ""; width: 3cqw; height: 1px; background: linear-gradient(90deg, transparent, #d9b878); }
+.bk-scene:not(.is-phone) .bk-brand::after { background: linear-gradient(90deg, #d9b878, transparent); }

@@ -4,7 +4,7 @@ import { boxById, extraById, productById } from "../data/products";
 
 // Kutuda (üstten görünüş) ürüne özel boyut ayarı; vitrindeki boyutu etkilemez.
 // Babka, fıstıklı rulo ve düğüm kutuda aynı boyda (8,6 cm), vitrinde kendi boylarında.
-const TOP_SCALE = { "san-sebastian": 0.85, "limonlu-kek": 1.18, donut: 0.88, babka: 8.6 / 9.5, "fistikli-rulo": 8.6 / 10, "kakuleli-dugum": 8.6 / 9.5 };
+const TOP_SCALE = { "san-sebastian": 0.72, "limonlu-kek": 1.18, donut: 0.88, babka: 8.6 / 9.5, "fistikli-rulo": 8.6 / 10, "kakuleli-dugum": 8.6 / 9.5 };
 // Kutuda 90° döndürülerek yatırılan ürünler (uzun dilim hücresine dik oturur, yanlara sarkmaz).
 const TOP_TURN = new Set(["limonlu-kek"]);
 
