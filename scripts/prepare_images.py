@@ -575,6 +575,128 @@ def green_cutout(name, glass_alpha, glass_color, interior=None):
     return rgba
 
 
+def remove_end_plates(rgba, keep=7):
+    """Vitrindeki raflarda 9 tabak var, ürün 7 tane: her raftaki uçtaki boş tabaklar silinir. Tabak (açık, renksiz)
+    pikselleri sütunlara göre gruplanır. Uçtaki tabağın alanında raf yüzeyinin üstü (cam, direk) dikey olarak yukarıdan
+    uzatılır, raf yüzeyi her satırda yandaki boşluktaki raf renginden kopyalanır; kenar yumuşatılır."""
+    a = rgba.astype(float).copy()
+    h, w = a.shape[:2]
+    rgb = a[..., :3]
+    lum = rgb.mean(axis=2)
+    sat = rgb.max(axis=2) - rgb.min(axis=2)
+    plate = (lum > 195) & (sat < 45) & (a[..., 3] > 200)
+    dense = plate.sum(axis=1) > w * 0.05
+    bands, start = [], None
+    for y in range(h):
+        if dense[y] and start is None:
+            start = y
+        elif not dense[y] and start is not None:
+            if y - start > h * 0.02:
+                bands.append((start, y))
+            start = None
+    rng = np.random.default_rng(3)
+    for y0, y1 in bands:
+        cols = plate[y0:y1].sum(axis=0) > (y1 - y0) * 0.15
+        runs, s0 = [], None
+        for x in range(w):
+            if cols[x] and s0 is None:
+                s0 = x
+            elif not cols[x] and s0 is not None:
+                if x - s0 > w * 0.03:
+                    runs.append((s0, x))
+                s0 = None
+        if len(runs) <= keep:
+            continue
+        for end, inner_run in ((runs[0], runs[1]), (runs[-1], runs[-2])):
+            x0, x1 = end
+            ys = np.where(plate[:, x0:x1].any(axis=1))[0]
+            ys = ys[(ys >= y0 - (y1 - y0)) & (ys <= y1 + (y1 - y0))]
+            py0, py1 = ys.min(), ys.max()
+            pw, ph = x1 - x0, py1 - py0
+            ex0, ex1 = max(0, int(x0 - pw * 0.09)), min(w, int(x1 + pw * 0.09))
+            ey0, ey1 = int(py0 - ph * 0.45), min(h, int(py1 + ph * 0.55))
+            # Yandaki boşluk (iki tabak arası), ortadaki birkaç sütun: raf rengi buradan alınır.
+            gx0, gx1 = (end[1], inner_run[0]) if end[0] < inner_run[0] else (inner_run[1], end[0])
+            gc = (gx0 + gx1) // 2
+            gap = np.median(a[:, max(gx0 + 2, gc - 4):min(gx1 - 2, gc + 5)], axis=1)  # her satır için
+            # Raf yüzeyinin üst çizgisi: boşlukta açık bej, opak piksellerin başladığı ilk satır.
+            shelf_top = next((y for y in range(ey0, ey1) if gap[y, 3] > 240 and gap[y, :3].mean() > 150 and gap[y, 0] - gap[y, 2] > 12), py0 + ph // 3)
+            fill = np.empty((ey1 - ey0, ex1 - ex0, 4))
+            above = a[ey0 - 1, ex0:ex1]  # tabağın üstündeki son temiz satır, aşağı uzatılır
+            for y in range(ey0, ey1):
+                fill[y - ey0] = above if y < shelf_top else gap[y]
+            # Yalnızca tabağın ve gölgesinin pikselleri değişir: tabağa yakın (MaxFilter) ve olması gereken renkten
+            # belirgin farklı olanlar. Böylece rafın eğik uçları, cam köşeleri ve arka çıta olduğu gibi kalır.
+            orig = a[ey0:ey1, ex0:ex1]
+            core = plate[ey0:ey1, ex0:ex1]
+            near = np.asarray(Image.fromarray((core * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(17))) > 0
+            diff = np.abs(orig[..., :3] - fill[..., :3]).sum(axis=2) + np.abs(orig[..., 3] - fill[..., 3])
+            sel = near & (diff > 30)
+            sel = np.asarray(Image.fromarray((sel * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+            sel &= near
+            # Tabağın kendisi (kenar parıltısı ve hafif gölgesiyle) her durumda seçilir.
+            sel |= np.asarray(Image.fromarray((core * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(13))) > 0
+            # Tabağın raf üstündeki gölgesi: tabağın altında, yandaki raftan koyu kalan pikseller.
+            below = np.asarray(Image.fromarray((core * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(25))) > 0
+            sel |= below & (orig[..., :3].mean(axis=2) < fill[..., :3].mean(axis=2) - 6) & (orig[..., 3] > 200)
+            # Satır satır: seçili her aralık, hemen solundaki ve sağındaki gerçek piksel arasında doğrusal geçişle
+            # doldurulur. Böylece rafın eğik ucu, cam ve ışık geçişi kendiliğinden devam eder; sonra hafif yumuşatılır.
+            fill = orig.copy()
+            for yy in range(sel.shape[0]):
+                row = sel[yy]
+                xs = np.where(np.diff(np.concatenate(([0], row.astype(int), [0]))) != 0)[0].reshape(-1, 2)
+                for xa, xb in xs:
+                    if ey0 + yy < shelf_top:
+                        # Raf yüzeyinin üstü (cam, direk): tabağın üstündeki temiz satır aşağı uzatılır.
+                        fill[yy, xa:xb] = a[ey0 - 1, ex0 + xa:ex0 + xb]
+                        continue
+                    # Raf yüzeyi: vitrinin içine bakan taraftaki (hep raf olan) renk satır boyunca devam eder; dış uçtaki
+                    # eğik kenara doğru dıştaki gerçek piksele yumuşakça geçer.
+                    gl, gr = ex0 + xa - 3, ex0 + xb + 1
+                    left = a[ey0 + yy, max(0, gl):max(1, gl + 2)].mean(axis=0)
+                    right = a[ey0 + yy, min(w - 2, gr):min(w - 1, gr + 2)].mean(axis=0)
+                    inner, outer = (right, left) if end[0] < inner_run[0] else (left, right)
+                    n = xb - xa
+                    t = np.clip(np.linspace(1, -2, n) if end[0] < inner_run[0] else np.linspace(-2, 1, n), 0, 1)[:, None]
+                    if outer[3] < 200:
+                        t = np.zeros_like(t)  # dışı cam ya da çerçeve: hiç karıştırma
+                    fill[yy, xa:xb] = inner * (1 - t) + outer * t
+            # Yalnızca raf yüzeyi yumuşatılır (cam ile opak raf karıştırılırsa beyaz bir şerit çıkar).
+            surf = np.arange(ey0, ey1)[:, None] >= shelf_top
+            smooth = np.stack([np.asarray(Image.fromarray(np.clip(fill[..., c], 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.2))).astype(float) for c in range(4)], axis=2)
+            fill = np.where((sel & surf & np.roll(surf, 3, axis=0))[..., None], smooth, fill)
+            fill[..., :3] += rng.normal(0, 1.6, fill[..., :3].shape)
+            m = Image.fromarray((sel * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6))
+            m = np.asarray(m).astype(float)[..., None] / 255
+            a[ey0:ey1, ex0:ex1] = a[ey0:ey1, ex0:ex1] * (1 - m) + fill * m
+    # Yeşil fon kesiminden kalan tırtıklı kenarlar: saydamlık kanalı küçük bir medyan süzgeçle düzeltilir (tek tük
+    # noktalar ve çentikler gider, gerçek kenarlar yerinde kalır).
+    alpha = Image.fromarray(np.clip(a[..., 3], 0, 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))
+    a[..., 3] = np.asarray(alpha).astype(float)
+    return np.clip(a, 0, 255)
+
+
+def clean_cut_edges(rgba):
+    """Yeşil fondan kesilen nesnenin kenarı: kenardaki yarı saydam pikseller açık gri kalıp beyaz bir hale ve tırtık
+    yapıyordu. Opak kısmın rengi kenara taşınır (açık kalan kenar pikselleri komşu opak rengi alır), saydamlık hafifçe
+    yumuşatılır; camın kendi yarı saydam dolgusu (kenardan uzak) değişmez."""
+    a = rgba.astype(float).copy()
+    alpha = a[..., 3]
+    opaque = (alpha >= 235).astype(float)
+    weight = np.asarray(Image.fromarray((opaque * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))).astype(float) / 255
+    col = np.stack([np.asarray(Image.fromarray(np.clip(a[..., c] * opaque, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))).astype(float) for c in range(3)], axis=2)
+    col = col / np.maximum(weight[..., None], 1e-3)
+    ring = (alpha < 235) & (weight > 0.04)
+    lighter = a[..., :3].mean(axis=2) > col.mean(axis=2) + 12
+    fix = ring & lighter
+    a[..., :3][fix] = col[fix]
+    # Kenar saydamlığı: tırtıkları gidermek için çok hafif yumuşatma, yalnızca kenar bandında.
+    soft = np.asarray(Image.fromarray(np.clip(alpha, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))).astype(float)
+    band = (weight > 0.02) & (weight < 0.98)
+    a[..., 3] = np.where(band, soft, alpha)
+    return np.clip(a, 0, 255)
+
+
 def prepare_green_item(key, rgba, max_side):
     h, w = rgba.shape[:2]
     scale = min(1, max_side / max(h, w))
@@ -650,7 +772,7 @@ def main():
     scene["kasa"] = cache("scene", "kasa", scene_out("kasa"), [os.path.join(SRC, "sahne", KASA)], lambda: prepare_scene_item("kasa", KASA))
     # Vitrinin camı saydam, içi görünür.
     scene["vitrin"] = cache("scene", "vitrin", scene_out("vitrin"), [os.path.join(SRC, "sahne", VITRIN)],
-                            lambda: prepare_green_item("vitrin", green_cutout(VITRIN, 0.22, (238, 240, 242)), 2000))
+                            lambda: prepare_green_item("vitrin", clean_cut_edges(remove_end_plates(green_cutout(VITRIN, 0.22, (238, 240, 242)))), 2000))
 
     sizes = {}
     for pid, name in PRODUCTS.items():

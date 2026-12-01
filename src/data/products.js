@@ -37,9 +37,9 @@ export const GIFT_NOTE_LIMIT = 80;
 // sizeCm: ürünün fotoğraftaki genişliğinin gerçek hayattaki yaklaşık karşılığı (cm).
 // Kutuda ürünler birbirine bu oranla basılır; cupcake küçük, kruvasan uzun durur.
 const SIZE_CM = {
-  kruvasan: 13, "tarcinli-rulo": 10, muffin: 8.5, "limonlu-kek": 8, cookie: 9,
+  kruvasan: 13, "tarcinli-rulo": 9, muffin: 8.5, "limonlu-kek": 8, cookie: 9,
   "meyveli-tart": 9, cupcake: 8.2, donut: 9.5, brownie: 7.5,
-  babka: 9.5, "cilekli-danish": 10, "san-sebastian": 10, "fistikli-rulo": 10, "kakuleli-dugum": 9.5,
+  babka: 9.5, "cilekli-danish": 9, "san-sebastian": 10, "fistikli-rulo": 10, "kakuleli-dugum": 9.5,
 };
 const product = (category, id, name, price, art, note) => ({
   id, category, name, price, art, note,

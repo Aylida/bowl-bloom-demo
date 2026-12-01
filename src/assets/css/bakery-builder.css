@@ -41,7 +41,7 @@
 .bk-shelf-art.is-front { bottom: -.5cqw; translate: calc(-50% + var(--dx)) 0; z-index: 2; }
 /* Geniş vitrin: tabaklar sık (sahnenin %8'i), etiketler dar. */
 .is-compact .bk-shelf-item .bk-tag { max-width: 9.6cqw; }
-.is-compact .bk-shelf-item .bk-tag strong { font-size: max(9px, .95cqw); }
+.is-compact .bk-shelf-item .bk-tag strong { font-size: max(8.5px, .85cqw); }
 .is-compact .bk-shelf-item .bk-tag span { font-size: max(8.5px, .9cqw); }
 .is-compact .bk-shelf-item .bk-count { left: 2.6cqw; top: -5.6cqw; }
 .bk-shelf-art .pastry-art, .bk-shelf-art .pastry-art-frame { width: 100%; height: 100%; }
@@ -52,7 +52,8 @@
 .bk-shelf-item .bk-tag { position: absolute; left: 50%; top: .35cqw; translate: -50% 0; width: max-content; max-width: 12.5cqw; white-space: normal; }
 /* Vitrinde etiket kutusu yok: yazı doğrudan camın üstünde, okunsun diye hafif açık bir hale ile. */
 .bk-shelf-item .bk-tag { padding: 0; border-radius: 0; background: none; box-shadow: none; color: #4a1620; text-shadow: 0 0 .25cqw rgba(255, 250, 246, .95), 0 0 .6cqw rgba(255, 250, 246, .8); }
-.bk-shelf-item .bk-tag strong { font-weight: 700; }
+.bk-shelf-item .bk-tag strong { font-weight: 700; font-size: max(8.5px, .9cqw); }
+.bk-shelf-item .bk-tag span { font-size: max(8px, .85cqw); }
 .bk-shelf-item .bk-tag span { color: var(--bk-accent); font-weight: 700; }
 .bk-count { position: absolute; display: grid; place-items: center; min-width: 2.4cqw; height: 2.4cqw; padding: 0 .45cqw; border-radius: 999px; background: var(--bk-accent); color: #fff6ec; font-size: max(10px, 1.2cqw); font-weight: 700; box-shadow: 0 .2cqw .5cqw rgba(122, 31, 43, .3); }
 .bk-shelf-item .bk-count { left: 3.6cqw; top: -5.4cqw; }
@@ -330,3 +331,13 @@
   text-shadow: 0 .08cqw 0 rgba(40, 18, 8, .9), 0 0 .8cqw rgba(255, 214, 150, .35); pointer-events: none; }
 .bk-scene:not(.is-phone) .bk-brand::before, .bk-scene:not(.is-phone) .bk-brand::after { content: ""; width: 3cqw; height: 1px; background: linear-gradient(90deg, transparent, #d9b878); }
 .bk-scene:not(.is-phone) .bk-brand::after { background: linear-gradient(90deg, #d9b878, transparent); }
+
+/* Telefonda fiş küçük: kutu ve düğmelerle birlikte ekrana sığsın. */
+@media (max-width: 760px) {
+  .bk-final { gap: 14px; padding: 16px 12px; }
+  .bk-final-box { width: min(330px, 74vw); }
+  .bk-final-paper { width: min(280px, 78vw); padding: 14px 14px 12px; font-size: 12px; }
+  .bk-final-paper .bk-receipt { font-size: 12px; }
+  .bk-final-paper .bk-receipt * { font-size: inherit; }
+  .bk-final-paper .bk-receipt-total strong, .bk-final-paper .bk-final-brand { font-size: 18px; }
+}
