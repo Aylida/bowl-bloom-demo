@@ -85,7 +85,7 @@ function SlotItem({ entry, layout, onRemove, disabled, targeted }) {
       <motion.button ref={flyRef} type="button" className="bk-slot-button" initial={{ opacity: 0, scale: 0.6 }} animate={controls}
         onClick={() => onRemove(entry.uid)} disabled={disabled} aria-label={`${product.name} kutudan çıkar`} title={disabled ? product.name : `${product.name} — çıkarmak için dokun`}>
         <img className="bk-top-photo" src={product.top} alt="" draggable="false" />
-        <ItemDrizzle sauces={(entry.sauces || []).map((id) => extraById[id]).filter(Boolean)} uid={entry.uid} />
+        <ItemDrizzle mask={product.topMask} sauces={(entry.sauces || []).map((id) => extraById[id]).filter(Boolean)} uid={entry.uid} />
       </motion.button>
     </motion.div>
   );
@@ -106,13 +106,13 @@ export const POUR = 0.75;
 // Bir ürüne dökülen sos yalnızca ilk görünüşünde dökülerek gelir; yeniden çizimde (ör. kutu boyutu) tekrar etmez.
 const poured = new Set();
 
-function ItemDrizzle({ sauces, uid }) {
+function ItemDrizzle({ mask, sauces, uid }) {
   const reduced = useReducedMotion();
   const [fresh] = useState(() => new Set());
   if (!sauces.length) return null;
   const seed = seedOf(uid);
   return (
-    <span className="bk-item-drizzle" aria-hidden="true">
+    <span className="bk-item-drizzle" style={{ "--mask": `url(${mask})` }} aria-hidden="true">
       {sauces.map((sauce, index) => {
         const key = `${uid}:${sauce.id}`;
         if (!poured.has(key)) { poured.add(key); fresh.add(key); }

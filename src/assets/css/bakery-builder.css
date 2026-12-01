@@ -239,7 +239,9 @@
 }
 
 /* Dökülmüş sos fotoğrafı: ürünün ortasında; --r açılan dairenin yarıçapı (dökülme). */
-.bk-item-drizzle { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+/* Sos ürünün biçimiyle kesilir: kenardan içeride yumuşakça silinir, ürünün dışına taşmaz. */
+.bk-item-drizzle { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat; }
 .bk-drizzle-photo { grid-area: 1 / 1; height: auto; max-height: 88%; object-fit: contain;
   -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--r) - 6%), transparent var(--r));
   mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--r) - 6%), transparent var(--r));

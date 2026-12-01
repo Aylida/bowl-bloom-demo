@@ -223,6 +223,19 @@ def prepare_product(pid, name):
     return {"base": round(float(base), 3), "aspect": round(cw / ch, 4)}
 
 
+def prepare_top_mask(src, dst):
+    """Sos maskesi: ürünün üstten görünüşünün biçimi, kenardan biraz içeri çekilip yumuşatılır. Sos ürünün dışına
+    taşmaz, kenara yaklaşınca yavaşça silinir (kruvasan uçları, cheesecake dilimi gibi dar yerler)."""
+    alpha = Image.open(src).convert("RGBA").getchannel("A").point(lambda v: 255 if v > 128 else 0)
+    side = min(alpha.size)
+    erode = max(3, round(side * 0.035)) | 1
+    alpha = alpha.filter(ImageFilter.MinFilter(erode)).filter(ImageFilter.GaussianBlur(side * 0.03))
+    out = Image.new("RGBA", alpha.size, (255, 255, 255, 0))
+    out.putalpha(alpha)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    out.save(dst, "WEBP", quality=80)
+
+
 def prepare_top_product(pid, name):
     """Üstten çekilmiş ürün: gölge her yöne düşebilir, bu yüzden yalnızca ilk (oran) geçiş kullanılır."""
     arr = whiten(np.asarray(Image.open(os.path.join(SRC, "ustten", "urunler", name)).convert("RGB")).astype(float))
@@ -636,6 +649,9 @@ def main():
         else:
             print("işleniyor: üstten", pid)
             sizes[pid]["top"] = prepare_top_product(pid, name)
+        mask_path = os.path.join(OUT, "products", "top-mask", f"{pid}.webp")
+        if force or not fresh([mask_path], [out_path]):
+            prepare_top_mask(out_path, mask_path)
 
     boxes = {}
     for size, spec in BOXES.items():

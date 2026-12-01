@@ -47,6 +47,7 @@ const product = (category, id, name, price, art, note) => ({
   photo: `/assets/products/${id}.webp`,
   // Kutunun içinde ürün tam üstten görünür (ayrı fotoğraf).
   top: `/assets/products/top/${id}.webp`,
+  topMask: `/assets/products/top-mask/${id}.webp`,
   topAspect: geometry.products[id]?.top ?? 1,
   base: geometry.products[id]?.base ?? 0.92,
   aspect: geometry.products[id]?.aspect ?? 1,
