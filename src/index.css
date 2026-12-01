@@ -1,0 +1,103 @@
+:root {
+  --cream: #f8f5ec;
+  --cream-dark: #eee9dc;
+  --olive: #344b35;
+  --olive-dark: #243728;
+  --sage: #b8c7a6;
+  --burgundy: #4c6649; /* Adaçayı vurgu rengi; adı eski dosyalarla uyum için aynı kaldı. */
+  --burgundy-soft: rgba(94, 122, 90, 0.14);
+  --burgundy-hover: rgba(94, 122, 90, 0.22);
+  --burgundy-border: rgba(94, 122, 90, 0.3);
+  --burgundy-dark: #3e5540;
+  --mustard: #d8b75c;
+  --text: #28372b;
+  --muted: #7b8174;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* The scrolling canvas uses the brand color; the app paints the normal page. */
+html,
+body {
+  background-color: #6D0808;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-family-primary);
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--cream);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-primary);
+  font-weight: 600;
+}
+
+a {
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+}
+/* Main layout container */
+.container {
+  width: 100%;
+  max-width: 1320px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+@media (max-width: 1399px) {
+  .container {
+    max-width: 1140px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .container {
+    max-width: 960px;
+  }
+}
+
+@media (max-width: 991px) {
+  .container {
+    max-width: 720px;
+  }
+}
+
+@media (max-width: 767px) {
+  .container {
+    max-width: 540px;
+  }
+}
+
+@media (max-width: 575px) {
+  .container {
+    max-width: 100%;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+/* Shared timing only; section-specific selectors own every animated layer. */
+@keyframes studio-wave-breathe { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.006); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  [data-studio-reveal] { opacity: 1 !important; transform: none !important; }
+}
+
+button, input, select, textarea { font-family: var(--font-family-primary); }

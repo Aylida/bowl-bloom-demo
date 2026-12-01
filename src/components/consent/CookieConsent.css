@@ -1,0 +1,174 @@
+.cookie-banner,
+.cookie-dialog {
+  --cookie-ink: #2d0000;
+  --cookie-accent: #6d0808;
+  --cookie-rule: #6d08081c;
+  color: var(--cookie-ink);
+  background: #f8f4e9;
+  border: 1px solid var(--cookie-rule);
+  border-radius: 18px;
+  box-shadow: 0 8px 28px #2d000018;
+  font-family: Montserrat, sans-serif;
+  font-size: .8125rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.cookie-banner {
+  position: fixed;
+  z-index: 1050;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  width: min(352px, calc(100% - 48px));
+  padding: 16px 16px 10px;
+}
+
+.cookie-dialog {
+  width: min(396px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 14px 16px 10px;
+  overflow: auto;
+}
+
+.cookie-dialog::backdrop { background: #2d000050; }
+
+.cookie-banner h2,
+.cookie-dialog h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cookie-banner h2 svg,
+.cookie-dialog h2 svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--cookie-accent);
+  stroke-width: 1.55;
+}
+
+.cookie-banner p,
+.cookie-dialog p { margin: 0; }
+
+.cookie-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cookie-actions button {
+  min-height: 40px;
+  padding: 6px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--cookie-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  touch-action: manipulation;
+}
+
+.cookie-links,
+.cookie-dialog-heading,
+.cookie-category h3,
+.cookie-category label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.cookie-links { flex-wrap: wrap; margin-top: 4px; font-size: .75rem; }
+
+.cookie-links a,
+.cookie-text-action,
+.cookie-footer-button {
+  color: #6d0808;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+
+.cookie-links a,
+.cookie-text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+}
+
+.cookie-links svg { flex: none; width: 13px; height: 13px; }
+
+.cookie-text-action,
+.cookie-close,
+.cookie-footer-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.cookie-dialog-heading h2 { margin: 0; }
+
+.cookie-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--cookie-accent);
+}
+
+.cookie-close svg { width: 16px; height: 16px; }
+
+.cookie-category {
+  padding-block: 9px;
+  border-bottom: 1px solid var(--cookie-rule);
+}
+
+.cookie-category h3,
+.cookie-category label { margin: 0 0 3px; font-size: .875rem; font-weight: 600; }
+.cookie-category h3 span { font-size: .75rem; font-weight: 400; color: #50574b; }
+.cookie-category label { min-height: 28px; cursor: pointer; }
+.cookie-category input { width: 18px; height: 18px; margin: 0 4px 0 0; accent-color: var(--cookie-accent); }
+
+.cookie-banner :focus-visible,
+.cookie-dialog :focus-visible,
+.cookie-footer-button:focus-visible { outline: 2px solid #6d0808; outline-offset: 2px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .cookie-actions button:hover { background: #4d0606; }
+  .cookie-close:hover { background: #ede4d4; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cookie-banner {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 180ms cubic-bezier(.23, 1, .32, 1), transform 180ms cubic-bezier(.23, 1, .32, 1);
+  }
+
+  @starting-style {
+    .cookie-banner { opacity: 0; transform: translateY(6px); }
+  }
+}
+
+@media (max-width: 480px) {
+  .cookie-banner {
+    width: auto;
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 13px 13px 6px;
+  }
+
+  .cookie-actions button, .cookie-close { min-height: 44px; }
+  .cookie-close { width: 44px; }
+  .cookie-links a, .cookie-text-action { min-height: 36px; }
+}

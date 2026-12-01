@@ -1,0 +1,92 @@
+{
+  "brand": "Gastro Cosmic",
+  "/": {
+    "title": "Gastro Cosmic",
+    "description": "Restoran ve kafeler için yapay zekâ destekli yemek görselleri hazırlıyoruz. Menü, sosyal medya ve reklam için ürün görsellerinizi yenileyin, ücretsiz örnek isteyin.",
+    "index": true,
+    "preloadHero": [
+      {
+        "src": "/assets/banner/header/web/banner-kahvalti.jpg",
+        "media": "(width > 760px)"
+      },
+      {
+        "src": "/assets/banner/header/web/banner-kahvalti-m.jpg",
+        "media": "(max-width: 760px)"
+      }
+    ]
+  },
+  "/hizmetler": {
+    "title": "Restoran Görsel İçerik Hizmetleri | Gastro Cosmic",
+    "description": "Yemek ve ürün görseli üretimi, restoran sosyal medya tasarımı ve markanıza özel interaktif QR menü seçeneklerini keşfedin. Ücretsiz örnek talep edin.",
+    "index": true,
+    "services": [
+      {
+        "name": "Menü ve ürün görselleri",
+        "description": "Mevcut ürün fotoğraflarından menü ve tanıtım için yapay zekâ destekli görseller.",
+        "fragment": "hizmet-menu"
+      },
+      {
+        "name": "İnteraktif QR menü",
+        "description": "Restoran misafirlerinin ürün ve malzeme seçerek kendi tabağını oluşturabildiği dijital menü.",
+        "fragment": "hizmet-build-your-own"
+      },
+      {
+        "name": "Sosyal medya içerik tasarımı",
+        "description": "Yemek markaları için ürüne ve markanın tarzına uygun konsept görseller.",
+        "fragment": "hizmet-social"
+      }
+    ]
+  },
+  "/paketler": {
+    "title": "Paketler ve Aylık Fiyatlar | Gastro Cosmic",
+    "description": "QR menü, website, sipariş programı ve aylık yemek görseli paketlerimizin detaylı içeriğini, görsel haklarını ve ödeme koşullarını inceleyin.",
+    "index": true
+  },
+  "/sss": {
+    "title": "Sık Sorulan Sorular | Gastro Cosmic",
+    "description": "Görsel üretimi, QR menü, kurumsal web sitesi, interaktif sipariş sistemi ve abonelik süreçleri hakkında sık sorulan sorular.",
+    "index": true,
+    "faq": true
+  },
+  "/interaktif-menu": {
+    "title": "İnteraktif QR Menü Demosu | Gastro Cosmic",
+    "description": "Restoranlara yönelik interaktif QR menü deneyimini keşfedin. Canlı demoda malzemeleri seçin, kendi kasenizi oluşturun ve seçimlerin toplamını görün.",
+    "index": true
+  },
+  "/gizlilik-politikasi": {
+    "label": "Gizlilik Politikası",
+    "title": "Gizlilik Politikası | Gastro Cosmic",
+    "description": "Gastro Cosmic sitesindeki ziyaretler, örnek talepleri, iletişim ve analiz için kişisel verilerin nasıl işlendiğini öğrenin."
+  },
+  "/kvkk-aydinlatma-metni": {
+    "label": "KVKK Aydınlatma Metni",
+    "title": "KVKK Aydınlatma Metni | Gastro Cosmic",
+    "description": "Gastro Cosmic sitesinde veri işleme amaçlarını, alıcı gruplarını, KVKK kapsamındaki hakları ve başvuru yollarını inceleyin."
+  },
+  "/kullanim-kosullari": {
+    "label": "Kullanım Koşulları",
+    "title": "Kullanım Koşulları | Gastro Cosmic",
+    "description": "Gastro Cosmic sitesinin kullanımı, ücretsiz örnek talepleri, hizmet teklifleri ve görsellerin kullanım koşulları hakkında bilgi alın."
+  },
+  "/cerez-politikasi": {
+    "label": "Çerez Politikası",
+    "title": "Çerez Politikası | Gastro Cosmic",
+    "description": "Gastro Cosmic sitesindeki zorunlu ve analitik teknolojileri, saklama sürelerini ve tercih seçeneklerini inceleyin."
+  },
+  "/embed/bowl-builder": {
+    "title": "Mobil Kase Oluşturucu | Gastro Cosmic",
+    "description": "İnteraktif menü demosunun gömülü mobil kase oluşturucusunda malzemeleri seçin ve toplamı görün."
+  },
+  "/dev/ceramic-bowl": {
+    "title": "Seramik Kase Önizlemesi | Gastro Cosmic",
+    "description": "Seramik kase çalışmasının 3B geliştirme önizlemesi."
+  },
+  "/dev/ingredient-placement": {
+    "title": "Malzeme Yerleşimi Önizlemesi | Gastro Cosmic",
+    "description": "Kase malzemelerinin yerleşimine ait 3B geliştirme önizlemesi."
+  },
+  "/404": {
+    "title": "Sayfa Bulunamadı | Gastro Cosmic",
+    "description": "Aradığınız sayfa taşınmış veya kaldırılmış olabilir. Ana sayfaya dönerek hizmetleri keşfedebilirsiniz."
+  }
+}

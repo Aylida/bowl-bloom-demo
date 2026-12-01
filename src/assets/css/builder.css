@@ -1,0 +1,1450 @@
+
+.bloom-builder {
+    position: relative;
+    min-height: 100vh;
+    padding: 10px 0 18px;
+    color: #344b35;
+    background-color: #f6f5ec;
+    background-image:
+      linear-gradient(
+        rgba(255, 255, 255, 0.72) 2px,
+        transparent 2px
+      ),
+      linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.72) 2px,
+        transparent 2px
+      );
+    background-size: 86px 43px;
+    overflow: hidden;
+  }
+  
+  .bloom-builder *,
+  .bloom-builder *::before,
+  .bloom-builder *::after {
+    box-sizing: border-box;
+  }
+  
+  .bloom-container {
+    position: relative;
+    z-index: 2;
+    max-width: 1360px;
+  }
+  
+  .bloom-decor {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  
+  .bloom-lamp {
+    position: absolute;
+    top: 0;
+    width: 80px;
+    height: 85px;
+  }
+  
+  .bloom-lamp-left {
+    left: 7%;
+  }
+  
+  .bloom-lamp-right {
+    right: 7%;
+  }
+  
+  .bloom-lamp-cord {
+    display: block;
+    width: 2px;
+    height: 40px;
+    margin: 0 auto;
+    background: #a99d80;
+  }
+  
+  .bloom-lamp-shade {
+    display: block;
+    width: 68px;
+    height: 35px;
+    margin: 0 auto;
+    border-radius: 50px 50px 12px 12px;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--burgundy) 65%, white),
+      var(--burgundy)
+    );
+    box-shadow: 0 8px 18px rgba(80, 52, 48, 0.08);
+  }
+  
+  .bloom-lamp-right .bloom-lamp-shade {
+    background: linear-gradient(
+      180deg,
+      #adc1a4,
+      #789477
+    );
+  }
+  
+  .bloom-shelf {
+    position: absolute;
+    top: 150px;
+    width: 165px;
+  }
+  
+  .bloom-shelf-left {
+    left: 2%;
+  }
+  
+  .bloom-shelf-right {
+    right: 2%;
+  }
+  
+  .bloom-shelf-items {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px;
+    padding-bottom: 4px;
+  }
+  
+  .bloom-shelf-items span {
+    font-size: 25px;
+  }
+  
+  .bloom-shelf-plank {
+    display: block;
+    height: 12px;
+    width: 100%;
+    border-radius: 8px;
+    background: #d4b58f;
+    box-shadow: 0 5px 9px rgba(76, 57, 39, 0.12);
+  }
+  
+  .bloom-intro {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  
+  .bloom-eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.8px;
+    font-weight: 700;
+    color: var(--burgundy);
+  }
+  
+  .bloom-intro h1 {
+    font-family: "Montserrat", sans-serif;
+    font-size: clamp(29px, 2.8vw, 40px);
+    line-height: 1.1;
+    margin: 4px 0 2px;
+  }
+  
+  .bloom-intro p {
+    color: #7e8477;
+    font-size: 11px;
+    margin: 0;
+  }
+  
+  /* Responsive bowl controls: desktop card and compact mobile layout. */
+  .bloom-controls-wrap {
+    margin: 8px auto 12px;
+    width: min(100%, 1100px);
+  }
+
+  .bloom-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "top top" "heading heading" "selection selection" "actions total";
+    gap: 10px 18px;
+    padding: 16px 20px;
+    color: #244331;
+    background: #f8f3e9;
+    border: 1px solid #e9dfce;
+    border-radius: 22px;
+    box-shadow: 0 6px 20px rgba(76, 60, 36, 0.08);
+  }
+
+  .bloom-controls-top {
+    grid-area: top;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .bloom-controls-progress {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .bloom-controls-progress li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 7px clamp(8px, 1vw, 12px);
+    border: 1px solid #e9e0d2;
+    border-radius: 999px;
+    color: #42604a;
+    font-size: clamp(10px, 1vw, 12px);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .bloom-controls-progress li.current {
+    background: #244331;
+    border-color: #244331;
+    color: #fffdf4;
+    box-shadow: 0 3px 8px rgba(36, 67, 49, 0.12);
+  }
+
+  .bloom-controls-progress li.done {
+    background: #edf3e8;
+    border-color: #c8d9be;
+  }
+
+  .bloom-controls-step-icon {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    opacity: 0.8;
+  }
+
+  .bloom-controls-step-label {
+    flex-shrink: 0;
+    padding-left: 16px;
+    border-left: 1px solid #e9e0d2;
+    color: #6d705f;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    white-space: nowrap;
+  }
+
+  .bloom-controls-mobile-category {
+    display: none;
+  }
+
+  .bloom-controls-heading {
+    grid-area: heading;
+    min-width: 0;
+  }
+
+  .bloom-controls-heading h2 {
+    margin: 0 0 3px;
+    color: #244331;
+    font-size: clamp(30px, 2.6vw, 34px);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .bloom-controls-heading p {
+    margin: 0;
+    color: #63705e;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .bloom-controls-total {
+    grid-area: total;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-left: 16px;
+    border-left: 1px solid #e9e0d2;
+  }
+
+  .bloom-controls-total small {
+    color: #777264;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+  }
+
+  .bloom-controls-total strong {
+    color: #244331;
+    font-family: "Montserrat", sans-serif;
+    font-size: 28px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .bloom-controls-selection {
+    grid-area: selection;
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 1px solid #eee5d5;
+  }
+
+  .bloom-controls-selection-label {
+    display: block;
+    margin-bottom: 7px;
+    color: #817967;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+  }
+
+  .bloom-controls-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bloom-controls-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    max-width: 100%;
+    padding: 6px 12px;
+    border: 1px solid #bfd3b1;
+    border-radius: 20px;
+    background: #edf4e7;
+    color: #293e2d;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .bloom-controls-chip > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .bloom-controls-chip strong {
+    flex-shrink: 0;
+    color: #ac503b;
+    white-space: nowrap;
+  }
+
+  .bloom-controls-empty {
+    margin: 0;
+    color: #737563;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .bloom-controls-actions {
+    grid-area: actions;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .bloom-controls-actions button,
+  .bloom-controls-complete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 18px;
+    border: 1px solid #d6c8b0;
+    border-radius: 999px;
+    background: transparent;
+    color: #244331;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .bloom-controls-actions svg {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+  }
+
+  .bloom-controls-actions .bloom-controls-reset {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    background: var(--burgundy-soft);
+    border-color: var(--burgundy-border);
+  }
+
+  .bloom-controls-back {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .bloom-controls-actions .bloom-controls-next,
+  .bloom-controls-complete {
+    grid-column: 2;
+    grid-row: 1;
+    background: #244331;
+    border-color: #244331;
+    color: #fffdf4;
+  }
+
+  .bloom-controls-actions button:hover:not(:disabled) {
+    background: var(--burgundy-hover);
+    border-color: var(--burgundy-border);
+  }
+
+  .bloom-controls-actions .bloom-controls-next:hover:not(:disabled) {
+    background: #355b41;
+    border-color: #355b41;
+  }
+
+  .bloom-controls-actions button:focus-visible {
+    outline: 3px solid var(--burgundy);
+    outline-offset: 3px;
+  }
+
+  .bloom-controls-actions button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @media (min-width: 769px) {
+    .bloom-controls-wrap {
+      width: 100%;
+      max-width: 700px;
+    }
+
+    .bloom-controls {
+      gap: 8px 16px;
+      padding: 12px 18px;
+    }
+
+    .bloom-controls-top {
+      gap: 12px;
+    }
+
+    .bloom-controls-progress {
+      gap: 5px;
+    }
+
+    .bloom-controls-progress li {
+      gap: 5px;
+      padding: 7px 9px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .bloom-controls-step-label {
+      padding-left: 10px;
+      letter-spacing: 1.2px;
+    }
+
+    .bloom-controls-actions button,
+    .bloom-controls-complete {
+      padding-inline: 14px;
+      white-space: nowrap;
+    }
+
+    .bloom-controls-selection {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .bloom-controls-selection-label {
+      flex-shrink: 0;
+      margin-bottom: 0;
+    }
+
+    .bloom-controls-chips {
+      flex: 1;
+      min-width: 0;
+      gap: 5px;
+    }
+
+    .bloom-controls-chip {
+      padding: 4px 10px;
+      font-size: 11px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .bloom-controls-wrap {
+      margin-top: 12px;
+    }
+
+    .bloom-controls {
+      grid-template-areas: "top top" "heading total" "selection selection" "actions actions";
+      gap: 14px 12px;
+      padding: clamp(16px, 4vw, 22px);
+      border-radius: 25px;
+    }
+
+    .bloom-controls-top {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .bloom-controls-progress {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .bloom-controls-progress li {
+      display: block;
+      height: 5px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: #e5d9bf;
+      box-shadow: none;
+    }
+
+    .bloom-controls-progress li.done {
+      background: #8eb785;
+    }
+
+    .bloom-controls-progress li.current {
+      background: #244331;
+      box-shadow: none;
+    }
+
+    .bloom-controls-step-icon,
+    .bloom-controls-step-name,
+    .bloom-controls-selection-label,
+    .bloom-controls-reset span {
+      display: none;
+    }
+
+    .bloom-controls-step-label {
+      padding: 0;
+      border: 0;
+      font-size: 10px;
+      line-height: 1.5;
+      letter-spacing: 1.5px;
+      white-space: normal;
+    }
+
+    .bloom-controls-mobile-category {
+      display: inline;
+    }
+
+    .bloom-controls-heading h2 {
+      font-size: clamp(26px, 6.6vw, 34px);
+      margin-bottom: 4px;
+    }
+
+    .bloom-controls-heading p {
+      font-size: 12px;
+    }
+
+    .bloom-controls-total {
+      align-self: center;
+      padding: 0;
+      border: 0;
+    }
+
+    .bloom-controls-total strong {
+      color: #b94f37;
+      font-size: clamp(25px, 6.5vw, 32px);
+    }
+
+    .bloom-controls-selection {
+      padding-top: 14px;
+    }
+
+    .bloom-controls-actions {
+      grid-template-columns: 44px minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 8px;
+    }
+
+    .bloom-controls-actions button,
+    .bloom-controls-complete {
+      min-height: 46px;
+      padding: 10px 8px;
+      gap: 6px;
+      font-size: clamp(11px, 3.1vw, 13px);
+    }
+
+    .bloom-controls-actions .bloom-controls-reset {
+      grid-column: 1;
+      justify-self: stretch;
+      align-self: center;
+      width: 44px;
+      min-height: 44px;
+      padding: 0;
+      background: transparent;
+      border-color: #d6c8b0;
+    }
+
+    .bloom-controls-back {
+      grid-column: 2;
+    }
+
+    .bloom-controls-actions .bloom-controls-next,
+    .bloom-controls-complete {
+      grid-column: 3;
+    }
+  }
+
+  .bloom-workspace {
+    background: #fffdf8;
+    border: 1px solid #e9dfcf;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 16px 38px rgba(54, 65, 45, 0.07);
+  }
+  
+  .bloom-main-layout {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1.08fr)
+      minmax(0, 0.92fr);
+    align-items: stretch;
+  }
+  
+  .bloom-stage {
+    position: relative;
+    min-width: 0;
+    min-height: 430px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 14px 12px;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        ellipse at center,
+        #f2e7d6 0%,
+        #f8f2e8 57%,
+        #fffaf2 100%
+      );
+  }
+  
+  .bloom-stage-caption {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    width: max-content;
+    max-width: 95%;
+    padding: 5px 12px;
+    border-radius: 30px;
+    background: rgba(255, 253, 248, 0.9);
+    color: #989985;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-align: center;
+    pointer-events: none;
+  }
+  
+  .bloom-bowl {
+    position: relative;
+    width: min(410px, 92%);
+    max-width: 410px;
+    aspect-ratio: 1 / 1;
+    margin: 12px auto 0;
+    border-radius: 50%;
+    overflow: visible;
+    isolation: isolate;
+    flex-shrink: 0;
+    transition: filter 0.2s ease;
+  }
+  
+  .bloom-bowl-ready {
+    filter: drop-shadow(
+      0 0 13px rgba(102, 145, 96, 0.3)
+    );
+  }
+  
+  .bloom-bowl-image {
+    position: relative;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    box-shadow: 0 20px 40px rgba(68, 58, 38, 0.12);
+  }
+  
+  .bloom-rice-layer,
+  .bloom-greens-layer,
+  .bloom-soba-layer {
+    position: absolute;
+    left: 0;
+    top: -18%;
+    width: 100%;
+    height: 118%;
+    pointer-events: none;
+  }
+  
+  .bloom-rice-layer,
+  .bloom-greens-layer {
+    z-index: 1;
+  }
+  
+  .bloom-soba-layer {
+    z-index: 3;
+  }
+  
+  .bloom-rice-layer canvas,
+  .bloom-greens-layer canvas,
+  .bloom-soba-layer canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  
+  .bloom-food-area {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  
+  .bloom-food-piece {
+    position: absolute;
+    width: 24%;
+    height: 24%;
+    object-fit: contain;
+    transform-origin: center;
+    filter: drop-shadow(
+      0 5px 4px rgba(52, 42, 28, 0.14)
+    );
+  }
+  
+  .bloom-empty-hint {
+    position: absolute;
+    bottom: 10px;
+    color: #9c9586;
+    font-size: 11px;
+    text-align: center;
+    pointer-events: none;
+  }
+  
+  .bloom-bowl-drop-ring {
+    position: absolute;
+    inset: 8%;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 3px dashed rgba(69, 110, 66, 0.7);
+    border-radius: 50%;
+    background: rgba(224, 239, 218, 0.16);
+    color: #344b35;
+    font-size: 13px;
+    font-weight: 700;
+    pointer-events: none;
+  }
+  
+  .bloom-bowl-drop-ring svg {
+    width: 25px;
+    height: 25px;
+  }
+  
+  .bloom-counter {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 17px 18px;
+    background: #f3ecdf;
+    border-left: 1px solid #e8dfcd;
+  }
+  
+  .bloom-counter-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+  
+  .bloom-counter-heading span {
+    display: block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--burgundy);
+  }
+  
+  .bloom-counter-heading h3 {
+    font-family: "Montserrat", sans-serif;
+    font-size: clamp(19px, 1.8vw, 23px);
+    line-height: 1.2;
+    margin: 4px 0 0;
+    color: #344b35;
+  }
+  
+  .bloom-counter-heading p {
+    margin: 4px 0 0;
+    color: #8c897e;
+    font-size: 10px;
+  }
+  
+  .bloom-counter-heading small {
+    white-space: nowrap;
+    padding: 5px 9px;
+    border: 1px solid #e6dac5;
+    border-radius: 30px;
+    background: #fffaf2;
+    color: #7d8071;
+    font-size: 10px;
+  }
+  
+  .bloom-ingredient-row {
+    display: grid;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    align-content: start;
+  }
+  
+  .bloom-ingredient {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 6px 5px 8px;
+    border: 1px solid transparent;
+    border-radius: 18px;
+    background: transparent;
+    color: #344b35;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    transition:
+      transform 0.2s ease,
+      background 0.2s ease,
+      opacity 0.2s ease;
+  }
+  
+  .bloom-ingredient:hover:not(:disabled) {
+    transform: translateY(-3px);
+    background: rgba(255, 253, 247, 0.45);
+  }
+  
+  .bloom-ingredient:active:not(:disabled) {
+    cursor: grabbing;
+  }
+  
+  .bloom-ingredient.dragging {
+    cursor: grabbing;
+  }
+  
+  .bloom-ingredient.dragging
+  .bloom-mini-plate-inner img {
+    opacity: 0.35;
+  }
+  
+  .bloom-ingredient.active {
+    background: rgba(222, 235, 216, 0.45);
+    border-color: #b6c8ae;
+    cursor: pointer;
+  }
+  
+  .bloom-ingredient:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  
+  .bloom-mini-plate {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(142px, 95%);
+    height: 85px;
+    pointer-events: none;
+  }
+  
+  .bloom-mini-plate::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 76%;
+    height: 13px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: rgba(72, 56, 38, 0.15);
+    filter: blur(5px);
+  }
+  
+  .bloom-mini-plate::after {
+    content: "";
+    position: absolute;
+    bottom: 7px;
+    left: 50%;
+    width: 126px;
+    max-width: 100%;
+    height: 55px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        ellipse at 50% 38%,
+        #fffdf6 0%,
+        #fffaf0 47%,
+        #e8dcc8 67%,
+        #fffaf1 76%,
+        #d7c8b2 86%,
+        #fffdf6 100%
+      );
+    border: 2px solid #e8dccb;
+    box-shadow:
+      inset 0 2px 5px rgba(130, 107, 76, 0.13),
+      0 4px 0 #e5d7c2,
+      0 6px 9px rgba(83, 67, 46, 0.12);
+  }
+  
+  .bloom-mini-plate-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+  
+  .bloom-mini-plate-inner img {
+    display: block;
+    width: 100%;
+    height: 78px;
+    max-width: 112px;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(
+      0 5px 3px rgba(62, 48, 30, 0.18)
+    );
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
+  }
+  
+  .bloom-ingredient:hover:not(:disabled)
+  .bloom-mini-plate-inner img {
+    transform: translateY(-4px) scale(1.06);
+  }
+  
+  .bloom-selected-check {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #344b35;
+    color: white;
+    box-shadow: 0 3px 7px rgba(0, 0, 0, 0.12);
+  }
+  
+  .bloom-ingredient strong {
+    font-size: 11px;
+    line-height: 1.3;
+    text-align: center;
+    margin-top: 3px;
+    pointer-events: none;
+  }
+  
+  .bloom-ingredient-price {
+    margin-top: 4px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    background: var(--burgundy-soft);
+    color: var(--burgundy);
+    font-size: 10px;
+    pointer-events: none;
+  }
+  
+  .bloom-drag-preview {
+    position: fixed;
+    z-index: 99999;
+    width: 115px;
+    height: 115px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    will-change: left, top;
+  }
+  
+  .bloom-drag-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(
+      0 12px 8px rgba(51, 43, 30, 0.22)
+    );
+  }
+  
+  .bloom-bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 9px 18px;
+    border-top: 1px solid #e8dfcd;
+    background: #fffdf8;
+  }
+  
+  .bloom-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border: 1px solid #ded8ca;
+    border-radius: 24px;
+    background: transparent;
+    color: #52634f;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  
+  .bloom-reset:hover {
+    background: #e9f0e3;
+  }
+  
+  .bloom-bottom-note {
+    color: #a29c8b;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+  }
+  
+  @media (min-width: 1100px) and (max-height: 850px) {
+    .bloom-builder {
+      padding-top: 6px;
+      padding-bottom: 10px;
+    }
+  
+    .bloom-intro {
+      margin-bottom: 5px;
+    }
+  
+    .bloom-intro h1 {
+      font-size: 34px;
+    }
+  
+    .bloom-stage {
+      min-height: 375px;
+    }
+  
+    .bloom-bowl {
+      width: min(355px, 90%);
+    }
+  
+    .bloom-counter {
+      padding: 12px 15px;
+    }
+  
+    .bloom-counter-heading {
+      margin-bottom: 6px;
+    }
+  
+    .bloom-ingredient-row {
+      gap: 4px 9px;
+    }
+  
+    .bloom-ingredient {
+      padding: 3px 5px 5px;
+    }
+  
+    .bloom-mini-plate {
+      height: 72px;
+    }
+  
+    .bloom-mini-plate::after {
+      height: 46px;
+      width: 115px;
+    }
+  
+    .bloom-mini-plate-inner img {
+      height: 65px;
+      max-width: 100px;
+    }
+  
+    .bloom-bottom-bar {
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+  }
+  
+  @media (max-width: 1099px) {
+    .bloom-shelf {
+      display: none;
+    }
+  
+    .bloom-main-layout {
+      grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+    }
+  
+    .bloom-stage {
+      min-height: 400px;
+    }
+  
+    .bloom-bowl {
+      width: min(370px, 94%);
+    }
+  
+    .bloom-counter {
+      padding: 14px;
+    }
+  
+    .bloom-ingredient-row {
+      gap: 7px;
+    }
+  
+    .bloom-mini-plate {
+      height: 75px;
+    }
+  
+    .bloom-mini-plate-inner img {
+      height: 70px;
+    }
+  }
+  
+  @media (max-width: 767px) {
+    .bloom-builder {
+      padding: 16px 0 30px;
+      background-size: 58px 38px;
+    }
+  
+    .bloom-lamp {
+      display: none;
+    }
+  
+    .bloom-intro {
+      margin-bottom: 12px;
+    }
+  
+    .bloom-intro h1 {
+      font-size: 32px;
+    }
+  
+    .bloom-intro p {
+      font-size: 11px;
+    }
+  
+    .bloom-workspace {
+      border-radius: 18px;
+    }
+  
+    .bloom-main-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  
+    .bloom-stage {
+      min-height: 340px;
+      padding: 23px 12px 15px;
+    }
+  
+    .bloom-bowl {
+      width: min(310px, 88%);
+    }
+  
+    .bloom-counter {
+      border-left: 0;
+      border-top: 1px solid #e8dfcd;
+      padding: 16px 14px;
+    }
+  
+    .bloom-counter-heading {
+      margin-bottom: 11px;
+    }
+  
+    .bloom-ingredient-row {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+  
+    .bloom-mini-plate {
+      height: 90px;
+    }
+  
+    .bloom-mini-plate-inner img {
+      height: 82px;
+    }
+  
+    .bloom-bottom-bar {
+      padding: 11px 14px;
+    }
+  
+    .bloom-bottom-note {
+      font-size: 8px;
+      letter-spacing: 0.6px;
+    }
+  }
+  
+  @media (max-width: 380px) {
+  
+    .bloom-bowl {
+      width: min(275px, 90%);
+    }
+  
+    .bloom-stage {
+      min-height: 310px;
+    }
+  
+    .bloom-mini-plate {
+      height: 76px;
+    }
+  
+    .bloom-mini-plate-inner img {
+      height: 70px;
+    }
+  
+    .bloom-bottom-note {
+      display: none;
+    }
+  }
+  
+
+/* WARM BOUTIQUE KITCHEN */
+
+.bloom-builder {
+    background-color: #f4f2e8;
+    background-image:
+      radial-gradient(
+        ellipse at 50% 8%,
+        rgba(255, 250, 230, 0.95),
+        transparent 48%
+      ),
+      linear-gradient(
+        rgba(255, 255, 255, 0.65) 2px,
+        transparent 2px
+      ),
+      linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.65) 2px,
+        transparent 2px
+      ),
+      linear-gradient(
+        180deg,
+        #e8ede3 0%,
+        #f5f2e8 65%,
+        #eee6d8 100%
+      );
+    background-size:
+      100% 100%,
+      86px 43px,
+      86px 43px,
+      100% 100%;
+  }
+  
+  /* SMALLER MENU BOARD */
+  
+  /* SELECTED INGREDIENTS ON BOARD */
+  
+  .bloom-current-selection {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.2);
+  }
+  
+  .bloom-current-selection-label {
+    color: color-mix(in srgb, var(--burgundy) 18%, white);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    white-space: nowrap;
+  }
+  
+  .bloom-current-selection-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  
+  .bloom-pick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: var(--burgundy-soft);
+    color: var(--burgundy);
+    font-size: 10px;
+    font-weight: 700;
+  }
+  
+  .bloom-pick-chip svg {
+    width: 12px;
+    height: 12px;
+  }
+  
+  .bloom-no-pick {
+    color: #e1e6d9;
+    font-size: 10px;
+    font-style: italic;
+  }
+  
+  /* KITCHEN DECOR */
+  
+  .bloom-shelf-plank {
+    background: linear-gradient(
+      180deg,
+      #e0c19a,
+      #c9a47a
+    );
+    box-shadow:
+      0 4px 0 #b89169,
+      0 9px 14px rgba(93, 72, 45, 0.12);
+  }
+  
+  .bloom-lamp-left .bloom-lamp-shade {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--burgundy) 65%, white),
+      var(--burgundy)
+    );
+  }
+  
+  .bloom-lamp-right .bloom-lamp-shade {
+    background: linear-gradient(
+      180deg,
+      #afc3a6,
+      #789477
+    );
+  }
+  
+  /* WORKSPACE REFINEMENT */
+  
+  .bloom-workspace {
+    border-color: #e4d7c4;
+    box-shadow:
+      0 15px 45px rgba(65, 70, 50, 0.08),
+      0 3px 10px rgba(65, 70, 50, 0.04);
+  }
+  
+  .bloom-stage {
+    background:
+      radial-gradient(
+        ellipse at 50% 46%,
+        #f3e9d9 0%,
+        #f8f2e9 58%,
+        #fffaf2 100%
+      );
+  }
+  
+  .bloom-counter {
+    background: #f3ecdf;
+  }
+  
+  .bloom-ingredient:hover:not(:disabled) {
+    background: rgba(255, 253, 247, 0.55);
+  }
+  
+  .bloom-ingredient.active {
+    background: rgba(220, 232, 213, 0.55);
+    border-color: #9eb398;
+  }
+  
+  /* RESPONSIVE */
+  
+  @media (max-width: 767px) {
+  
+    .bloom-current-selection {
+      gap: 6px;
+      margin-top: 7px;
+      padding-top: 7px;
+    }
+  
+    .bloom-pick-chip {
+      padding: 3px 7px;
+      font-size: 9px;
+    }
+  }
+  
+
+.bloom-ingredient {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  
+  .bloom-ingredient:active {
+    cursor: grabbing;
+  }
+  
+  .bloom-ingredient img {
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  
+  .bloom-drag-preview {
+    display: none;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 125px;
+    height: 125px;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 9999;
+    will-change: transform;
+    contain: layout paint;
+  }
+  
+  .bloom-drag-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(
+      0 10px 12px rgba(42, 46, 33, 0.2)
+    );
+  }
+  
+  .bloom-bowl-drop-ring {
+    display: none;
+  }
+  
+  .bloom-bowl-ready .bloom-bowl-drop-ring {
+    display: flex;
+  }
+  
+  @media (max-width: 767px) {
+    .bloom-drag-preview {
+      width: 95px;
+      height: 95px;
+    }
+  }
+

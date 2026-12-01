@@ -1,0 +1,60 @@
+
+/* ==========================================
+   BOWL BLOOM - SAUCE POUR ANIMATION
+========================================== */
+
+.bloom-bowl .bloom-sauce-layer {
+  position: absolute;
+  width: 76%;
+  height: 76%;
+  top: 47%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.bloom-sauce-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Sos, ortadan kenara doğru spiral çizerek ortaya çıkar. */
+.bloom-sauce-reveal {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: bloomSaucePour 2.1s cubic-bezier(0.45, 0.1, 0.55, 0.95) forwards;
+}
+
+.bloom-sauce-drop {
+  opacity: 0;
+  animation: bloomSauceDrop 0.25s ease-out forwards;
+}
+
+@keyframes bloomSaucePour {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bloomSauceDrop {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloom-sauce-reveal {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .bloom-sauce-drop {
+    animation: none;
+    opacity: 1;
+  }
+}

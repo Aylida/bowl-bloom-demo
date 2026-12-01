@@ -1,0 +1,4 @@
+.section-divider { display: flex; align-items: center; justify-content: center; gap: 18px; width: min(440px,80%); margin-inline: auto; color: #6D0808; pointer-events: none; }
+.section-divider > span { height: 1px; flex: 1; background: currentColor; }
+.section-divider svg { flex: none; width: 72px; height: 25px; }
+@media (max-width: 650px) { .section-divider { gap: 14px; width: min(300px,85%); } .section-divider svg { width: 58px; height: 20px; } }

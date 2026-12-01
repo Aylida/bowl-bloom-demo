@@ -1,0 +1,1642 @@
+/* =========================================================
+   BOWL BLOOM
+   BUILDER KITCHEN - CLEAN VERSION
+   ========================================================= */
+
+
+/* =========================================================
+   1. MAIN KITCHEN BACKGROUND
+   ========================================================= */
+
+   .bloom-builder.bloom-kitchen {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    overflow: hidden;
+  
+    background-color: #f5ecdf;
+  
+    background-image:
+      radial-gradient(
+        ellipse at 50% 5%,
+        rgba(255, 251, 230, 0.95),
+        transparent 58%
+      ),
+      linear-gradient(
+        rgba(255, 255, 255, 0.7) 2px,
+        transparent 2px
+      ),
+      linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.7) 2px,
+        transparent 2px
+      ),
+      linear-gradient(
+        180deg,
+        #f3e8d8,
+        #f8f0e5 60%,
+        #e7dccb
+      );
+  
+    background-size:
+      100% 100%,
+      100px 50px,
+      100px 50px,
+      100% 100%;
+  }
+  
+  .bloom-kitchen .bloom-kitchen-background {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  
+  .bloom-kitchen .kitchen-wall-light {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 520px;
+  
+    background:
+      radial-gradient(
+        ellipse at 50% 10%,
+        rgba(255, 246, 207, 0.6),
+        transparent 60%
+      ),
+      radial-gradient(
+        ellipse at 10% 30%,
+        rgba(255, 225, 174, 0.23),
+        transparent 40%
+      ),
+      radial-gradient(
+        ellipse at 90% 30%,
+        rgba(255, 225, 174, 0.23),
+        transparent 40%
+      );
+  }
+  
+  .bloom-kitchen .bloom-container {
+    position: relative;
+    z-index: 2;
+    padding-top: 8px;
+    padding-bottom: 12px;
+  }
+  
+  .bloom-kitchen .bloom-decor {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+  
+  
+  /* =========================================================
+     2. PENDANT LAMPS
+     ========================================================= */
+  
+  .bloom-kitchen .bloom-lamp-left .bloom-lamp-shade {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--burgundy) 65%, white),
+      var(--burgundy) 75%,
+      var(--burgundy-dark)
+    );
+  
+    box-shadow:
+      0 12px 34px rgba(255, 199, 121, 0.22),
+      inset 0 -4px 0 rgba(75, 36, 37, 0.13);
+  }
+  
+  .bloom-kitchen .bloom-lamp-right .bloom-lamp-shade {
+    background: linear-gradient(
+      180deg,
+      #b1c7a9,
+      #819d82 75%,
+      #637e66
+    );
+  
+    box-shadow:
+      0 12px 34px rgba(255, 199, 121, 0.22),
+      inset 0 -4px 0 rgba(37, 65, 41, 0.13);
+  }
+  
+  
+  /* =========================================================
+     3. WOODEN SHELVES
+     ========================================================= */
+  
+  .bloom-kitchen .kitchen-shelf {
+    position: absolute;
+    width: clamp(175px, 25vw, 410px);
+    height: 105px;
+  
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  
+  .bloom-kitchen .kitchen-shelf-left {
+    left: 0;
+  }
+  
+  .bloom-kitchen .kitchen-shelf-right {
+    right: 0;
+  }
+  
+  .bloom-kitchen .kitchen-shelf-top {
+    top: 150px;
+  }
+  
+  .bloom-kitchen .kitchen-shelf-bottom {
+    top: 275px;
+    height: 85px;
+  }
+  
+  .bloom-kitchen .kitchen-shelf-items {
+    position: relative;
+    height: 88px;
+  
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-evenly;
+    gap: 9px;
+  
+    padding: 0 15px 4px;
+  }
+  
+  .bloom-kitchen .kitchen-shelf-bottom .kitchen-shelf-items {
+    height: 68px;
+  }
+  
+  .bloom-kitchen .kitchen-shelf-bottom .kitchen-shelf-items > * {
+    transform: scale(0.8);
+    transform-origin: bottom center;
+  }
+  
+  .bloom-kitchen .kitchen-shelf-board {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 15px;
+    flex-shrink: 0;
+  
+    border-radius: 3px 3px 8px 8px;
+  
+    background: linear-gradient(
+      180deg,
+      #e9c59a 0%,
+      #d5ac7f 45%,
+      #b98d61 100%
+    );
+  
+    box-shadow:
+      0 4px 0 #a47a51,
+      0 10px 15px rgba(82, 56, 33, 0.18);
+  }
+  
+  .bloom-kitchen .kitchen-shelf-bottom .kitchen-shelf-board {
+    height: 12px;
+  }
+  
+  .bloom-kitchen .kitchen-shelf-board::before {
+    content: "";
+    position: absolute;
+    inset: 2px 0 auto;
+    height: 1px;
+    background: rgba(255, 246, 218, 0.55);
+  }
+  
+  
+  /* =========================================================
+     4. GLASS JARS
+     ========================================================= */
+  
+  .bloom-kitchen .kitchen-jar {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+  
+    width: 34px;
+    height: 58px;
+  
+    border: 2px solid rgba(128, 119, 98, 0.4);
+    border-radius: 6px 6px 8px 8px;
+  
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.6),
+      rgba(255, 255, 255, 0.08) 35%,
+      rgba(205, 197, 170, 0.16) 80%,
+      rgba(255, 255, 255, 0.5)
+    );
+  
+    box-shadow:
+      inset 3px 0 4px rgba(255, 255, 255, 0.65),
+      2px 4px 5px rgba(72, 58, 38, 0.1);
+  }
+  
+  .bloom-kitchen .kitchen-jar-small {
+    width: 26px;
+    height: 42px;
+  }
+  
+  .bloom-kitchen .kitchen-jar-lid {
+    position: absolute;
+    top: -6px;
+    left: -3px;
+    right: -3px;
+    height: 9px;
+  
+    border-radius: 4px 4px 2px 2px;
+  
+    background: linear-gradient(
+      180deg,
+      #c99a62,
+      #93673e
+    );
+  
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  }
+  
+  .bloom-kitchen .kitchen-jar-content {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    bottom: 3px;
+    height: 72%;
+  
+    border-radius: 2px 2px 5px 5px;
+    background-color: #c7aa73;
+  
+    background-image:
+      radial-gradient(#80633f 1px, transparent 1.5px),
+      radial-gradient(#ead6a1 1px, transparent 1.5px);
+  
+    background-size: 5px 6px, 7px 7px;
+    background-position: 0 0, 3px 3px;
+  }
+  
+  .bloom-kitchen .kitchen-jar-pepper .kitchen-jar-content {
+    background-color: #5e5141;
+  
+    background-image:
+      radial-gradient(#2f2d28 1.5px, transparent 2px),
+      radial-gradient(#a58a68 1px, transparent 1.5px);
+  }
+  
+  .bloom-kitchen .kitchen-jar-spice .kitchen-jar-content {
+    background-color: #b97845;
+  
+    background-image:
+      radial-gradient(#d99b5e 1px, transparent 1.5px);
+  }
+  
+  .bloom-kitchen .kitchen-jar-herbs .kitchen-jar-content {
+    background-color: #84936c;
+  
+    background-image:
+      radial-gradient(#425c38 1px, transparent 1.5px);
+  }
+  
+  .bloom-kitchen .kitchen-jar-label {
+    position: absolute;
+    z-index: 1;
+    left: 5px;
+    right: 5px;
+    bottom: 13px;
+    height: 13px;
+  
+    background: rgba(250, 240, 217, 0.88);
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+  
+  .bloom-kitchen .kitchen-jar-small .kitchen-jar-label {
+    left: 3px;
+    right: 3px;
+    bottom: 9px;
+    height: 9px;
+  }
+  
+  
+  /* =========================================================
+     5. OLIVE OIL BOTTLE
+     ========================================================= */
+  
+  .bloom-kitchen .kitchen-oil-bottle {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+  
+    width: 26px;
+    height: 64px;
+  
+    border: 2px solid rgba(106, 104, 62, 0.45);
+    border-radius: 7px 7px 4px 4px;
+  
+    background: linear-gradient(
+      90deg,
+      #8b914b,
+      #d0b65b 38%,
+      #a88d35 80%,
+      #7c7e42
+    );
+  
+    box-shadow:
+      inset 3px 0 3px rgba(255, 255, 255, 0.32),
+      2px 4px 6px rgba(65, 59, 30, 0.12);
+  }
+  
+  .bloom-kitchen .kitchen-oil-bottle::before {
+    content: "";
+    position: absolute;
+  
+    width: 11px;
+    height: 16px;
+    left: 5px;
+    top: -17px;
+  
+    border-radius: 3px 3px 0 0;
+    background: #73804d;
+  }
+  
+  .bloom-kitchen .kitchen-oil-bottle::after {
+    content: "";
+    position: absolute;
+  
+    width: 15px;
+    height: 6px;
+    left: 3px;
+    top: -21px;
+  
+    border-radius: 2px;
+    background: #b59a63;
+  }
+  
+  .bloom-kitchen .kitchen-oil-bottle i {
+    position: absolute;
+    bottom: 11px;
+    left: 5px;
+  
+    width: 13px;
+    height: 21px;
+  
+    background: rgba(247, 235, 198, 0.7);
+    border-radius: 2px;
+  }
+  
+  
+  /* =========================================================
+     6. POTTED PLANTS
+     ========================================================= */
+  
+  .bloom-kitchen .kitchen-plant {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+  
+    width: 70px;
+    height: 76px;
+  }
+  
+  .bloom-kitchen .kitchen-plant-pot {
+    position: absolute;
+    left: 22px;
+    bottom: 0;
+  
+    width: 30px;
+    height: 29px;
+  
+    background: linear-gradient(
+      90deg,
+      #cda77c,
+      #f2d4ae 45%,
+      #c99b71
+    );
+  
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      86% 100%,
+      14% 100%
+    );
+  
+    border-radius: 2px 2px 7px 7px;
+    box-shadow: inset 0 3px 0 rgba(121, 81, 51, 0.16);
+  }
+  
+  .bloom-kitchen .kitchen-plant-leaves {
+    position: absolute;
+    inset: 0;
+  }
+  
+  .bloom-kitchen .kitchen-plant-leaves i {
+    position: absolute;
+  
+    width: 15px;
+    height: 26px;
+  
+    background: linear-gradient(
+      110deg,
+      #a3b97b,
+      #517c4e 65%,
+      #355c3b
+    );
+  
+    border-radius: 90% 5% 90% 5%;
+    transform-origin: bottom center;
+  
+    box-shadow: inset 2px 1px 3px rgba(255, 255, 255, 0.2);
+  }
+  
+  .bloom-kitchen .kitchen-plant-leaves i:nth-child(1) {
+    left: 30px;
+    top: 13px;
+    transform: rotate(-35deg);
+  }
+  
+  .bloom-kitchen .kitchen-plant-leaves i:nth-child(2) {
+    left: 42px;
+    top: 12px;
+    transform: rotate(35deg);
+  }
+  
+  .bloom-kitchen .kitchen-plant-leaves i:nth-child(3) {
+    left: 19px;
+    top: 24px;
+    transform: rotate(-65deg);
+  }
+  
+  .bloom-kitchen .kitchen-plant-leaves i:nth-child(4) {
+    left: 46px;
+    top: 27px;
+    transform: rotate(65deg);
+  }
+  
+  .bloom-kitchen .kitchen-plant-leaves i:nth-child(5) {
+    left: 34px;
+    top: 0;
+    transform: rotate(8deg);
+  }
+  
+  .bloom-kitchen .kitchen-plant-leaves i:nth-child(6) {
+    left: 12px;
+    top: 41px;
+    transform: rotate(-90deg);
+  }
+  
+  .bloom-kitchen .kitchen-plant-leaves i:nth-child(7) {
+    left: 52px;
+    top: 41px;
+    transform: rotate(90deg);
+  }
+  
+  .bloom-kitchen .kitchen-plant-leaves i:nth-child(8) {
+    left: 34px;
+    top: 29px;
+    transform: rotate(12deg);
+  }
+  
+  .bloom-kitchen .kitchen-plant-trailing {
+    height: 88px;
+  }
+  
+  .bloom-kitchen .kitchen-plant-trailing::after {
+    content: "";
+    position: absolute;
+  
+    left: 17px;
+    top: 42px;
+    width: 2px;
+    height: 100px;
+  
+    background: #65845a;
+    border-radius: 4px;
+  
+    transform: rotate(13deg);
+    transform-origin: top;
+  }
+  
+  .bloom-kitchen .kitchen-plant-trailing::before {
+    content: "";
+    position: absolute;
+  
+    left: 7px;
+    top: 82px;
+    width: 14px;
+    height: 24px;
+    z-index: 1;
+  
+    background: #5b8754;
+    border-radius: 90% 5% 90% 5%;
+  
+    transform: rotate(-35deg);
+  }
+  
+  
+  /* =========================================================
+     7. CERAMIC PLATES
+     ========================================================= */
+  
+  .bloom-kitchen .kitchen-plate-stack {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+  
+    width: 66px;
+    height: 47px;
+  }
+  
+  .bloom-kitchen .kitchen-plate-stack i {
+    position: absolute;
+    left: 2px;
+  
+    width: 62px;
+    height: 14px;
+  
+    border-radius: 50%;
+  
+    background: linear-gradient(
+      180deg,
+      #fffefa,
+      #e2d8c9
+    );
+  
+    border: 1px solid #d8cbb8;
+    box-shadow: 0 2px 3px rgba(84, 69, 48, 0.1);
+  }
+  
+  .bloom-kitchen .kitchen-plate-stack i:nth-child(1) {
+    bottom: 0;
+  }
+  
+  .bloom-kitchen .kitchen-plate-stack i:nth-child(2) {
+    bottom: 10px;
+  }
+  
+  .bloom-kitchen .kitchen-plate-stack i:nth-child(3) {
+    bottom: 20px;
+  }
+  
+  
+  /* =========================================================
+     8. FRAMED BOTANICAL ART
+     ========================================================= */
+  
+  .bloom-kitchen .kitchen-picture {
+    position: relative;
+    width: 52px;
+    height: 66px;
+    flex-shrink: 0;
+  
+    border: 6px solid #b78d5f;
+    background: #f5eddb;
+  
+    box-shadow:
+      inset 0 0 0 2px #e2d0b1,
+      2px 4px 7px rgba(77, 54, 34, 0.12);
+  }
+  
+  .bloom-kitchen .kitchen-picture-art {
+    position: absolute;
+    inset: 7px 13px;
+  
+    border-left: 2px solid #66835c;
+    transform: rotate(-10deg);
+  }
+  
+  .bloom-kitchen .kitchen-picture-art i {
+    position: absolute;
+  
+    width: 11px;
+    height: 19px;
+  
+    background: #8fa67d;
+    border-radius: 90% 5% 90% 5%;
+  }
+  
+  .bloom-kitchen .kitchen-picture-art i:nth-child(1) {
+    top: 2px;
+    left: -12px;
+    transform: rotate(-45deg);
+  }
+  
+  .bloom-kitchen .kitchen-picture-art i:nth-child(2) {
+    top: 15px;
+    left: 1px;
+    transform: rotate(40deg);
+  }
+  
+  .bloom-kitchen .kitchen-picture-art i:nth-child(3) {
+    top: 28px;
+    left: -12px;
+    transform: rotate(-40deg);
+  }
+  
+  
+  /* =========================================================
+     9. CUTTING BOARD
+     ========================================================= */
+  
+  .bloom-kitchen .kitchen-chopping-board {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+  
+    width: 48px;
+    height: 65px;
+  
+    border-radius: 14px 14px 5px 5px;
+  
+    background: linear-gradient(
+      90deg,
+      #d3a676,
+      #e9c79d 50%,
+      #bd8d60
+    );
+  
+    box-shadow: 2px 4px 6px rgba(91, 60, 32, 0.12);
+  }
+  
+  .bloom-kitchen .kitchen-chopping-board::before {
+    content: "";
+    position: absolute;
+  
+    top: -16px;
+    left: 17px;
+  
+    width: 14px;
+    height: 22px;
+  
+    border-radius: 7px;
+    background: #d3a676;
+  }
+  
+  .bloom-kitchen .kitchen-chopping-board i {
+    position: absolute;
+  
+    top: -10px;
+    left: 22px;
+  
+    width: 4px;
+    height: 6px;
+  
+    border-radius: 50%;
+    background: #916b49;
+  }
+  
+  
+  /* =========================================================
+     10. FRUIT BOWL
+     ========================================================= */
+  
+  .bloom-kitchen .kitchen-fruit-bowl {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+  
+    width: 80px;
+    height: 35px;
+  
+    border-radius: 10% 10% 50% 50%;
+  
+    background: linear-gradient(
+      180deg,
+      #d4ae80,
+      #ad7b4d
+    );
+  }
+  
+  .bloom-kitchen .kitchen-fruit-bowl i {
+    position: absolute;
+    bottom: 22px;
+  
+    width: 26px;
+    height: 26px;
+  
+    border-radius: 50%;
+  
+    background: radial-gradient(
+      circle at 30% 25%,
+      #ffe88a,
+      #e5b72c 75%
+    );
+  }
+  
+  .bloom-kitchen .kitchen-fruit-bowl i:nth-child(1) {
+    left: 8px;
+  }
+  
+  .bloom-kitchen .kitchen-fruit-bowl i:nth-child(2) {
+    left: 28px;
+    bottom: 29px;
+  }
+  
+  .bloom-kitchen .kitchen-fruit-bowl i:nth-child(3) {
+    left: 47px;
+  }
+  
+  
+  /* =========================================================
+     11. CERAMIC CUP
+     ========================================================= */
+  
+  .bloom-kitchen .kitchen-cup {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+  
+    width: 35px;
+    height: 39px;
+  
+    border-radius: 4px 4px 10px 10px;
+  
+    background: linear-gradient(
+      90deg,
+      #e6e1d2,
+      #fffefa 55%,
+      #d4cbb9
+    );
+  
+    box-shadow: 2px 3px 5px rgba(65, 53, 40, 0.1);
+  }
+  
+  .bloom-kitchen .kitchen-cup i {
+    position: absolute;
+  
+    right: -12px;
+    top: 7px;
+  
+    width: 17px;
+    height: 21px;
+  
+    border: 5px solid #e6e1d2;
+    border-radius: 50%;
+  }
+  
+  
+  /* =========================================================
+     12. KITCHEN COUNTER AND CABINETS
+     ========================================================= */
+  
+  .bloom-kitchen .kitchen-back-counter {
+    position: absolute;
+    left: 0;
+    right: 0;
+  
+    top: 730px;
+    height: 23px;
+  
+    background: linear-gradient(
+      180deg,
+      #fff9ef,
+      #e3d2bd
+    );
+  
+    border-top: 2px solid #fffdf7;
+  
+    box-shadow: 0 5px 10px rgba(72, 61, 42, 0.15);
+  }
+  
+  .bloom-kitchen .kitchen-back-cabinets {
+    position: absolute;
+  
+    top: 753px;
+    bottom: 0;
+    left: 0;
+    right: 0;
+  
+    min-height: 260px;
+  
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 7px;
+  
+    padding: 12px 14px;
+  
+    background: linear-gradient(
+      90deg,
+      #819475,
+      #a2b096 50%,
+      #7f9374
+    );
+  }
+  
+  .bloom-kitchen .kitchen-back-cabinets > span {
+    position: relative;
+  
+    border: 2px solid rgba(61, 83, 56, 0.25);
+    border-radius: 3px;
+  
+    box-shadow:
+      inset 0 0 0 8px rgba(224, 235, 215, 0.1),
+      inset 0 0 0 11px rgba(62, 82, 56, 0.13);
+  }
+  
+  .bloom-kitchen .kitchen-back-cabinets i {
+    position: absolute;
+  
+    right: 15px;
+    top: 18px;
+  
+    width: 21px;
+    height: 6px;
+  
+    border-radius: 6px;
+  
+    background: linear-gradient(
+      180deg,
+      #ebd49c,
+      #b08b55
+    );
+  }
+  
+  
+  /* =========================================================
+     13. INTRO AND CHALKBOARD
+     ========================================================= */
+  
+  .bloom-kitchen .bloom-intro {
+    margin-bottom: 8px;
+  }
+  
+  .bloom-kitchen .bloom-intro h1 {
+    margin-top: 4px;
+    margin-bottom: 2px;
+  }
+  
+  .bloom-kitchen .bloom-intro p {
+    margin-bottom: 0;
+  }
+  
+  
+  /* =========================================================
+     14. START OVER BUTTON AND TOTAL
+     ========================================================= */
+  
+  
+  /* =========================================================
+     15. OPEN WORKSPACE
+     ========================================================= */
+  
+  .bloom-kitchen.bloom-open-counter .bloom-workspace {
+    position: relative;
+    overflow: visible;
+  
+    margin-top: 40px;
+    padding: 12px 0 0;
+  
+    background: transparent;
+    background-image: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  
+  /* Eski büyük krem panel kullanılmıyor. */
+  
+  .bloom-kitchen.bloom-open-counter .bloom-workspace::before,
+  .bloom-kitchen.bloom-open-counter .bloom-workspace::after,
+  .bloom-kitchen.bloom-open-counter .bloom-main-layout::before,
+  .bloom-kitchen.bloom-open-counter .bloom-main-layout::after {
+    content: none;
+    display: none;
+  }
+  
+  .bloom-kitchen.bloom-open-counter .bloom-main-layout {
+    position: relative;
+    z-index: 1;
+  
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+  
+    align-items: start;
+    gap: 35px;
+  
+    padding: 0 16px;
+  
+    background: transparent;
+    background-image: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  
+  
+  /* =========================================================
+     16. BOWL STAGE
+     ========================================================= */
+  
+  .bloom-kitchen.bloom-open-counter .bloom-stage {
+    position: relative;
+  
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  
+    align-self: start;
+  
+    min-height: 345px;
+    margin-top: 70px;
+    padding: 12px 0 8px;
+  
+    background: transparent;
+    background-image: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  
+  /* Keep the existing bowl coordinate system on mobile and tablet. */
+  .bloom-bowl-scale {
+    display: contents;
+  }
+
+  /* Scale the entire scene, including Canvas and pixel-based animation paths.
+     Padding reserves the extra visual bounds without clipping the bowl.
+     Review keeps its existing, independent bowl enlargement. */
+  @media (min-width: 992px) {
+    .bloom-kitchen.bloom-open-counter .bloom-main-layout:not(.is-reviewing) .bloom-stage {
+      margin-top: 30px;
+      padding-bottom: 44px;
+    }
+
+    /* Soba's canvas is twice the bowl width; retain room for the chopsticks. */
+    .bloom-kitchen.bloom-open-counter .bloom-main-layout:not(.is-reviewing) .bloom-stage:has(.bloom-soba-layer) {
+      clip-path: inset(-80% -45% 0 -45%);
+    }
+
+    .bloom-bowl-scale {
+      display: flow-root;
+      width: 100%;
+      flex-shrink: 0;
+      transform-origin: center;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bloom-main-layout:not(.is-reviewing) .bloom-bowl-scale {
+      transform: scale(1.22);
+    }
+  }
+
+  @media (min-width: 992px) and (prefers-reduced-motion: reduce) {
+    .bloom-bowl-scale {
+      transition: none;
+    }
+  }
+
+  /* Kase arkasındaki eski dekoratif katmanlar */
+  
+  .bloom-kitchen.bloom-open-counter .bloom-stage::before,
+  .bloom-kitchen.bloom-open-counter .bloom-stage::after {
+    content: none;
+    display: none;
+  }
+  
+  .bloom-kitchen.bloom-open-counter .bloom-bowl {
+    width: min(320px, 85%);
+    margin: 12px auto 0;
+    flex-shrink: 0;
+  
+    filter: drop-shadow(
+      0 12px 11px rgba(76, 56, 35, 0.12)
+    );
+  }
+  
+  .bloom-kitchen.bloom-open-counter .bloom-stage-caption {
+    position: relative;
+    top: auto;
+    left: auto;
+  
+    transform: none;
+    margin: 0 auto 6px;
+  
+    text-align: center;
+    z-index: 5;
+  }
+  
+  .bloom-kitchen.bloom-open-counter .bloom-empty-hint {
+    position: relative;
+    bottom: auto;
+    left: auto;
+  
+    transform: none;
+    margin: 8px auto 0;
+  
+    text-align: center;
+  }
+  
+  
+  /* =========================================================
+     17. INGREDIENT COUNTER
+     ========================================================= */
+  
+  .bloom-kitchen.bloom-open-counter .bloom-counter {
+    align-self: start;
+  
+    min-width: 0;
+    padding: 8px 20px 12px;
+  
+    background: transparent;
+    background-image: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  
+  .bloom-kitchen .bloom-counter-heading {
+    position: relative;
+    z-index: 2;
+  
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  
+    gap: 0;
+    margin-bottom: 12px;
+  }
+  
+  .bloom-kitchen .bloom-counter-title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  
+    width: 100%;
+  }
+  
+  .bloom-kitchen .bloom-selection-counter {
+    position: relative;
+    z-index: 3;
+  
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  
+    margin-top: 10px;
+    padding: 6px 12px;
+  
+    background: #e7ecdf;
+    border: 1px solid #cad6bf;
+    border-radius: 30px;
+  
+    color: #46634a;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  
+  .bloom-kitchen .bloom-selection-counter svg {
+    width: 13px;
+    height: 13px;
+  }
+  
+  
+  /* =========================================================
+     18. INGREDIENT GRID
+     ========================================================= */
+  
+  .bloom-kitchen.bloom-open-counter .bloom-ingredient-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 8px;
+  
+    transform: none;
+  }
+  
+  .bloom-kitchen.bloom-open-counter .bloom-ingredient {
+    position: relative;
+  
+    min-width: 0;
+    width: 100%;
+    min-height: 0;
+    height: 115px;
+  
+    padding: 5px 6px;
+    box-sizing: border-box;
+  
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 18px;
+  
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease;
+  }
+  
+  .bloom-kitchen.bloom-open-counter .bloom-ingredient:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(163, 139, 104, 0.2);
+  }
+  
+  .bloom-kitchen.bloom-open-counter .bloom-ingredient.active {
+    background: rgba(221, 232, 211, 0.48);
+    border-color: rgba(115, 148, 105, 0.5);
+  }
+  
+  .bloom-kitchen .bloom-ingredient:active {
+    cursor: grabbing;
+  }
+  
+  .bloom-kitchen .bloom-ingredient img {
+    max-width: 100%;
+    max-height: 85px;
+  
+    object-fit: contain;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  
+  .bloom-kitchen .bloom-ingredient h3,
+  .bloom-kitchen .bloom-ingredient h4 {
+    margin-top: 2px;
+    margin-bottom: 4px;
+  
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  
+  .bloom-kitchen.bloom-open-counter .bloom-mini-plate {
+    height: 75px;
+  
+    filter: drop-shadow(
+      0 7px 6px rgba(79, 61, 41, 0.1)
+    );
+  }
+  
+  .bloom-kitchen.bloom-open-counter .bloom-mini-plate-inner img {
+    max-height: 70px;
+  }
+  
+  
+  /* =========================================================
+     19. DRAG AND DROP
+     ========================================================= */
+  
+  .bloom-kitchen .bloom-bowl-drop-ring {
+    display: none;
+  }
+  
+  .bloom-kitchen .bloom-bowl-ready .bloom-bowl-drop-ring {
+    display: flex;
+  }
+  
+  .bloom-kitchen .bloom-drag-preview {
+    width: 115px;
+    height: 115px;
+  
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .bloom-kitchen .bloom-drag-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  
+  
+  /* =========================================================
+     20. BOTTOM BAR
+     ========================================================= */
+  
+  .bloom-kitchen.bloom-open-counter .bloom-bottom-bar {
+    position: relative;
+    z-index: 2;
+  
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  
+    min-height: 24px;
+    margin-top: 0;
+    padding: 3px 0 8px;
+  
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  
+  .bloom-kitchen .bloom-bottom-note {
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+  
+  
+  /* =========================================================
+     21. LARGE DESKTOP
+     ========================================================= */
+  
+  @media (min-width: 1200px) {
+    .bloom-kitchen.bloom-open-counter .bloom-ingredient-row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 12px;
+      row-gap: 8px;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-counter {
+      padding: 8px 10px 12px;
+    }
+  
+    .bloom-kitchen .bloom-counter-heading {
+      margin-bottom: 12px;
+    }
+  }
+  
+  
+  /* =========================================================
+     22. MEDIUM DESKTOP / TABLET
+     ========================================================= */
+  
+  @media (max-width: 1199px) {
+    .bloom-kitchen .kitchen-shelf {
+      width: 22vw;
+    }
+  
+    .bloom-kitchen .kitchen-shelf-items {
+      gap: 4px;
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+  
+    .bloom-kitchen .kitchen-jar-small,
+    .bloom-kitchen .kitchen-oil-bottle {
+      display: none;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-ingredient-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-ingredient {
+      height: auto;
+      min-height: 135px;
+    }
+  }
+  
+  @media (max-width: 991px) {
+    .bloom-kitchen .kitchen-shelf-bottom {
+      display: none;
+    }
+  }
+  
+  
+  /* =========================================================
+     23. SHORT DESKTOP SCREENS
+     ========================================================= */
+  
+  @media (min-width: 992px) and (max-height: 900px) {
+    .bloom-kitchen .bloom-container {
+      padding-top: 4px;
+    }
+  
+    .bloom-kitchen .bloom-intro {
+      margin-bottom: 4px;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-workspace {
+      margin-top: 25px;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-stage {
+      min-height: 315px;
+      margin-top: 55px;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-bowl {
+      width: min(290px, 82%);
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-mini-plate {
+      height: 66px;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-mini-plate-inner img {
+      max-height: 62px;
+    }
+  
+    .bloom-kitchen .bloom-selection-counter {
+      margin-top: 7px;
+      padding: 5px 10px;
+    }
+  
+    .bloom-kitchen .bloom-counter-heading {
+      margin-bottom: 6px;
+    }
+  
+    .bloom-kitchen .kitchen-back-counter {
+      top: 690px;
+    }
+  
+    .bloom-kitchen .kitchen-back-cabinets {
+      top: 713px;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-bottom-bar {
+      padding-bottom: 3px;
+    }
+  }
+  
+  
+  /* =========================================================
+     24. TABLET BOWL POSITION
+     ========================================================= */
+  
+  @media (min-width: 768px) and (max-width: 991px) {
+    .bloom-kitchen.bloom-open-counter .bloom-stage {
+      margin-top: 35px;
+    }
+  }
+  
+  
+  /* =========================================================
+     25. MOBILE
+     ========================================================= */
+  
+  @media (max-width: 767px) {
+    .bloom-kitchen .kitchen-shelf {
+      width: 31vw;
+      top: 165px;
+      transform: scale(0.8);
+    }
+  
+    .bloom-kitchen .kitchen-shelf-left {
+      transform-origin: left center;
+    }
+  
+    .bloom-kitchen .kitchen-shelf-right {
+      transform-origin: right center;
+    }
+  
+    .bloom-kitchen .kitchen-shelf-bottom {
+      display: none;
+    }
+  
+    .bloom-kitchen .kitchen-shelf-items {
+      overflow: hidden;
+    }
+  
+    .bloom-kitchen .kitchen-jar,
+    .bloom-kitchen .kitchen-picture,
+    .bloom-kitchen .kitchen-plate-stack {
+      transform: scale(0.8);
+    }
+  
+    .bloom-kitchen .kitchen-back-counter {
+      top: 700px;
+    }
+  
+    .bloom-kitchen .kitchen-back-cabinets {
+      top: 723px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  
+    .bloom-kitchen .kitchen-back-cabinets > span:nth-child(n + 5) {
+      display: none;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-workspace {
+      margin-top: 18px;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-main-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+  
+      padding: 0 10px;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-stage {
+      width: 100%;
+      min-height: 300px;
+      margin-top: 0;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-bowl {
+      width: min(290px, 85%);
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-counter {
+      width: 100%;
+      padding: 10px;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-ingredient-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-ingredient {
+      height: auto;
+      min-height: 135px;
+      padding: 10px 6px;
+    }
+  
+    .bloom-kitchen .bloom-selection-counter {
+      margin-top: 8px;
+    }
+  
+    .bloom-kitchen .bloom-drag-preview {
+      width: 95px;
+      height: 95px;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-bottom-bar {
+      padding: 10px 16px 20px;
+    }
+  }
+  
+  
+  /* =========================================================
+     26. SMALL MOBILE
+     ========================================================= */
+  
+  @media (max-width: 480px) {
+    .bloom-kitchen .kitchen-shelf {
+      opacity: 0.55;
+    }
+  
+    .bloom-kitchen.bloom-open-counter .bloom-stage {
+      min-height: 310px;
+    }
+  }
+
+
+  /* ==========================================
+   SAUCE JUG POSITION FIX
+   ========================================== */
+
+.bloom-kitchen .bloom-ingredient:has(img[src*="/sauces/"])
+.bloom-mini-plate-inner {
+  position: relative;
+  overflow: visible;
+}
+
+.bloom-kitchen .bloom-ingredient:has(img[src*="/sauces/"])
+.bloom-mini-plate-inner img {
+  position: relative;
+  transform: translateY(-15px);
+  max-height: 82px;
+  width: auto;
+  object-fit: contain;
+}
+/* ==========================================
+   NORMAL INGREDIENT POSITION FIX
+   Sauce görsellerini etkilemez
+   ========================================== */
+
+   .bloom-kitchen
+   .bloom-ingredient:not(:has(img[src*="/sauces/"]))
+   .bloom-mini-plate-inner img {
+     transform: translateY(-10px);
+   }
+
+/* Studio Builder presentation. Bowl descendants retain their original coordinates,
+   scale, clipping and animation styles; only the surrounding layout changes. */
+.bloom-studio-builder.bloom-kitchen {
+  min-height: 0;
+  padding: 14px 0 96px;
+  background: radial-gradient(ellipse at 46% 40%, #fff4e5b0, transparent 58%), linear-gradient(125deg, #e2e3cf, #e8e7d7 58%, #dadfc8);
+}
+.bloom-studio-builder .bloom-kitchen-background { display: none; }
+.bloom-studio-builder.bloom-kitchen .bloom-container { max-width: 1200px; padding: 0 28px; }
+.bloom-studio-builder.bloom-kitchen .bloom-intro { text-align: center; margin: 0 0 26px; }
+.bloom-studio-builder .bloom-intro .bloom-eyebrow { color: var(--burgundy); font-size: 11px; letter-spacing: 2px; }
+.bloom-studio-builder.bloom-kitchen .bloom-intro h1 { font-family: "Montserrat", sans-serif; font-size: clamp(28px, 3vw, 40px); color: #244735; margin: 8px 0; }
+.bloom-studio-builder.bloom-kitchen .bloom-intro p { color: #68705f; font-size: 13px; }
+.bloom-studio-builder.bloom-kitchen .bloom-workspace { margin: 0; padding: 0; }
+.bloom-studio-builder.bloom-kitchen .bloom-main-layout { padding: 0; gap: 12px 28px; }
+.bloom-studio-builder .bloom-controls { background: #fbf1e2dc; border-color: #fff8e9; box-shadow: 0 12px 30px #66553515; }
+.bloom-studio-builder .bloom-controls-actions .bloom-controls-reset { background: var(--burgundy-soft); border-color: var(--burgundy-border); color: var(--burgundy-dark); }
+.bloom-studio-builder .bloom-controls-actions .bloom-controls-reset:hover:not(:disabled) { background: var(--burgundy-hover); border-color: var(--burgundy-border); color: var(--burgundy-dark); }
+.bloom-studio-builder.bloom-kitchen .bloom-stage { margin-top: 0; padding-top: 0; }
+.bloom-studio-builder.bloom-kitchen .bloom-stage::before { content: ""; display: block; position: absolute; width: 94%; aspect-ratio: 1; max-width: 370px; top: 0; left: 3%; border-radius: 50%; background: radial-gradient(circle, #fff9ec85, #fff9ec30 70%, transparent 71%); pointer-events: none; }
+.bloom-studio-builder.bloom-kitchen .bloom-counter { padding: 8px 0 0; }
+.bloom-studio-builder.bloom-kitchen .bloom-counter-heading, .bloom-studio-builder.bloom-kitchen .bloom-counter-title { align-items: center; text-align: center; }
+.bloom-studio-builder .bloom-counter-title > span { color: var(--burgundy); font-size: 10px; letter-spacing: 1.8px; }
+.bloom-studio-builder .bloom-counter-title h3 { font-family: "Montserrat", sans-serif; color: #244735; font-size: 28px; margin: 5px 0; }
+.bloom-studio-builder .bloom-counter-title p { font-size: 12px; color: #68705f; }
+.bloom-studio-builder.bloom-kitchen .bloom-selection-counter { background: transparent; border: 0; margin: 0; padding: 3px; font-size: 10px; }
+.bloom-studio-builder .bloom-ingredient-carousel { width: min(100%, 860px); margin-inline: auto; }
+.bloom-studio-builder.bloom-kitchen .bloom-ingredient-row { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 24px) / 4); gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: #87977580 transparent; padding: 6px 0 16px; }
+.bloom-studio-builder.bloom-kitchen .bloom-ingredient { height: auto; min-height: 170px; padding: 8px 4px; scroll-snap-align: start; }
+.bloom-studio-builder.bloom-kitchen .bloom-mini-plate { height: 100px; }
+.bloom-studio-builder.bloom-kitchen .bloom-mini-plate-inner img { max-height: 96px; max-width: 100%; }
+.bloom-studio-builder .bloom-ingredient strong { font-size: 13px; }
+.bloom-studio-builder .bloom-ingredient-price { display: inline-block; background: var(--burgundy-soft); color: var(--burgundy); padding: 4px 12px; border-radius: 999px; box-shadow: 0 3px 6px #73514112; }
+.bloom-studio-builder .bloom-ingredient-row:focus-visible { outline: 2px solid #244735; outline-offset: 3px; }
+.bloom-studio-builder.bloom-kitchen .bloom-bottom-bar { display: none; }
+.bloom-studio-bottom-wave { position: absolute; bottom: -1px; left: 0; width: 100%; height: 85px; pointer-events: none; }
+@media (min-width: 992px) {
+  .bloom-studio-builder.bloom-kitchen .bloom-container { display: grid; grid-template-columns: 360px minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  .bloom-studio-builder .bloom-intro { grid-column: 1 / -1; grid-row: 1; }
+  .bloom-studio-builder .bloom-controls-wrap { grid-column: 2; grid-row: 2; margin: 0; width: 100%; max-width: none; position: relative; z-index: 3; }
+  .bloom-studio-builder .bloom-workspace { grid-column: 1 / -1; grid-row: 2; }
+  .bloom-studio-builder.bloom-kitchen .bloom-main-layout:not(.is-reviewing) { grid-template-columns: 360px minmax(0, 1fr); }
+  .bloom-studio-builder.bloom-kitchen .bloom-main-layout:not(.is-reviewing) .bloom-stage { grid-column: 1; grid-row: 1; min-height: 310px; margin-top: 0; }
+  .bloom-studio-builder .bloom-main-layout:not(.is-reviewing) .bloom-counter { grid-column: 1 / -1; grid-row: 2; }
+  .bloom-studio-builder .bloom-controls-progress li { padding-inline: 7px; font-size: 10px; gap: 3px; }
+  .bloom-studio-builder .bloom-controls-top { gap: 6px; }
+  .bloom-studio-builder .bloom-controls-step-label { font-size: 9px; letter-spacing: 1px; padding-left: 6px; }
+  .bloom-studio-builder .bloom-controls-heading h2 { font-size: 30px; }
+  .bloom-studio-builder .bloom-controls-actions button { padding-inline: 12px; font-size: 12px; }
+  .bloom-studio-builder .bloom-container:has(.bloom-finish-scene) .bloom-controls-wrap,
+  .bloom-studio-builder .bloom-container:has(.is-reviewing) .bloom-controls-wrap { grid-column: 1 / -1; grid-row: 2; max-width: 700px; margin: 0 auto 22px; }
+  .bloom-studio-builder .bloom-container:has(.bloom-finish-scene) .bloom-workspace,
+  .bloom-studio-builder .bloom-container:has(.is-reviewing) .bloom-workspace { grid-row: 3; }
+}
+@media (min-width: 992px) and (max-width: 1199px) {
+  .bloom-studio-builder.bloom-kitchen .bloom-container { grid-template-columns: 300px minmax(0, 1fr); column-gap: 18px; }
+  .bloom-studio-builder.bloom-kitchen .bloom-main-layout:not(.is-reviewing) { grid-template-columns: 300px minmax(0, 1fr); }
+  .bloom-studio-builder .bloom-controls-top { flex-wrap: wrap; }
+  .bloom-studio-builder .bloom-controls-step-label { margin-left: auto; }
+}
+@media (max-width: 991px) {
+  .bloom-studio-builder.bloom-kitchen .bloom-main-layout { display: flex; flex-direction: column; align-items: center; }
+  .bloom-studio-builder.bloom-kitchen .bloom-stage { width: 100%; max-width: 400px; min-height: 300px; margin-top: 10px; }
+  .bloom-studio-builder.bloom-kitchen .bloom-counter { width: 100%; }
+  .bloom-studio-builder .bloom-controls-wrap { margin-bottom: 20px; }
+}
+@media (max-width: 600px) {
+  .bloom-studio-builder.bloom-kitchen .bloom-container { padding-inline: 18px; }
+  .bloom-studio-builder.bloom-kitchen .bloom-ingredient-row { grid-auto-columns: calc((100% - 8px) / 2); }
+  .bloom-studio-builder .bloom-counter-title h3 { font-size: 25px; }
+  .bloom-studio-builder .bloom-ingredient strong { font-size: 11px; }
+  .bloom-studio-builder.bloom-kitchen .bloom-mini-plate { height: 82px; }
+  .bloom-studio-builder.bloom-kitchen .bloom-mini-plate-inner img { max-height: 78px; }
+}
+/* Finish the studio surface without changing bowl or food-layer geometry. */
+.bloom-studio-builder > .bloom-decor { display: none; }
+.bloom-studio-builder .bloom-empty-hint { display: none; }
+.bloom-studio-builder .bloom-bowl-image { -webkit-mask-image: radial-gradient(ellipse 35.5% 35.5% at 50% 47%, #000 97%, transparent 100%); mask-image: radial-gradient(ellipse 35.5% 35.5% at 50% 47%, #000 97%, transparent 100%); }
+@media (min-width: 992px) {
+  .bloom-studio-builder.bloom-kitchen .bloom-main-layout:not(.is-reviewing) .bloom-stage { padding-bottom: 0; }
+}
+/* Override the legacy five-column extras layout without touching layer CSS. */
+.bloom-studio-builder.bloom-kitchen.bloom-open-counter .bloom-ingredient-row.is-crowded { grid-template-columns: none; column-gap: 8px; }
+/* Shared rows reserve room for long selection lists as the card grows naturally. */
+@media (min-width: 992px) {
+  .bloom-studio-builder .bloom-container:not(:has(.is-reviewing, .bloom-finish-scene)) { row-gap: 12px; }
+  .bloom-studio-builder .bloom-container:not(:has(.is-reviewing, .bloom-finish-scene)) .bloom-workspace { display: grid; grid-row: 2 / span 2; grid-template-rows: subgrid; }
+  .bloom-studio-builder .bloom-container:not(:has(.is-reviewing, .bloom-finish-scene)) .bloom-workspace > div,
+  .bloom-studio-builder .bloom-container:not(:has(.is-reviewing, .bloom-finish-scene)) .bloom-main-layout { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
+}
+/* Leave space for the existing enlarged review animation above its stage. */
+.bloom-studio-builder .bloom-container:has(.is-reviewing) .bloom-workspace { padding-top: 110px; padding-bottom: 55px; }
+
+/* Decorative marks sit outside the bowl coordinate system and never receive input. */
+.bloom-studio-builder.bloom-kitchen.bloom-open-counter .bloom-stage::after {
+  content: ""; display: block; position: absolute; left: 3%; top: 4%; width: 55px; height: 55px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 55 55'%3E%3Cpath d='M4 44l15 2M10 23l18 12M33 5l9 18' fill='none' stroke='%23244735' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (min-width: 992px) {
+  .bloom-studio-builder .bloom-main-layout:not(.is-reviewing) .bloom-counter { margin-top: -50px; }
+}
+@media (max-width: 991px) {
+  .bloom-studio-builder .bloom-main-layout:not(.is-reviewing) .bloom-counter { margin-top: -20px; }
+}
+
+/* Controls and reveal layers never transform the bowl or its animation ancestors. */
+.bloom-studio-builder .bloom-controls-active-pill { display: none; }
+.bloom-studio-builder .bloom-controls-heading h2, .bloom-studio-builder .bloom-controls-heading p,
+.bloom-studio-builder .bloom-controls-step-label { position: relative; }
+.bloom-studio-builder .bloom-controls-heading h2 > span, .bloom-studio-builder .bloom-controls-heading p > span { display: block; }
+.bloom-studio-builder .bloom-controls-step-value { display: inline-block; }
+.bloom-studio-builder .bloom-ingredient-reveal { min-width: 0; }
+.bloom-studio-builder .bloom-ingredient-reveal > .bloom-ingredient { width: 100%; }
+.bloom-studio-builder .bloom-studio-bottom-wave path { transform-box: fill-box; transform-origin: 50% 100%; animation: studio-wave-breathe 14s ease-in-out infinite; animation-play-state: paused; }
+.bloom-studio-builder[data-motion-active="true"] .bloom-studio-bottom-wave path { animation-play-state: running; }
+.bloom-studio-builder .bloom-controls-actions button { transition: scale .225s ease, transform .225s ease, box-shadow .225s ease, background .225s ease; }
+.bloom-studio-builder .bloom-controls-next svg { transition: transform .225s ease; }
+@media (min-width: 769px) {
+  .bloom-studio-builder .bloom-controls-progress li { position: relative; isolation: isolate; }
+  .bloom-studio-builder .bloom-controls-progress li.current { background: transparent; }
+  .bloom-studio-builder .bloom-controls-active-pill { display: block; position: absolute; inset: -1px; z-index: 0; border-radius: inherit; background: #244331; pointer-events: none; }
+  .bloom-studio-builder .bloom-controls-step-icon, .bloom-studio-builder .bloom-controls-step-name { position: relative; z-index: 1; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .bloom-studio-builder .bloom-controls-actions button:hover:not(:disabled) { scale: 1.025; box-shadow: 0 5px 12px #24473516; }
+  .bloom-studio-builder .bloom-controls-next:hover:not(:disabled) svg { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bloom-studio-builder .bloom-studio-bottom-wave path { animation: none; transform: none; }
+  .bloom-studio-builder .bloom-controls-actions button, .bloom-studio-builder .bloom-controls-next svg { transition: none; }
+  .bloom-studio-builder .bloom-controls-actions button:hover:not(:disabled) { scale: 1; }
+  .bloom-studio-builder .bloom-controls-next:hover:not(:disabled) svg { transform: none; }
+}

@@ -1,0 +1,8 @@
+.interactive-demo-page .studio-header.cinematic-header { position: relative; }
+.interactive-demo-page .bloom-builder { min-height: calc(100svh - 72px); scroll-margin-top: 88px; }
+.interactive-demo-error { margin: 0; padding: 16px 24px; background: #EEEAD7; color: #6D0808; }
+
+.interactive-demo-title { margin: 0; padding: 12px 5%; background: #EEEAD7; color: #2D0000; font: 650 clamp(1.05rem, 2.2vw, 1.6rem)/1.25 Montserrat, sans-serif; }
+
+/* bowl.gastrocosmic.com: başlık menüsü yok, oluşturucu ekranın tamamını kullanır. */
+.interactive-demo-page.is-bowl-host .bloom-builder { min-height: 100svh; scroll-margin-top: 0; }

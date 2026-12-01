@@ -1,0 +1,191 @@
+
+/* ==========================================
+   BOWL BLOOM - PACKAGED BOWL ENTRANCE
+========================================== */
+
+/* STAGE */
+
+.bloom-turn-stage {
+    position: relative;
+  
+    width: 100%;
+    max-width: 410px;
+    height: 310px;
+  
+    margin-inline: auto;
+  
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  
+    overflow: visible;
+  }
+  
+  /* BOWL IMAGE CONTAINER */
+  
+  .bloom-turn-object {
+    position: relative;
+    z-index: 2;
+  
+    width: 100%;
+    height: 100%;
+  
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  
+    transform-origin: center center;
+  
+    will-change: transform, opacity;
+  }
+  
+  /* SIDE VIEW IMAGE */
+  
+  .bloom-turn-side-image {
+    display: block;
+  
+    width: 100%;
+    height: 100%;
+  
+    object-fit: contain;
+  
+    user-select: none;
+    pointer-events: none;
+  
+    -webkit-user-drag: none;
+  }
+  
+  /* SOFT SHADOW */
+  
+  .bloom-turn-shadow {
+    position: absolute;
+    z-index: 0;
+  
+    left: 19%;
+    bottom: 8px;
+  
+    width: 62%;
+    height: 22px;
+  
+    border-radius: 50%;
+  
+    background: rgba(64, 49, 30, 0.25);
+  
+    filter: blur(13px);
+  
+    pointer-events: none;
+  }
+  
+  /* FINAL MESSAGE */
+  
+  .bloom-turn-message {
+    margin-top: -4px;
+    text-align: center;
+  }
+  
+  /* ==========================================
+     RESPONSIVE
+  ========================================== */
+  
+  @media (max-width: 991px) {
+    .bloom-turn-stage {
+      max-width: 360px;
+      height: 280px;
+    }
+  }
+  
+  @media (max-width: 767px) {
+    .bloom-turn-stage {
+      max-width: 330px;
+      height: 255px;
+    }
+  
+    .bloom-turn-message {
+      margin-top: 2px;
+    }
+  }
+  
+  @media (max-width: 420px) {
+    .bloom-turn-stage {
+      max-width: 280px;
+      height: 220px;
+    }
+  
+    .bloom-turn-message h2 {
+      font-size: 23px;
+    }
+  }
+  
+  /* ACCESSIBILITY */
+  
+  @media (prefers-reduced-motion: reduce) {
+    .bloom-turn-object {
+      will-change: auto;
+    }
+  }
+  
+
+/* ==========================================
+   FINAL MESSAGE - POSITION FIX
+========================================== */
+
+/* Kase alanını biraz kısalt */
+.bloom-turn-stage {
+    height: 265px;
+  }
+  
+  /* Yazıları yukarı taşı */
+  .bloom-turn-message {
+    margin-top: -18px;
+    position: relative;
+    z-index: 5;
+    text-align: center;
+  }
+  
+  /* MADE WITH LOVE */
+  .bloom-turn-message > span {
+    display: block;
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 2px;
+  }
+  
+  /* Your bowl is ready! */
+  .bloom-turn-message h2 {
+    margin: 5px 0 3px;
+    font-size: clamp(23px, 2.5vw, 30px);
+    line-height: 1.15;
+  }
+  
+  /* Freshly prepared... */
+  .bloom-turn-message p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  
+  /* RESPONSIVE */
+  @media (max-width: 767px) {
+    .bloom-turn-stage {
+      height: 235px;
+    }
+  
+    .bloom-turn-message {
+      margin-top: -12px;
+    }
+  
+    .bloom-turn-message h2 {
+      font-size: 24px;
+    }
+  }
+  
+  @media (max-width: 420px) {
+    .bloom-turn-stage {
+      height: 210px;
+    }
+  
+    .bloom-turn-message h2 {
+      font-size: 21px;
+    }
+  }
+  

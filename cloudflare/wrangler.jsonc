@@ -1,0 +1,14 @@
+// bowl.gastrocosmic.com — Bowl Bloom kase oluşturucu (gastrocosmic.com/interaktif-menu, başlık menüsü olmadan).
+// Yayınlamak için: npm run yayinla. Tek sayfalık uygulama: bulunamayan yollar index.html'e düşer.
+{
+  "name": "gastrocosmic-bowl",
+  "compatibility_date": "2026-11-26",
+  "workers_dev": true,
+  "assets": {
+    "directory": "../build",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    { "pattern": "bowl.gastrocosmic.com", "custom_domain": true }
+  ]
+}

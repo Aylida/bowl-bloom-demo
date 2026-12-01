@@ -1,0 +1,29 @@
+/* These overrides live only in the standalone iframe document. */
+html:has(.bowl-builder-embed), body:has(.bowl-builder-embed) { margin: 0; width: 100%; overflow-x: clip; overscroll-behavior-y: contain; scroll-behavior: auto; }
+.bowl-builder-embed { width: 100%; min-height: 100vh; background: #b9b9b4; }
+.bowl-builder-embed .bloom-builder { min-height: 100vh; padding: 0 0 60px; display: block; }
+.bowl-builder-embed .bloom-kitchen .bloom-container { width: 100%; max-width: none; padding: 10px 8px; }
+.bowl-builder-embed .bloom-kitchen.bloom-open-counter .bloom-main-layout { display: flex; flex-direction: column; gap: 12px; padding: 0; }
+.bowl-builder-embed .bloom-kitchen.bloom-open-counter .bloom-stage { width: 100%; min-height: 224px; height: 224px; margin: 0; }
+.bowl-builder-embed .bloom-kitchen.bloom-open-counter .bloom-bowl { width: min(220px, 85%); }
+.bowl-builder-embed .bloom-kitchen .bloom-left { width: 100%; min-width: 0; min-height: 0; }
+.bowl-builder-embed .bloom-steps h2 { font-size: 20px; line-height: 1.25; }
+.bowl-builder-embed .bloom-step-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.bowl-builder-embed .bloom-step-btn { min-height: 44px; padding: 8px 10px; font-size: 11px; touch-action: manipulation; user-select: none; }
+.bowl-builder-embed .bloom-kitchen.bloom-open-counter .bloom-ingredient-row { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.bowl-builder-embed .bloom-kitchen.bloom-open-counter .bloom-counter { width: 100%; padding: 8px; }
+.bowl-builder-embed .bloom-ingredient { min-width: 0; min-height: 100px; touch-action: pan-y; }
+.bowl-builder-embed .bloom-ingredient strong { font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
+.bowl-builder-embed .bloom-live-receipt { width: 100%; min-width: 0; }
+.bowl-builder-embed .bloom-receipt { width: 100%; max-width: 290px; box-sizing: border-box; }
+.bowl-builder-embed .bloom-finish-scene-inner { grid-template-columns: minmax(0,1fr); gap: 20px; }
+.bowl-builder-embed .bloom-finish-scene { width: 100%; min-width: 0; }
+.bowl-builder-embed-total { position: fixed; z-index: 100; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 10px 18px; background: #6D0808; color: #EEEAD7; font-size: 11px; font-weight: 600; }
+.bowl-builder-embed-total strong { font-size: 19px; }
+.bowl-builder-embed-error { padding: 12px; margin: 0; font-size: 12px; color: #6D0808; background: #EEEAD7; }
+@media (prefers-reduced-motion: reduce) { .bowl-builder-embed *, .bowl-builder-embed *::before, .bowl-builder-embed *::after { animation: none !important; transition: none !important; } }
+
+/* Reserve a real row below the bowl so the hint cannot overlap the step label. */
+.bowl-builder-embed .bloom-kitchen.bloom-open-counter .bloom-empty-hint { position: absolute; top: auto; bottom: 4px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; margin: 0; }
+
+.bowl-builder-embed-title { margin: 0; padding: 8px 10px; background: #EEEAD7; color: #2D0000; font: 650 .875rem/1.25 Montserrat, sans-serif; }

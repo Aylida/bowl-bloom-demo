@@ -1,0 +1,279 @@
+/* ==========================================
+   BOWL BLOOM - KASE KATMANLARI
+
+   Alttan üste sıra (BowlBuilder: layerOf):
+   taban > malzemeler > protein > meze > sos > kenar gölgesi
+   ========================================== */
+
+/* Pirinç ve kinoanın gerçek fotoğraftan üretilen yüzeyi. */
+.bloom-bowl .bloom-base-photo {
+  position: absolute;
+  left: 21%;
+  top: 18.5%;
+  width: 58%;
+  height: 58%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.bloom-bowl img.bloom-base-plate {
+  display: block;
+  object-fit: fill;
+  filter: drop-shadow(0 2px 4px rgba(70, 52, 24, 0.28));
+}
+
+/* Kinoa fotoğrafı, yığının çevresini de içeren daha geniş bir kareden alındı. */
+.bloom-bowl img.bloom-base-plate.is-quinoa {
+  left: 18.3%;
+  top: 16.3%;
+  width: 63.4%;
+  height: 63.4%;
+}
+
+/* Fotoğraf yerleşince dökülen taneler kaybolur. */
+.bloom-bowl.has-plate-photo .bloom-rice-layer {
+  animation: bloomPourFade 0.4s ease-out 2.7s forwards;
+}
+
+@keyframes bloomPourFade {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloom-bowl.has-plate-photo .bloom-rice-layer {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+.bloom-bowl .bloom-base-photo canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Fotoğraf görsellerinden gelen soba ve marul, üstteki malzemeler kadar canlı. */
+.bloom-bowl .bloom-soba-layer canvas {
+  filter: drop-shadow(0 2px 4px rgba(70, 52, 24, 0.28));
+}
+
+/* Tutamlar kasenin üstünden iner, çubuklar kasenin dışına uzanır
+   */
+.bloom-bowl .bloom-soba-layer {
+  left: -50%;
+  top: -85%;
+  width: 200%;
+  height: 185%;
+}
+
+/* Sahne üstten ve yanlardan açılır; altı eskisi gibi kırpılı kalır. */
+.bloom-stage:has(.bloom-soba-layer) {
+  overflow: visible;
+  clip-path: inset(-80% -30% 0 -30%);
+}
+
+.bloom-bowl .bloom-greens-layer canvas {
+  filter: saturate(1.08) drop-shadow(0 2px 4px rgba(70, 52, 24, 0.28));
+}
+
+/* Kasenin sol üst duvarının yiyeceğe düşen çok hafif gölgesi. */
+.bloom-bowl .bloom-rim-shade {
+  position: absolute;
+  left: 19%;
+  top: 16%;
+  width: 62%;
+  height: 62%;
+  z-index: 90;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 56% 58%,
+    rgba(50, 30, 10, 0) 74%,
+    rgba(50, 30, 10, 0.05) 90%,
+    rgba(50, 30, 10, 0.11) 100%
+  );
+}
+
+.bloom-bowl .bloom-cluster-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bloom-bowl .bloom-cluster-slot {
+  position: absolute;
+  display: block;
+  transform: translate(-50%, -50%);
+}
+
+/* Gölgeler parçaların hemen dibinde kalır, böylece taban kararmaz.
+   Üstteki parçalar daha aydınlıktır.
+   #bloom-piece-edge görsellerin kenarındaki yarı saydam haleyi temizler. */
+.bloom-bowl .bloom-cluster-piece {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: center;
+  backface-visibility: hidden;
+}
+
+.bloom-bowl .bloom-cluster-piece.is-depth-0 {
+  filter: url(#bloom-piece-edge) brightness(0.88) saturate(0.95)
+    drop-shadow(0.3px 0.6px 0.5px rgba(38, 22, 8, 0.28));
+}
+
+.bloom-bowl .bloom-cluster-piece.is-depth-1 {
+  filter: url(#bloom-piece-edge) brightness(0.97)
+    drop-shadow(0.5px 1px 0.8px rgba(38, 22, 8, 0.32));
+}
+
+.bloom-bowl .bloom-cluster-piece.is-depth-2 {
+  filter: url(#bloom-piece-edge) brightness(1.04) saturate(1.04)
+    drop-shadow(0.7px 1.4px 1px rgba(38, 22, 8, 0.36));
+}
+
+/* Son sostan sonra kase büyür; yanında paketleme ve değiştirme seçenekleri çıkar. */
+.bloom-kitchen.bloom-open-counter .bloom-bowl {
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bloom-kitchen.bloom-open-counter .bloom-main-layout.is-reviewing .bloom-stage {
+  z-index: 2;
+  overflow: visible;
+  clip-path: none;
+}
+
+.bloom-kitchen.bloom-open-counter .bloom-main-layout.is-reviewing .bloom-bowl {
+  transform: translateY(-40px) scale(2);
+  pointer-events: none;
+}
+
+/* Büyüyen kasenin arkasındaki açık hale dolapların üstüne taşmasın. */
+.bloom-kitchen.bloom-open-counter .bloom-main-layout.is-reviewing .bloom-bowl-image {
+  -webkit-mask-image: radial-gradient(
+    ellipse 35.4% 35.4% at 50% 47%,
+    #000 97%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 35.4% 35.4% at 50% 47%,
+    #000 97%,
+    transparent 100%
+  );
+}
+
+.bloom-kitchen.bloom-open-counter .bloom-counter.bloom-review {
+  position: relative;
+  z-index: 3;
+  align-self: center;
+  max-width: 420px;
+  margin-top: 40px;
+}
+
+.bloom-kitchen .bloom-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.bloom-kitchen .bloom-review-pack,
+.bloom-kitchen .bloom-review-change {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.bloom-kitchen .bloom-review-pack {
+  color: #fff;
+  background: #355a3d;
+  border: 1.5px solid #355a3d;
+  box-shadow: 0 8px 18px rgba(53, 90, 61, 0.26);
+}
+
+.bloom-kitchen .bloom-review-pack:hover {
+  background: #2a4a31;
+  transform: translateY(-2px);
+}
+
+.bloom-kitchen .bloom-review-change {
+  color: #355a3d;
+  background: transparent;
+  border: 1.5px solid rgba(53, 90, 61, 0.45);
+}
+
+.bloom-kitchen .bloom-review-change:hover {
+  background: rgba(53, 90, 61, 0.08);
+  transform: translateY(-2px);
+}
+
+.bloom-kitchen .bloom-review-pack:focus-visible,
+.bloom-kitchen .bloom-review-change:focus-visible {
+  outline: 2px solid #355a3d;
+  outline-offset: 3px;
+}
+
+@media (max-height: 900px) {
+  .bloom-kitchen.bloom-open-counter .bloom-main-layout.is-reviewing .bloom-bowl {
+    transform: translateY(8px) scale(1.55);
+  }
+}
+
+/* Dar ekranda seçenekler kasenin altına iner. */
+@media (max-width: 991px) {
+  .bloom-kitchen.bloom-open-counter .bloom-main-layout.is-reviewing .bloom-bowl {
+    transform: scale(1.25);
+  }
+
+  .bloom-kitchen.bloom-open-counter .bloom-main-layout.is-reviewing .bloom-stage {
+    margin-bottom: 36px;
+  }
+
+  .bloom-kitchen.bloom-open-counter .bloom-counter.bloom-review {
+    max-width: none;
+    margin-top: 0;
+    padding: 18px;
+    background: rgba(255, 251, 243, 0.97);
+    border-radius: 20px;
+    box-shadow: 0 10px 26px rgba(50, 40, 25, 0.18);
+  }
+
+  .bloom-kitchen .bloom-review-pack,
+  .bloom-kitchen .bloom-review-change {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloom-kitchen.bloom-open-counter .bloom-bowl {
+    transition: none;
+  }
+}
+
+/* Sürükleme ipucu katmanların üstünde kalır. */
+.bloom-bowl .bloom-bowl-drop-ring {
+  z-index: 95;
+}
+
+.bloom-piece-filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Kase içindeki katman fotoğrafları yüklenirken krem "yükleniyor" perdesi kaseyi kaplamasın:
+   taban değişince beyaz bir parlama oluyordu. Fotoğraf yüklenene kadar görünmez kalır, sonra yumuşakça belirir. */
+.bloom-bowl .brand-image-status { display: none; }
+.bloom-bowl img.brand-managed-image { transition: opacity 0.25s ease; }
