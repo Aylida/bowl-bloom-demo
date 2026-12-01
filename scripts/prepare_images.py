@@ -223,13 +223,22 @@ def prepare_product(pid, name):
     return {"base": round(float(base), 3), "aspect": round(cw / ch, 4)}
 
 
-def prepare_top_mask(src, dst):
+# Ortası delik ürünler: sos maskesinde ortada bu yarıçapta (genişliğe oranla) yuvarlak boşluk (sos deliğe dökülmez).
+MASK_HOLES = {"donut": 0.2}
+
+
+def prepare_top_mask(src, dst, hole=0):
     """Sos maskesi: ürünün üstten görünüşünün biçimi, kenardan biraz içeri çekilip yumuşatılır. Sos ürünün dışına
     taşmaz, kenara yaklaşınca yavaşça silinir (kruvasan uçları, cheesecake dilimi gibi dar yerler)."""
     alpha = Image.open(src).convert("RGBA").getchannel("A").point(lambda v: 255 if v > 128 else 0)
     side = min(alpha.size)
     erode = max(3, round(side * 0.035)) | 1
-    alpha = alpha.filter(ImageFilter.MinFilter(erode)).filter(ImageFilter.GaussianBlur(side * 0.03))
+    alpha = alpha.filter(ImageFilter.MinFilter(erode))
+    if hole:
+        w, h = alpha.size
+        rad = w * hole
+        ImageDraw.Draw(alpha).ellipse((w / 2 - rad, h / 2 - rad, w / 2 + rad, h / 2 + rad), fill=0)
+    alpha = alpha.filter(ImageFilter.GaussianBlur(side * 0.03))
     out = Image.new("RGBA", alpha.size, (255, 255, 255, 0))
     out.putalpha(alpha)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -398,8 +407,16 @@ def ribbon_lid(name):
     # Açma (9 px) ile kenardaki ince çizgiler elenir, sonra kurdelenin ince uçları ham maskeden geri alınır.
     # Saten parlaklıkları daha açık: çekirdeğin yakınında gevşek renk eşiği (pembe karton lum ~210, hariç).
     core = np.asarray(to_img(raw).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(19))) > 0
-    ribbon = core & (r - g > 28) & (a.mean(axis=2) < 192) & ~green
-    ribbon = np.asarray(to_img(ribbon).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))) > 0
+    # Düğümün ortası ve kıvrım gölgeleri neredeyse siyah (renk farkı yok): çekirdeğin yakınındaki koyu pikseller de kurdele.
+    dark = a.mean(axis=2) < 85
+    zone = np.asarray(to_img(core).filter(ImageFilter.MaxFilter(41))) > 0  # düğüm çevresi daha geniş aranır
+    ribbon = (core & (r - g > 28) & (a.mean(axis=2) < 192) | zone & dark) & (excess < 12)
+    # Kıvrım içindeki küçük boşluklar kapanır (yalnızca yeşil olmayan yerlerde).
+    ribbon = np.asarray(to_img(ribbon).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))) > 0
+    ribbon &= excess < 12
+    # Pencere üstünde kurdelenin kenarı yeşil fonla karışık: yarı saydam kenar olarak alınır, yeşil yansıma silinir.
+    near = np.asarray(to_img(ribbon).filter(ImageFilter.MaxFilter(5))) > 0
+    fringe = near & ~ribbon & (excess >= 12) & (excess < 150)
     # Kutunun dış sınırı: yeşil olmayan en büyük bölge; pencere: onun içindeki yeşil (kurdele altı da sayılır).
     outer = to_img(~green).copy()
     h, w = green.shape
@@ -415,7 +432,7 @@ def ribbon_lid(name):
     in_win = np.zeros_like(green)
     in_win[wy0:wy1, wx0:wx1] = True
     # Kapak: kurdelenin kapak üstündeki kısmı çevredeki pembe kartonla doldurulur, penceredeki kısmı şeffaf.
-    under = np.asarray(to_img(ribbon).filter(ImageFilter.MaxFilter(5))) > 0
+    under = np.asarray(to_img(ribbon).filter(ImageFilter.MaxFilter(9))) > 0
     lid = a.copy()
     lid[..., 1] = np.minimum(g, np.maximum(r, b))  # yeşil yansıma
     lid = fill_from_around(lid, under | (excess > 8))
@@ -425,9 +442,12 @@ def ribbon_lid(name):
     hole = np.asarray(hole.filter(ImageFilter.GaussianBlur(1))).astype(float) / 255
     lid_alpha = np.asarray(to_img(body).filter(ImageFilter.GaussianBlur(0.8))).astype(float) * (1 - hole)
     # Kurdele: parlaklık, ortalaması orta gri (128) olacak şekilde; kenarı yumuşak.
-    lum = a @ np.array([0.3, 0.55, 0.15])
+    clean = a.copy()
+    clean[..., 1] = np.minimum(g, np.maximum(r, b))
+    lum = clean @ np.array([0.3, 0.55, 0.15])
     shade = np.clip(128 + (lum - lum[ribbon].mean()) * 1.6, 0, 255)
-    rib_alpha = np.asarray(to_img(ribbon).filter(ImageFilter.GaussianBlur(0.7))).astype(float)
+    soft = np.clip(1 - (excess - 12) / 138, 0, 1) * fringe
+    rib_alpha = np.maximum(np.asarray(to_img(ribbon).filter(ImageFilter.GaussianBlur(0.7))).astype(float), soft * 255)
     rib = np.dstack([shade, shade, shade, rib_alpha])
     crop = lambda x: x[by0:by1, bx0:bx1]
     return crop(np.dstack([lid, lid_alpha])), crop(rib), (wx0 - bx0, wy0 - by0, wx1 - bx0, wy1 - by0)
@@ -651,7 +671,7 @@ def main():
             sizes[pid]["top"] = prepare_top_product(pid, name)
         mask_path = os.path.join(OUT, "products", "top-mask", f"{pid}.webp")
         if force or not fresh([mask_path], [out_path]):
-            prepare_top_mask(out_path, mask_path)
+            prepare_top_mask(out_path, mask_path, MASK_HOLES.get(pid, 0))
 
     boxes = {}
     for size, spec in BOXES.items():

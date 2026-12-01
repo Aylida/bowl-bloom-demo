@@ -2,6 +2,12 @@ import React, { useLayoutEffect, useRef, useState, useEffect } from "react";
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion";
 import { boxById, extraById, productById } from "../data/products";
 
+// Kutuda (üstten görünüş) ürüne özel boyut ayarı; vitrindeki boyutu etkilemez.
+// Babka, fıstıklı rulo ve düğüm kutuda aynı boyda (8,6 cm), vitrinde kendi boylarında.
+const TOP_SCALE = { "san-sebastian": 0.85, "limonlu-kek": 1.18, donut: 0.88, babka: 8.6 / 9.5, "fistikli-rulo": 8.6 / 10, "kakuleli-dugum": 8.6 / 9.5 };
+// Kutuda 90° döndürülerek yatırılan ürünler (uzun dilim hücresine dik oturur, yanlara sarkmaz).
+const TOP_TURN = new Set(["limonlu-kek"]);
+
 // Kutu tam üstten görünür. Zemin (floor) ve kapalı kutunun penceresi (window) boxGeometry.json içinde, kutu
 // görselinin yüzdesi olarak durur. Zemin sütun × sıra hücrelere bölünür; her ürün kendi sabit hücresinin ortasına,
 // gerçek boyutuna (sizeCm, kutunun floorCm genişliğine oranla) göre basılır. Hücreye sığmayan ürün küçülür.
@@ -26,14 +32,18 @@ export function boxLayout(box, entries) {
     if (!product || slot >= cols * rows) return;
     const col = slot % cols;
     const row = Math.floor(slot / cols);
-    let width = product.sizeCm * perCm;
-    let height = (width / product.topAspect) * aspect;
+    // Fotoğrafın kendi eni ve boyu (ikisi de yatay yüzde biriminde); döndürülen üründe kapladığı yer yer değiştirir.
+    const photoW = product.sizeCm * perCm * (TOP_SCALE[product.id] ?? 1);
+    const photoH = photoW / product.topAspect;
+    const turn = TOP_TURN.has(product.id);
+    let width = turn ? photoH : photoW;
+    let height = (turn ? photoW : photoH) * aspect;
     const fit = Math.min(1, (cellW * SPREAD) / width, (cellH * SPREAD) / height);
     width *= fit;
     height *= fit;
     const cx = fx0 + cellW * (col + 0.5);
     const cy = fy0 + cellH * (row + 0.5);
-    out[i] = { left: cx - width / 2, top: cy - height / 2, width, height, z: 10 + i };
+    out[i] = { left: cx - width / 2, top: cy - height / 2, width, height, z: 10 + i, turn: turn ? photoW / photoH : 0 };
   });
   return out;
 }
@@ -84,8 +94,12 @@ function SlotItem({ entry, layout, onRemove, disabled, targeted }) {
     >
       <motion.button ref={flyRef} type="button" className="bk-slot-button" initial={{ opacity: 0, scale: 0.6 }} animate={controls}
         onClick={() => onRemove(entry.uid)} disabled={disabled} aria-label={`${product.name} kutudan çıkar`} title={disabled ? product.name : `${product.name} — çıkarmak için dokun`}>
-        <img className="bk-top-photo" src={product.top} alt="" draggable="false" />
-        <ItemDrizzle mask={product.topMask} sauces={(entry.sauces || []).map((id) => extraById[id]).filter(Boolean)} uid={entry.uid} />
+        {/* Döndürülen üründe fotoğraf ve sos birlikte 90° çevrilir; kapladığı yer (en ↔ boy) bölmeye uyar. */}
+        <span className={`bk-top-turn${layout.turn ? " is-turned" : ""}`}
+          style={layout.turn ? { width: `${layout.turn * 100}%`, height: `${100 / layout.turn}%` } : undefined}>
+          <img className="bk-top-photo" src={product.top} alt="" draggable="false" />
+          <ItemDrizzle mask={product.topMask} sauces={(entry.sauces || []).map((id) => extraById[id]).filter(Boolean)} uid={entry.uid} />
+        </span>
       </motion.button>
     </motion.div>
   );
@@ -120,7 +134,7 @@ function ItemDrizzle({ mask, sauces, uid }) {
         const angle = ((seed * 97 + index * 137) % 360);
         const size = 78 - index * 9;
         return (
-          <motion.img key={sauce.id} className="bk-drizzle-photo" src={sauce.drizzle} alt="" draggable="false"
+          <motion.img key={sauce.id} className="bk-drizzle-photo" data-sauce={sauce.id} src={sauce.drizzle} alt="" draggable="false"
             style={{ width: `${size}%`, rotate: angle, "--r": pour ? "0%" : "75%" }}
             initial={pour ? { "--r": "0%", scale: 0.94 } : false}
             animate={{ "--r": "75%", scale: 1 }}
@@ -129,6 +143,58 @@ function ItemDrizzle({ mask, sauces, uid }) {
       })}
     </span>
   );
+}
+
+// Kırıntılar: her ürünün kenarına, kâğıdın üstüne birkaç küçük kırıntı düşer (ürünlerin altında kalır). Ürün yeni
+// konduğunda yere oturduğu anda ortasından dışa saçılır; zaten kutudaysa yerinde durur. Konum ürünün kimliğinden
+// türetilir, her çizimde aynı yerde kalır. Donut'ta kırıntı yerine renkli şeker serpintisi.
+const CRUMB = {
+  kruvasan: ["#e0a85a", "#b87432"], "tarcinli-rulo": ["#c98b4e", "#8a4f25"], muffin: ["#e2b469", "#4b2f5c"],
+  "limonlu-kek": ["#f0d27a", "#c99a45"], cookie: ["#c98c4e", "#3d2416"], "meyveli-tart": ["#e2b06a", "#b8323c"],
+  cupcake: ["#e8bd84", "#f3c6cf"], brownie: ["#4a2a1c", "#2e180f"], babka: ["#c98b4e", "#4a2a1c"],
+  "cilekli-danish": ["#e0a85a", "#c23a48"], "san-sebastian": ["#7a4322", "#f1d9a6"], "fistikli-rulo": ["#d9a65c", "#8a9a3e"],
+  "kakuleli-dugum": ["#d39a52", "#8a5a2c"], donut: ["sprinkles"],
+};
+const SPRINKLES = ["#e94b6a", "#f5c542", "#4cb6e8", "#7bc96f", "#ffffff", "#b07be0"];
+
+function crumbsFor(entry, layout, floor) {
+  const colors = CRUMB[entry.productId] || ["#d9a65c", "#a8703a"];
+  const sprinkle = colors[0] === "sprinkles";
+  let s = Math.floor(seedOf(entry.uid) * 1e6) + 7;
+  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  const count = 5 + Math.floor(rnd() * 5);
+  const cx = layout.left + layout.width / 2;
+  const cy = layout.top + layout.height / 2;
+  return Array.from({ length: count }, (_, i) => {
+    const angle = rnd() * Math.PI * 2;
+    const reach = 0.5 + rnd() * 0.16;
+    // Çoğu ufacık, arada bir biraz daha iri parça.
+    const size = sprinkle ? 0.75 + rnd() * 0.25 : 0.28 + rnd() ** 2 * 0.6;
+    // Kâğıdın içinde kalır (kutunun duvarına ya da dışına düşmez).
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    return {
+      key: i, cx, cy,
+      left: clamp(cx + Math.cos(angle) * layout.width * reach, floor.x0, floor.x1),
+      top: clamp(cy + Math.sin(angle) * layout.height * reach, floor.y0, floor.y1),
+      size, rotate: rnd() * 180,
+      color: sprinkle ? SPRINKLES[Math.floor(rnd() * SPRINKLES.length)] : colors[rnd() < 0.7 ? 0 : 1],
+      shape: sprinkle ? "is-sprinkle" : rnd() < 0.5 ? "" : "is-flake",
+      delay: rnd() * 0.12,
+    };
+  });
+}
+
+function Crumbs({ entry, layout, floor }) {
+  const reduced = useReducedMotion();
+  const [fresh] = useState(() => Boolean(entry.from) && !reduced);
+  return crumbsFor(entry, layout, floor).map((c) => (
+    <motion.span key={`${entry.uid}-${c.key}`} className={`bk-crumb ${c.shape}`} aria-hidden="true"
+      style={{ width: `${c.size}%`, background: c.color, rotate: c.rotate, translate: "-50% -50%" }}
+      initial={fresh ? { left: `${c.cx}%`, top: `${c.cy}%`, opacity: 0, scale: 0.3 } : false}
+      animate={{ left: `${c.left}%`, top: `${c.top}%`, opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.2 } }}
+      transition={fresh ? { delay: 0.72 + c.delay, duration: 0.32, ease: [0.2, 0.7, 0.3, 1] } : { type: "spring", stiffness: 140, damping: 20 }} />
+  ));
 }
 
 export default function BakeryBox({ box, items, ribbon, note = "", closed = false, onRemove, targetUid = null }) {
@@ -142,11 +208,23 @@ export default function BakeryBox({ box, items, ribbon, note = "", closed = fals
   useEffect(() => { if (!closed) setLidLanded(false); }, [closed]);
 
   const placed = box ? items.slice(0, box.capacity) : [];
+  // Kırıntıların düşebileceği alan: yalnızca kahverengi kâğıt, kutunun pembe duvarlarından iyice içeride.
+  const paper = box && (() => {
+    const { tl, br } = box.geometry.floor;
+    const m = (br[0] - tl[0]) * 0.075;
+    return { x0: tl[0] + m, x1: br[0] - m, y0: tl[1] + m * box.geometry.aspect, y1: br[1] - m * box.geometry.aspect };
+  })();
   const layouts = box ? boxLayout(box, placed).map((layout, i) => ({ entry: placed[i], layout })).filter((item) => item.layout) : [];
 
   return (
     <div className={`bk-box${box ? "" : " is-empty"}${closed ? " is-closed" : ""}`} style={{ aspectRatio: geo.aspect }}>
       <img className="bk-box-photo" src={shown.tray} alt="" draggable="false" />
+
+      <div className="bk-crumbs" aria-hidden="true">
+        <AnimatePresence>
+          {layouts.map(({ entry, layout }) => <Crumbs key={entry.uid} entry={entry} layout={layout} floor={paper} />)}
+        </AnimatePresence>
+      </div>
 
       <div className="bk-items">
         <AnimatePresence>

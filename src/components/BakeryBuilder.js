@@ -1,11 +1,12 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { FiArrowUpRight, FiCheck, FiEdit2, FiRefreshCw, FiVolume2, FiVolumeX, FiX } from "react-icons/fi";
+import { FiArrowUpRight, FiCheck, FiEdit2, FiFileText, FiMusic, FiRefreshCw, FiVolume2, FiVolumeX, FiX } from "react-icons/fi";
 import BakeryBox from "./BakeryBox";
 import OrderReceipt from "./OrderReceipt";
 import PastryArt from "./PastryArt";
 import { boxById, boxSizes, calculateTotal, extraById, extras, formatPrice, GIFT_NOTE_LIMIT, GIFT_NOTE_PRICE, productById, products, ribbons, scene } from "../data/products";
-import { playAdd, playCoin, playRemove, playSauce, setSoundOn, soundOn } from "../lib/sounds";
+import { effectsVolume, playAdd, playCoin, playPrint, playRemove, playSauce, setEffectsVolume, setSoundOn, soundOn } from "../lib/sounds";
+import { musicChoice, musicVolume, setMusicChoice, setMusicVolume, startMusic, stopMusic, tracks } from "../lib/music";
 import "../assets/css/bakery-builder.css";
 
 // Tek sahne: arkada cam vitrin (ürünler tabaklarda, etiketli), önde açık kutu, solda kasa (toplam fiyat),
@@ -53,7 +54,7 @@ const usePhone = () => {
   return phone;
 };
 // Vitrinde tabakta daha büyük ya da küçük durması gereken ürünler (kutudaki boyutu etkilemez).
-const SHELF_SCALE = { brownie: 1.3, kruvasan: 0.8 };
+const SHELF_SCALE = { brownie: 1.3, kruvasan: 0.8, "san-sebastian": 0.85 };
 
 let uidCounter = 0;
 const nextUid = () => `item-${(uidCounter += 1)}`;
@@ -102,7 +103,7 @@ function ShelfItem({ product, x, y, row, count, onAdd, full, cm, plate }) { // p
 // Hareket azaltma tercihinde para düşmez, fiyat doğrudan değişir (tek çınlama yine çalar).
 let coinBurst = 0;
 const COIN_FALL = 0.62; // saniye
-function PriceRegister({ total }) {
+function PriceRegister({ total, printing }) {
   const reduced = useReducedMotion();
   const [shown, setShown] = useState(total);
   const [coins, setCoins] = useState([]);
@@ -156,12 +157,72 @@ function PriceRegister({ total }) {
           </motion.span>
         ))}
       </span>
+      {/* Kutu kapanınca kasanın üstünden fiş çıkar (kasanın arkasından yukarı doğru uzar). */}
+      <AnimatePresence>
+        {printing && (
+          <motion.span key="print" className="bk-print" aria-hidden="true"
+            initial={{ height: "0%" }} animate={{ height: "62%" }} exit={{ opacity: 0, y: "-30%", rotate: -6, transition: { duration: 0.25 } }}
+            transition={{ duration: PRINT_TIME, ease: "linear" }} />
+        )}
+      </AnimatePresence>
       <img src="/assets/scene/kasa.webp" alt="" draggable="false" />
       <motion.p key={total} className="bk-price-plaque" aria-live="polite" aria-label={formatPrice(total)}
         initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 14, delay: total > 0 && !reduced ? COIN_FALL * 0.8 : 0 }}>
         {formatPrice(shown)}
       </motion.p>
     </div>
+  );
+}
+
+// Bitiş: kutu kapanıp kapak oturunca kasa fişi basar (PRINT_TIME), fiş koparılıp ekranın ortasına gelir.
+const PRINT_DELAY = 0.9;
+const PRINT_TIME = 1.3;
+
+// Ekranın ortasındaki fiş: marka, tarih ve fiş numarası, sipariş satırları, toplam, teşekkür ve barkod.
+// Bitişte sağda parlayan kutunun çevresindeki yıldızlar: konum (%), boyut (px) ve gecikme (s).
+const SPARKLES = [[3, 14, 34, 0], [94, 6, 26, 0.5], [99, 64, 36, 1.1], [6, 86, 24, 0.8], [54, -5, 28, 1.4], [72, 104, 24, 0.3], [-4, 46, 20, 1.7], [30, 102, 18, 1.2], [86, 32, 16, 0.9], [40, 20, 14, 0.6], [64, 72, 16, 1.5]];
+
+function FinalReceipt({ box, entries, items, extras: sauceList, ribbon, note, total, onClose, onRestart, onEdit, boxScale }) {
+  const reduced = useReducedMotion();
+  const [stamp] = useState(() => {
+    const now = new Date();
+    return {
+      date: now.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }),
+      time: now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+      no: String(1000 + Math.floor(Math.random() * 9000)),
+    };
+  });
+  return (
+    <motion.div className="bk-final" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+      <motion.div className="bk-final-paper" role="dialog" aria-modal="true" aria-label="Sipariş fişi" onClick={(event) => event.stopPropagation()}
+        initial={reduced ? false : { x: "-18vw", y: "26vh", scale: 0.25, rotate: -14, opacity: 0 }}
+        animate={{ x: 0, y: 0, scale: 1, rotate: -1.5, opacity: 1 }}
+        exit={{ y: 40, opacity: 0, transition: { duration: 0.2 } }}
+        transition={{ type: "spring", stiffness: 120, damping: 16 }}>
+        <p className="bk-final-brand">Bakery Bloom</p>
+        <p className="bk-final-meta"><span>{stamp.date} {stamp.time}</span><span>Fiş no {stamp.no}</span></p>
+        <OrderReceipt box={box} items={items} extras={sauceList} ribbon={ribbon} note={note} total={total} />
+        <p className="bk-final-thanks">Teşekkürler, afiyet olsun!</p>
+        <span className="bk-final-barcode" aria-hidden="true" />
+      </motion.div>
+      {/* Sağda: kapanmış, kurdeleli kutu; arkasında sıcak bir ışık, çevresinde yanıp sönen yıldızlar, üstünden geçen parıltı. */}
+      <motion.div className="bk-final-box" style={{ "--k": boxScale }} onClick={(event) => event.stopPropagation()}
+        initial={reduced ? false : { opacity: 0, scale: 0.7, y: 30 }} animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ delay: reduced ? 0 : 0.25, type: "spring", stiffness: 110, damping: 15 }}>
+        <span className="bk-final-glow" aria-hidden="true" />
+        <BakeryBox box={box} items={entries} ribbon={ribbon} note={note} closed onRemove={() => {}} targetUid={null} />
+        <span className="bk-final-shine" aria-hidden="true" />
+        {!reduced && SPARKLES.map(([x, y, size, delay]) => (
+          <span key={`${x}-${y}`} className="bk-sparkle" aria-hidden="true" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, animationDelay: `${delay}s` }} />
+        ))}
+      </motion.div>
+      <motion.div className="bk-final-actions" onClick={(event) => event.stopPropagation()}
+        initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.45 }}>
+        <button type="button" className="bk-bar-ghost" onClick={onEdit}><FiEdit2 aria-hidden="true" /> Düzenle</button>
+        <button type="button" className="bk-bar-ghost" onClick={onClose}><FiX aria-hidden="true" /> Kapat</button>
+        <button type="button" className="bk-bar-cta" onClick={onRestart}><FiRefreshCw aria-hidden="true" /> Yeni kutu</button>
+      </motion.div>
+    </motion.div>
   );
 }
 
@@ -175,9 +236,51 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
   const [note, setNote] = useState("");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [closed, setClosed] = useState(false);
+  // Bitiş sırası: idle → print (kasa fiş basar) → show (fiş ortada) → done (kapatıldı, "Fiş" ile yeniden açılır).
+  const [finale, setFinale] = useState("idle");
+  const reducedMotion = useReducedMotion();
+  useEffect(() => {
+    if (!closed) { setFinale("idle"); return undefined; }
+    if (reducedMotion) { setFinale("show"); return undefined; }
+    const timers = [
+      setTimeout(() => { setFinale("print"); playPrint(PRINT_TIME); }, PRINT_DELAY * 1000),
+      setTimeout(() => setFinale("show"), (PRINT_DELAY + PRINT_TIME + 0.25) * 1000),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, [closed, reducedMotion]);
   const [notice, setNotice] = useState("");
   const [sound, setSound] = useState(soundOn);
   const toggleSound = () => { setSoundOn(!sound); setSound(!sound); };
+  // Arka plan müziği: seçili parça (ya da "off"). Tarayıcı izin vermeden çalamaz; ilk dokunuşta başlar.
+  // Ses düğmesi kapalıyken müzik de susar.
+  const [music, setMusic] = useState(musicChoice);
+  const [musicMenu, setMusicMenu] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
+  useEffect(() => {
+    if (unlocked) return undefined;
+    const unlock = () => setUnlocked(true);
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => { window.removeEventListener("pointerdown", unlock); window.removeEventListener("keydown", unlock); };
+  }, [unlocked]);
+  useEffect(() => {
+    if (unlocked && sound && music !== "off") startMusic(music);
+    else stopMusic();
+  }, [unlocked, sound, music]);
+  useEffect(() => () => stopMusic(), []);
+  const chooseMusic = (id) => { setMusic(id); setMusicChoice(id); if (id !== "off" && !sound) { setSoundOn(true); setSound(true); } };
+  const [fxVol, setFxVol] = useState(effectsVolume);
+  const [musVol, setMusVol] = useState(musicVolume);
+  const changeFx = (v) => { setFxVol(v); setEffectsVolume(v); };
+  const changeMusic = (v) => { setMusVol(v); setMusicVolume(v); };
+  // Panel dışına tıklanınca kapanır.
+  const audioRef = useRef(null);
+  useEffect(() => {
+    if (!musicMenu) return undefined;
+    const close = (event) => { if (audioRef.current && !audioRef.current.contains(event.target)) setMusicMenu(false); };
+    window.addEventListener("pointerdown", close);
+    return () => window.removeEventListener("pointerdown", close);
+  }, [musicMenu]);
   const scrollRef = useRef(null);
   const phone = usePhone();
   const layout = LAYOUTS[phone ? "phone" : "wide"];
@@ -235,24 +338,31 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
   const dragging = Boolean(drag);
   useEffect(() => {
     if (!dragging) return undefined;
-    // Dokunmatikte parmak hedefi kapatır: kap ve döküm noktası parmağın biraz üstünde tutulur. Ürünün tam üstünde
-    // değilse en yakın ürün (parmakta geniş, farede dar bir payla) seçilir.
+    // Dokunmatikte parmak hedefi kapatır: kap ve döküm noktası parmağın biraz üstünde tutulur.
+    // Hedef alanı ürünün ortasıdır (kenarlardan %18 içeride): ürünler hücrelerinden hafifçe taşıp komşusuna bindiği
+    // için kenarda iki ürün yarışmasın. Alanların içindeyse ortasına en yakın ürün seçilir; hiçbirinin içinde değilse
+    // yalnızca parmakta küçük bir payla en yakın ürün alınır (farede pay yok).
     const LIFT = 56;
+    const INNER = 0.18;
     const pointOf = (event) => {
       const touch = dragStart.current?.touch;
-      return { x: event.clientX, y: event.clientY - (touch ? LIFT : 0), reach: touch ? 46 : 14 };
+      return { x: event.clientX, y: event.clientY - (touch ? LIFT : 0), reach: touch ? 24 : 0 };
     };
     const targetAt = ({ x, y, reach }) => {
-      const hit = document.elementsFromPoint(x, y).find((el) => el.dataset && el.dataset.uid);
-      if (hit) return hit.dataset.uid;
       let best = null;
-      let bestDist = reach;
+      let bestScore = Infinity;
       document.querySelectorAll(".bk-slot-item[data-uid]").forEach((el) => {
         const r = el.getBoundingClientRect();
-        const dx = Math.max(r.left - x, 0, x - r.right);
-        const dy = Math.max(r.top - y, 0, y - r.bottom);
-        const dist = Math.hypot(dx, dy);
-        if (dist < bestDist) { bestDist = dist; best = el.dataset.uid; }
+        const left = r.left + r.width * INNER;
+        const right = r.right - r.width * INNER;
+        const top = r.top + r.height * INNER;
+        const bottom = r.bottom - r.height * INNER;
+        const outside = Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+        if (outside > reach) return;
+        // İçerideyse ortaya uzaklık (ürün boyuna oranla), dışarıdaysa her zaman içeridekilerden sonra gelir.
+        const center = Math.hypot((x - (r.left + r.right) / 2) / r.width, (y - (r.top + r.bottom) / 2) / r.height);
+        const score = outside > 0 ? 10 + outside : center;
+        if (score < bestScore) { bestScore = score; best = el.dataset.uid; }
       });
       return best;
     };
@@ -306,7 +416,8 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
     setSheetOpen(true);
   };
   const closeBox = () => { setSheetOpen(false); setClosed(true); };
-  const restart = () => { setClosed(false); setEntries([]); setNote(""); setRibbonId(ribbons[0].id); setBoxId("orta"); };
+  const restart = () => { setFinale("idle"); setClosed(false); setEntries([]); setNote(""); setRibbonId(ribbons[0].id); setBoxId("orta"); };
+  const editBox = () => { setFinale("idle"); setClosed(false); };
 
   const countOf = (id) => items.filter((item) => item === id).length;
   const boxWidth = layout.boxWidth[box.id];
@@ -320,9 +431,33 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
             style={{ left: `${layout.frame.left}%`, top: `${layout.frame.top}%`, width: `${layout.frame.width}%`, height: `${layout.frame.height}%` }} />
 
           <p className="bk-brand">Bakery Bloom</p>
-          <button type="button" className="bk-sound" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? "Sesi kapat" : "Sesi aç"} title={sound ? "Sesi kapat" : "Sesi aç"}>
-            {sound ? <FiVolume2 aria-hidden="true" /> : <FiVolumeX aria-hidden="true" />}
-          </button>
+          {/* Ses ayarları: hoparlör düğmesi paneli açar; efekt ve müzik düzeyi, müzik parçası, hepsini kapatma. */}
+          <div className="bk-audio" ref={audioRef}>
+            <button type="button" className="bk-sound" onClick={() => setMusicMenu((open) => !open)} aria-haspopup="true" aria-expanded={musicMenu}
+              aria-label="Ses ayarları" title="Ses ayarları">
+              {sound ? <FiVolume2 aria-hidden="true" /> : <FiVolumeX aria-hidden="true" />}
+            </button>
+            <AnimatePresence>
+              {musicMenu && (
+                <motion.div className="bk-audio-panel" role="dialog" aria-label="Ses ayarları"
+                  initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }}>
+                  <label className="bk-audio-row" htmlFor="bk-fx-vol"><FiVolume2 aria-hidden="true" /> Efektler</label>
+                  <input id="bk-fx-vol" type="range" min="0" max="1" step="0.05" value={fxVol} disabled={!sound} onChange={(event) => changeFx(Number(event.target.value))} />
+                  <label className="bk-audio-row" htmlFor="bk-music-vol"><FiMusic aria-hidden="true" /> Müzik</label>
+                  <input id="bk-music-vol" type="range" min="0" max="1" step="0.05" value={musVol} disabled={!sound || music === "off"} onChange={(event) => changeMusic(Number(event.target.value))} />
+                  <div className="bk-audio-tracks" role="radiogroup" aria-label="Arka plan müziği">
+                    {tracks.map((track) => (
+                      <button key={track.id} type="button" role="radio" aria-checked={music === track.id} className={music === track.id ? "is-selected" : ""} onClick={() => chooseMusic(track.id)}>{track.name}</button>
+                    ))}
+                    <button type="button" role="radio" aria-checked={music === "off"} className={music === "off" ? "is-selected" : ""} onClick={() => chooseMusic("off")}>Müzik yok</button>
+                  </div>
+                  <button type="button" className="bk-audio-mute" aria-pressed={!sound} onClick={toggleSound}>
+                    {sound ? <><FiVolumeX aria-hidden="true" /> Tüm sesleri kapat</> : <><FiVolume2 aria-hidden="true" /> Sesleri aç</>}
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
 
           {/* Cam vitrin (telefonda arka plan görselinin içinde) */}
           {layout.counter && (
@@ -344,7 +479,7 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
 
           {/* Kasa ve fiyat */}
           {/* Fiyat, eski tip kasanın üstteki cam penceresinde yazar */}
-          <PriceRegister total={total} />
+          <PriceRegister total={total} printing={finale === "print"} />
 
           {/* Kutu */}
           <div className="bk-box-spot" style={{ width: `${boxWidth}%`, left: `${layout.boxX[box.id]}%`, top: `${layout.boxBottom[box.id] - boxHeight}%` }}>
@@ -374,7 +509,8 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
             {closed ? (
               <>
                 <span className="bk-bar-done">Afiyet olsun! Kutun hazır.</span>
-                <button type="button" className="bk-bar-ghost" onClick={() => setClosed(false)}><FiEdit2 aria-hidden="true" /> Düzenle</button>
+                <button type="button" className="bk-bar-ghost" onClick={() => setFinale("show")}><FiFileText aria-hidden="true" /> Fiş</button>
+                <button type="button" className="bk-bar-ghost" onClick={editBox}><FiEdit2 aria-hidden="true" /> Düzenle</button>
                 <button type="button" className="bk-bar-cta" onClick={restart}><FiRefreshCw aria-hidden="true" /> Yeni kutu</button>
               </>
             ) : (
@@ -393,6 +529,13 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
           </div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {finale === "show" && (
+          <FinalReceipt box={box} entries={entries} items={items} extras={sauceIds.map((id) => extraById[id])} ribbon={ribbon} note={note} total={total} boxScale={100 / boxWidth}
+            onClose={() => setFinale("done")} onRestart={restart} onEdit={editBox} />
+        )}
+      </AnimatePresence>
 
       {/* Kapatmadan önce: kurdele, not ve özet */}
       <AnimatePresence>
