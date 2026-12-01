@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { applyCatalog, boxSizes, extras, products } from "../data/products";
+import { boxSizes, extras, products } from "../data/products";
 import { useLang } from "../lib/i18n";
 import "./Loader.css";
 
-// Açılış: yönetim panelindeki fiyat/stok bilgisi (/api/catalog) alınır ve sahnenin görselleri önceden indirilir.
-// Bu sırada logolu bir yükleme ekranı ve ilerleme çubuğu görünür; bitince sahne yumuşakça açılır.
-// Katalog alınamazsa (çevrimdışı, API yok) varsayılan fiyatlarla devam edilir; çok yavaş bir görsel de sahneyi
-// 8 sn'den fazla bekletmez.
+// Açılış: sahnenin görselleri önceden indirilir. Bu sırada logolu bir yükleme ekranı ve ilerleme çubuğu görünür;
+// bitince sahne yumuşakça açılır. Çok yavaş bir görsel sahneyi 8 sn'den fazla bekletmez.
 
 const phone = () => typeof window !== "undefined" && window.matchMedia?.("(max-width: 700px)").matches;
 const sceneImages = () => [
@@ -26,16 +24,6 @@ const loadImage = (src) => new Promise((resolve) => {
   if (img.decode) img.decode().then(resolve, resolve);
 });
 
-async function loadCatalog() {
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2500);
-    const res = await fetch("/api/catalog", { signal: controller.signal, cache: "no-store" });
-    clearTimeout(timer);
-    if (res.ok && (res.headers.get("content-type") || "").includes("json")) applyCatalog(await res.json());
-  } catch { /* varsayılan fiyatlarla devam */ }
-}
-
 export default function Loader({ children }) {
   const { t } = useLang();
   const [progress, setProgress] = useState(0);
@@ -43,10 +31,10 @@ export default function Loader({ children }) {
   useEffect(() => {
     let alive = true;
     const images = sceneImages();
-    const steps = images.length + 1;
+    const steps = images.length;
     let done = 0;
     const tick = () => { done += 1; if (alive) setProgress(done / steps); };
-    const all = Promise.all([loadCatalog().then(tick), ...images.map((src) => loadImage(src).then(tick))]);
+    const all = Promise.all([...images.map((src) => loadImage(src).then(tick))]);
     const minimum = new Promise((resolve) => setTimeout(resolve, 700)); // çok hızlı bağlantıda yanıp sönmesin
     const limit = new Promise((resolve) => setTimeout(resolve, 8000));
     Promise.all([Promise.race([all, limit]), minimum]).then(() => { if (alive) { setProgress(1); setTimeout(() => alive && setReady(true), 250); } });

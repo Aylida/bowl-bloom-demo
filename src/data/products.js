@@ -92,8 +92,8 @@ export const products = [
 export const productById = Object.fromEntries(products.map((item) => [item.id, item]));
 export const boxById = Object.fromEntries(boxSizes.map((item) => [item.id, item]));
 
-// Yönetim panelinden kaydedilen değişiklikler (fiyat, satışta mı, kutu ve sos fiyatları) açılışta bir kez,
-// sahne çizilmeden önce uygulanır. Biçim: { products: { id: { price, available } }, boxes: { id: { price } },
+// Restoranın yönetim panelindeki değişiklikleri (fiyat, satışta mı, kutu ve sos fiyatları) uygulamak için; panel
+// bağlandığında açılışta bir kez, sahne çizilmeden önce çağrılacak (şimdilik bağlı değil). Biçim: { products: { id: { price, available } }, boxes: { id: { price } },
 // extras: { id: { price, available } } }. Bilinmeyen kimlikler ve geçersiz değerler yok sayılır.
 export function applyCatalog(catalog) {
   if (!catalog || typeof catalog !== "object") return;
