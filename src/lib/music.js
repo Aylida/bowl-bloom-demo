@@ -98,7 +98,7 @@ const melodyNote = (chord, k) => {
 
 export const tracks = [
   {
-    id: "fransiz-kafesi", name: "Fransız kafesi", bpm: 112, beats: 3,
+    id: "fransiz-kafesi", name: "Fransız kafesi", nameEn: "French café", bpm: 112, beats: 3,
     // Akordeon tınılı um-pa-pa: bas, iki akor vuruşu, üstünde uzun bir ezgi notası.
     bar: (ac, d, t, b, k) => {
       const [bass, chord] = PROG[k % 4];
@@ -108,7 +108,7 @@ export const tracks = [
     },
   },
   {
-    id: "musette", name: "Musette valsi", bpm: 150, beats: 3,
+    id: "musette", name: "Musette valsi", nameEn: "Musette waltz", bpm: 150, beats: 3,
     // Hızlı Paris valsi (Do majör): akordeon ezgisi akor notalarından iner.
     bar: (ac, d, t, b, k) => {
       const prog = [[36, [64, 67, 72]], [43, [65, 67, 71]], [43, [65, 67, 71]], [36, [64, 67, 72]], [41, [65, 69, 72]], [36, [64, 67, 72]], [43, [65, 67, 71]], [36, [64, 67, 72]]];
@@ -119,7 +119,7 @@ export const tracks = [
     },
   },
   {
-    id: "bistro", name: "Akşam bistrosu", bpm: 84, beats: 4,
+    id: "bistro", name: "Akşam bistrosu", nameEn: "Evening bistro", bpm: 84, beats: 4,
     // Yavaş, hüzünlü (La minör): uzun akordeon akorları, yürüyen bas, fırça davul, ara ara ezgi.
     bar: (ac, d, t, b, k) => {
       const prog = [[45, [57, 60, 64]], [41, [57, 60, 65]], [43, [59, 62, 67]], [40, [56, 59, 64]]];

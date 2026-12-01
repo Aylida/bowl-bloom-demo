@@ -1,0 +1,9 @@
+/* Açılış ekranı: krem zemin, ortada kutu simgesi, italik marka, ince altın ilerleme çubuğu. */
+.bk-loader { position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(ellipse at 50% 40%, #fffaf3 0%, #f6ebde 70%, #efdfcf 100%); color: #7a1f2b; }
+.bk-loader-icon { width: 64px; height: 64px; animation: bk-loader-bob 1.6s ease-in-out infinite; }
+.bk-loader-brand { margin: 0; font: italic 600 clamp(30px, 5vw, 44px) / 1 "Cormorant Garamond", Georgia, serif; letter-spacing: .02em; }
+.bk-loader-bar { display: block; width: min(220px, 60vw); height: 3px; overflow: hidden; border-radius: 3px; background: rgba(122, 31, 43, .12); }
+.bk-loader-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #d9b26a, #7a1f2b); transition: width .3s ease; }
+.bk-loader-text { margin: 0; color: #9a6f76; font: 600 13px var(--font-family-primary, sans-serif); letter-spacing: .04em; }
+@keyframes bk-loader-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@media (prefers-reduced-motion: reduce) { .bk-loader-icon { animation: none; } }

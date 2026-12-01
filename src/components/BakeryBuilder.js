@@ -1,12 +1,15 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { FiArrowUpRight, FiCheck, FiEdit2, FiFileText, FiMusic, FiRefreshCw, FiVolume2, FiVolumeX, FiX } from "react-icons/fi";
+import { FiArrowUpRight, FiCheck, FiEdit2, FiFileText, FiHelpCircle, FiMusic, FiRefreshCw, FiRotateCcw, FiShare2, FiVolume2, FiVolumeX, FiX } from "react-icons/fi";
 import BakeryBox from "./BakeryBox";
+import IntroGuide, { introSeen } from "./IntroGuide";
 import OrderReceipt from "./OrderReceipt";
 import PastryArt from "./PastryArt";
 import { boxById, boxSizes, calculateTotal, extraById, extras, formatPrice, GIFT_NOTE_LIMIT, GIFT_NOTE_PRICE, productById, products, ribbons, scene } from "../data/products";
 import { effectsVolume, playAdd, playCoin, playPrint, playRemove, playSauce, setEffectsVolume, setSoundOn, soundOn } from "../lib/sounds";
 import { musicChoice, musicVolume, setMusicChoice, setMusicVolume, startMusic, stopMusic, tracks } from "../lib/music";
+import { useLang } from "../lib/i18n";
+import { loadLastBox, saveLastBox, shareUrl } from "../lib/shareBox";
 import "../assets/css/bakery-builder.css";
 
 // Tek sahne: arkada cam vitrin (ürünler tabaklarda, etiketli), önde açık kutu, solda kasa (toplam fiyat),
@@ -59,7 +62,10 @@ const SHELF_SCALE = { brownie: 1.3, kruvasan: 0.8, "san-sebastian": 0.85 };
 let uidCounter = 0;
 const nextUid = () => `item-${(uidCounter += 1)}`;
 // slot: ürünün kutudaki sabit yeri. Bir ürün çıkınca diğerleri yerinde kalır; boşalan yere sonraki ürün girer.
-const toEntries = (ids) => ids.map((productId, slot) => ({ uid: nextUid(), productId, slot, from: null }));
+// Girdi: ürün kimlikleri ya da { productId, sauces } (paylaşılan / önceki kutu).
+const toEntries = (list) => list.map((item, slot) => (typeof item === "string"
+  ? { uid: nextUid(), productId: item, slot, from: null }
+  : { uid: nextUid(), productId: item.productId, sauces: item.sauces?.length ? [...item.sauces] : undefined, slot, from: null }));
 const freeSlot = (entries) => {
   const used = new Set(entries.map((entry) => entry.slot));
   let slot = 0;
@@ -83,16 +89,19 @@ const shelfRowsFor = (shelves) => {
 const SHELF_ROWS = { wide: shelfRowsFor(LAYOUTS.wide.shelves), phone: shelfRowsFor(LAYOUTS.phone.shelves) };
 
 function ShelfItem({ product, x, y, row, count, onAdd, full, cm, plate }) { // plate: tabak genişliği; 0 = vitrinin kendi tabağı var
+  const { t, tr } = useLang();
   const width = product.sizeCm * cm * (SHELF_SCALE[product.id] ?? 1);
+  const soldOut = product.available === false;
   return (
-    <button type="button" className={`bk-shelf-item${count ? " is-picked" : ""}`} style={{ left: `${x}%`, top: `${y}%`, zIndex: 12 - row }}
-      onClick={(event) => onAdd(product, event)} aria-disabled={full}
-      aria-label={`${product.name} ekle, ${formatPrice(product.price)}${count ? `, kutuda ${count} adet` : ""}`}>
+    <button type="button" className={`bk-shelf-item${count ? " is-picked" : ""}${soldOut ? " is-sold-out" : ""}`} style={{ left: `${x}%`, top: `${y}%`, zIndex: 12 - row }}
+      onClick={(event) => onAdd(product, event)} aria-disabled={full || soldOut}
+      aria-label={soldOut ? `${tr(product)}, ${t("soldOut")}` : `${t("add", { name: tr(product), price: formatPrice(product.price) })}${count ? t("inBox", { n: count }) : ""}`}>
       {plate > 0 && <img className="bk-plate" src="/assets/scene/tabak.webp" alt="" draggable="false" style={{ width: `${plate}cqw` }} />}
       {/* Tabakta iki tane: arkadaki biraz solda ve geride, öndeki sağda ve onun üstünde. */}
       <span className="bk-shelf-art is-back" style={{ width: `${width * 0.8}cqw`, aspectRatio: product.aspect, "--dx": `${-width * 0.15}cqw` }}><PastryArt product={product} /></span>
       <span className="bk-shelf-art is-front" style={{ width: `${width * 0.84}cqw`, aspectRatio: product.aspect, "--dx": `${width * 0.13}cqw` }}><PastryArt product={product} /></span>
-      <span className="bk-tag"><strong>{product.name}</strong><span>{formatPrice(product.price)}</span></span>
+      <span className="bk-tag"><strong>{tr(product)}</strong><span>{soldOut ? t("soldOut") : formatPrice(product.price)}</span></span>
+      {soldOut && <span className="bk-sold-out" aria-hidden="true">{t("soldOut")}</span>}
       {count > 0 && <span className="bk-count" aria-hidden="true">{count}</span>}
     </button>
   );
@@ -182,27 +191,29 @@ const PRINT_TIME = 1.3;
 // Bitişte sağda parlayan kutunun çevresindeki yıldızlar: konum (%), boyut (px) ve gecikme (s).
 const SPARKLES = [[3, 14, 34, 0], [94, 6, 26, 0.5], [99, 64, 36, 1.1], [6, 86, 24, 0.8], [54, -5, 28, 1.4], [72, 104, 24, 0.3], [-4, 46, 20, 1.7], [30, 102, 18, 1.2], [86, 32, 16, 0.9], [40, 20, 14, 0.6], [64, 72, 16, 1.5]];
 
-function FinalReceipt({ box, entries, items, extras: sauceList, ribbon, note, total, onClose, onRestart, onEdit, boxScale }) {
+function FinalReceipt({ box, entries, items, extras: sauceList, ribbon, note, total, onClose, onRestart, onEdit, onShare, boxScale }) {
   const reduced = useReducedMotion();
+  const { t, lang } = useLang();
+  const locale = lang === "en" ? "en-GB" : "tr-TR";
   const [stamp] = useState(() => {
     const now = new Date();
     return {
-      date: now.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }),
-      time: now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+      date: now.toLocaleDateString(locale, { day: "2-digit", month: "2-digit", year: "numeric" }),
+      time: now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
       no: String(1000 + Math.floor(Math.random() * 9000)),
     };
   });
   return (
     <motion.div className="bk-final" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.div className="bk-final-paper" role="dialog" aria-modal="true" aria-label="Sipariş fişi" onClick={(event) => event.stopPropagation()}
+      <motion.div className="bk-final-paper" role="dialog" aria-modal="true" aria-label={t("orderReceipt")} onClick={(event) => event.stopPropagation()}
         initial={reduced ? false : { x: "-18vw", y: "26vh", scale: 0.25, rotate: -14, opacity: 0 }}
         animate={{ x: 0, y: 0, scale: 1, rotate: -1.5, opacity: 1 }}
         exit={{ y: 40, opacity: 0, transition: { duration: 0.2 } }}
         transition={{ type: "spring", stiffness: 120, damping: 16 }}>
         <p className="bk-final-brand">Bakery Bloom</p>
-        <p className="bk-final-meta"><span>{stamp.date} {stamp.time}</span><span>Fiş no {stamp.no}</span></p>
+        <p className="bk-final-meta"><span>{stamp.date} {stamp.time}</span><span>{t("receiptNo", { no: stamp.no })}</span></p>
         <OrderReceipt box={box} items={items} extras={sauceList} ribbon={ribbon} note={note} total={total} />
-        <p className="bk-final-thanks">Teşekkürler, afiyet olsun!</p>
+        <p className="bk-final-thanks">{t("thanks")}</p>
         <span className="bk-final-barcode" aria-hidden="true" />
       </motion.div>
       {/* Sağda: kapanmış, kurdeleli kutu; arkasında sıcak bir ışık, çevresinde yanıp sönen yıldızlar, üstünden geçen parıltı. */}
@@ -218,17 +229,22 @@ function FinalReceipt({ box, entries, items, extras: sauceList, ribbon, note, to
       </motion.div>
       <motion.div className="bk-final-actions" onClick={(event) => event.stopPropagation()}
         initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduced ? 0 : 0.45 }}>
-        <button type="button" className="bk-bar-ghost" onClick={onEdit}><FiEdit2 aria-hidden="true" /> Düzenle</button>
-        <button type="button" className="bk-bar-ghost" onClick={onClose}><FiX aria-hidden="true" /> Kapat</button>
-        <button type="button" className="bk-bar-cta" onClick={onRestart}><FiRefreshCw aria-hidden="true" /> Yeni kutu</button>
+        <button type="button" className="bk-bar-ghost" onClick={onEdit}><FiEdit2 aria-hidden="true" /> {t("edit")}</button>
+        <button type="button" className="bk-bar-ghost" onClick={onShare}><FiShare2 aria-hidden="true" /> {t("share")}</button>
+        <button type="button" className="bk-bar-ghost" onClick={onClose}><FiX aria-hidden="true" /> {t("close")}</button>
+        <button type="button" className="bk-bar-cta" onClick={onRestart}><FiRefreshCw aria-hidden="true" /> {t("newBox")}</button>
       </motion.div>
     </motion.div>
   );
 }
 
 export default function BakeryBuilder({ preset = null, onTotalChange }) {
+  const { t, tr, lang, setLang } = useLang();
   const [boxId, setBoxId] = useState(preset?.boxId || "orta");
-  const [entries, setEntries] = useState(() => toEntries(preset?.items || []));
+  const [entries, setEntries] = useState(() => toEntries(preset?.entries || preset?.items || []));
+  // İlk açılış rehberi (bir kez) ve önceki kutu önerisi (adresten kutu gelmediyse, bu cihazda kapatılmış bir kutu varsa).
+  const [intro, setIntro] = useState(() => !introSeen());
+  const [lastBox, setLastBox] = useState(() => (preset ? null : loadLastBox()));
   // Sürüklenen sos kabı: kimliği, imleç konumu ve altındaki ürün (uid).
   const [drag, setDrag] = useState(null);
   const dragStart = useRef(null);
@@ -248,7 +264,7 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
     ];
     return () => timers.forEach(clearTimeout);
   }, [closed, reducedMotion]);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(() => (preset?.shared ? t(preset.missing ? "sharedMissing" : "sharedLoaded") : ""));
   const [sound, setSound] = useState(soundOn);
   const toggleSound = () => { setSoundOn(!sound); setSound(!sound); };
   // Arka plan müziği: seçili parça (ya da "off"). Tarayıcı izin vermeden çalamaz; ilk dokunuşta başlar.
@@ -300,7 +316,7 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
   useEffect(() => { onTotalChange?.(total); }, [total, onTotalChange]);
   useEffect(() => {
     if (!notice) return undefined;
-    const timer = setTimeout(() => setNotice(""), 2600);
+    const timer = setTimeout(() => setNotice(""), Math.max(2600, notice.length * 55)); // uzun mesaj daha uzun kalır
     return () => clearTimeout(timer);
   }, [notice]);
   // Dar ekranda sahne yatay kayar; açılışta kutunun olduğu ortaya kaydır.
@@ -311,19 +327,21 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
 
   const addProduct = (product, event) => {
     if (closed) return;
-    if (full) { setNotice("Kutun dolu. Daha büyük bir kutu seçebilir ya da ürüne dokunup çıkarabilirsin."); return; }
+    if (product.available === false) { setNotice(t("soldOutNotice", { name: tr(product) })); return; }
+    if (full) { setNotice(t("full")); return; }
     const rect = event?.currentTarget?.querySelector(".bk-shelf-art.is-front")?.getBoundingClientRect();
     const from = rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null;
     playAdd();
     setEntries((current) => [...current, { uid: nextUid(), productId: product.id, slot: freeSlot(current), from }]);
-    if (phone) setNotice(`${product.name} kutuna eklendi · ${formatPrice(product.price)}`);
+    if (phone) setNotice(t("added", { name: tr(product), price: formatPrice(product.price) }));
+    setLastBox(null);
   };
   const removeEntry = (uid) => { playRemove(); setEntries((current) => current.filter((entry) => entry.uid !== uid)); };
 
   const applySauce = (uid, sauceId) => {
     const entry = entriesRef.current.find((item) => item.uid === uid);
     if (!entry) return;
-    if ((entry.sauces || []).includes(sauceId)) { setNotice(`Bu üründe zaten ${extraById[sauceId].short.toLocaleLowerCase("tr-TR")} var.`); return; }
+    if ((entry.sauces || []).includes(sauceId)) { setNotice(t("hasSauce", { sauce: tr(extraById[sauceId], "short").toLocaleLowerCase(lang === "en" ? "en" : "tr-TR") })); return; }
     playSauce();
     setEntries((current) => current.map((item) => (item.uid === uid && !(item.sauces || []).includes(sauceId) ? { ...item, sauces: [...(item.sauces || []), sauceId] } : item)));
   };
@@ -380,7 +398,7 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
       dragStart.current = null;
       setDrag(null);
       if (!start) return;
-      if (!start.moved) setNotice("Sosu kutudaki bir ürünün üstüne sürükleyip bırak.");
+      if (!start.moved) setNotice(t("dragHint"));
       else if (target) applySauce(target, start.id);
     };
     const cancel = () => setDrag(null);
@@ -400,23 +418,38 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
     if (event.detail !== 0 || closed) return;
     const target = [...entries].reverse().find((entry) => !(entry.sauces || []).includes(extra.id));
     if (target) applySauce(target.uid, extra.id);
-    else setNotice(entries.length ? `Kutudaki tüm ürünlerde ${extra.short.toLocaleLowerCase("tr-TR")} var.` : "Önce vitrinden ürün ekle.");
+    else setNotice(entries.length ? t("allHaveSauce", { sauce: tr(extra, "short").toLocaleLowerCase(lang === "en" ? "en" : "tr-TR") }) : t("addFirst"));
   };
   const sauceCount = (id) => sauceIds.filter((item) => item === id).length;
 
   const chooseBox = (next) => {
     if (closed || next.id === boxId) return;
-    if (entries.length > next.capacity) { setNotice(`${next.label} için önce ${entries.length - next.capacity} ürün çıkarmalısın.`); return; }
+    if (entries.length > next.capacity) { setNotice(t("removeFirst", { box: tr(next, "label"), n: entries.length - next.capacity })); return; }
     if (next.capacity < box.capacity) setEntries((current) => compactSlots(current));
     setBoxId(next.id);
   };
 
   const openCheckout = () => {
-    if (!entries.length) { setNotice("Kutun boş. Vitrinden birkaç lezzet seç."); return; }
+    if (!entries.length) { setNotice(t("empty")); return; }
     setSheetOpen(true);
   };
-  const closeBox = () => { setSheetOpen(false); setClosed(true); };
-  const restart = () => { setFinale("idle"); setClosed(false); setEntries([]); setNote(""); setRibbonId(ribbons[0].id); setBoxId("orta"); };
+  const closeBox = () => { setSheetOpen(false); setClosed(true); saveLastBox({ boxId, ribbonId, entries }); };
+  // Paylaş: telefonda sistemin paylaşım menüsü, olmazsa bağlantı panoya kopyalanır.
+  const shareBox = async () => {
+    const url = shareUrl({ boxId, ribbonId, entries });
+    try {
+      if (navigator.share) { await navigator.share({ title: t("shareTitle"), text: t("shareText"), url }); return; }
+    } catch (error) { if (error?.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); setNotice(t("linkCopied")); } catch { window.prompt(t("share"), url); }
+  };
+  const reuseLastBox = () => {
+    if (!lastBox) return;
+    setBoxId(lastBox.boxId);
+    setRibbonId(lastBox.ribbonId);
+    setEntries(toEntries(lastBox.entries));
+    setLastBox(null);
+  };
+  const restart = () => { setFinale("idle"); setClosed(false); setEntries([]); setNote(""); setRibbonId(ribbons[0].id); setBoxId("orta"); setLastBox(null); };
   const editBox = () => { setFinale("idle"); setClosed(false); };
 
   const countOf = (id) => items.filter((item) => item === id).length;
@@ -424,39 +457,48 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
   const boxHeight = (boxWidth / box.geometry.aspect) * layout.aspect;
 
   return (
-    <section className="bk-builder" aria-label="Pastane kutusu oluşturucu">
+    <section className="bk-builder" aria-label={t("builder")}>
       <div className="bk-scene-scroll" ref={scrollRef}>
         <div className={`bk-scene${phone ? " is-phone" : ""}${layout.compact ? " is-compact" : ""}`} style={{ aspectRatio: layout.aspect }}>
           <img className="bk-scene-bg" src={layout.bg} alt="" draggable="false"
             style={{ left: `${layout.frame.left}%`, top: `${layout.frame.top}%`, width: `${layout.frame.width}%`, height: `${layout.frame.height}%` }} />
 
           <p className="bk-brand">Bakery Bloom</p>
+          {/* Sağ üst: dil, yardım (rehberi yeniden açar), ses ayarları. */}
+          <div className="bk-topbar">
+          <div className="bk-lang" role="radiogroup" aria-label={t("language")}>
+            {["tr", "en"].map((code) => (
+              <button key={code} type="button" role="radio" aria-checked={lang === code} className={lang === code ? "is-selected" : ""} onClick={() => setLang(code)}>{code.toUpperCase()}</button>
+            ))}
+          </div>
+          <button type="button" className="bk-sound bk-help" onClick={() => setIntro(true)} aria-label={t("help")} title={t("help")}><FiHelpCircle aria-hidden="true" /></button>
           {/* Ses ayarları: hoparlör düğmesi paneli açar; efekt ve müzik düzeyi, müzik parçası, hepsini kapatma. */}
           <div className="bk-audio" ref={audioRef}>
             <button type="button" className="bk-sound" onClick={() => setMusicMenu((open) => !open)} aria-haspopup="true" aria-expanded={musicMenu}
-              aria-label="Ses ayarları" title="Ses ayarları">
+              aria-label={t("sound")} title={t("sound")}>
               {sound ? <FiVolume2 aria-hidden="true" /> : <FiVolumeX aria-hidden="true" />}
             </button>
             <AnimatePresence>
               {musicMenu && (
-                <motion.div className="bk-audio-panel" role="dialog" aria-label="Ses ayarları"
+                <motion.div className="bk-audio-panel" role="dialog" aria-label={t("sound")}
                   initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }}>
-                  <label className="bk-audio-row" htmlFor="bk-fx-vol"><FiVolume2 aria-hidden="true" /> Efektler</label>
+                  <label className="bk-audio-row" htmlFor="bk-fx-vol"><FiVolume2 aria-hidden="true" /> {t("effects")}</label>
                   <input id="bk-fx-vol" type="range" min="0" max="1" step="0.05" value={fxVol} disabled={!sound} onChange={(event) => changeFx(Number(event.target.value))} />
-                  <label className="bk-audio-row" htmlFor="bk-music-vol"><FiMusic aria-hidden="true" /> Müzik</label>
+                  <label className="bk-audio-row" htmlFor="bk-music-vol"><FiMusic aria-hidden="true" /> {t("music")}</label>
                   <input id="bk-music-vol" type="range" min="0" max="1" step="0.05" value={musVol} disabled={!sound || music === "off"} onChange={(event) => changeMusic(Number(event.target.value))} />
-                  <div className="bk-audio-tracks" role="radiogroup" aria-label="Arka plan müziği">
+                  <div className="bk-audio-tracks" role="radiogroup" aria-label={t("musicGroup")}>
                     {tracks.map((track) => (
-                      <button key={track.id} type="button" role="radio" aria-checked={music === track.id} className={music === track.id ? "is-selected" : ""} onClick={() => chooseMusic(track.id)}>{track.name}</button>
+                      <button key={track.id} type="button" role="radio" aria-checked={music === track.id} className={music === track.id ? "is-selected" : ""} onClick={() => chooseMusic(track.id)}>{tr(track)}</button>
                     ))}
-                    <button type="button" role="radio" aria-checked={music === "off"} className={music === "off" ? "is-selected" : ""} onClick={() => chooseMusic("off")}>Müzik yok</button>
+                    <button type="button" role="radio" aria-checked={music === "off"} className={music === "off" ? "is-selected" : ""} onClick={() => chooseMusic("off")}>{t("noMusic")}</button>
                   </div>
                   <button type="button" className="bk-audio-mute" aria-pressed={!sound} onClick={toggleSound}>
-                    {sound ? <><FiVolumeX aria-hidden="true" /> Tüm sesleri kapat</> : <><FiVolume2 aria-hidden="true" /> Sesleri aç</>}
+                    {sound ? <><FiVolumeX aria-hidden="true" /> {t("muteAll")}</> : <><FiVolume2 aria-hidden="true" /> {t("unmute")}</>}
                   </button>
                 </motion.div>
               )}
             </AnimatePresence>
+          </div>
           </div>
 
           {/* Cam vitrin (telefonda arka plan görselinin içinde) */}
@@ -487,17 +529,17 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
           </div>
 
           {/* Ekstralar: kap sürüklenip kutudaki bir ürünün üstüne bırakılır */}
-          <div className="bk-extras" role="group" aria-label="Soslar: kutudaki bir ürünün üstüne sürükle">
-            {!closed && <p className="bk-extras-hint" aria-hidden="true">Sosu bir ürünün üstüne sürükle</p>}
-            {extras.map((extra) => {
+          <div className="bk-extras" role="group" aria-label={t("saucesGroup")}>
+            {!closed && <p className="bk-extras-hint" aria-hidden="true">{t("sauceHint")}</p>}
+            {extras.filter((extra) => extra.available !== false).map((extra) => {
               const count = sauceCount(extra.id);
               const held = drag?.id === extra.id;
               return (
                 <button key={extra.id} type="button" className={`bk-extra${count ? " is-on" : ""}${held ? " is-held" : ""}`} disabled={closed}
                   onPointerDown={(event) => startDrag(extra, event)} onClick={(event) => keyboardSauce(extra, event)}
-                  aria-label={`${extra.name}, ürün başına ${formatPrice(extra.price)}${count ? `, ${count} üründe` : ""}`}>
+                  aria-label={`${t("sauceAria", { name: tr(extra), price: formatPrice(extra.price) })}${count ? t("sauceCount", { n: count }) : ""}`}>
                   <img src={extra.photo} alt="" draggable="false" />
-                  <span className="bk-tag"><strong>{extra.short}</strong><span>+{formatPrice(extra.price)}</span></span>
+                  <span className="bk-tag"><strong>{tr(extra, "short")}</strong><span>+{formatPrice(extra.price)}</span></span>
                   {count > 0 && <span className="bk-count" aria-hidden="true">{count}</span>}
                 </button>
               );
@@ -508,22 +550,23 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
           <div className="bk-bar">
             {closed ? (
               <>
-                <span className="bk-bar-done">Afiyet olsun! Kutun hazır.</span>
-                <button type="button" className="bk-bar-ghost" onClick={() => setFinale("show")}><FiFileText aria-hidden="true" /> Fiş</button>
-                <button type="button" className="bk-bar-ghost" onClick={editBox}><FiEdit2 aria-hidden="true" /> Düzenle</button>
-                <button type="button" className="bk-bar-cta" onClick={restart}><FiRefreshCw aria-hidden="true" /> Yeni kutu</button>
+                <span className="bk-bar-done">{t("done")}</span>
+                <button type="button" className="bk-bar-ghost" onClick={() => setFinale("show")}><FiFileText aria-hidden="true" /> {t("receipt")}</button>
+                <button type="button" className="bk-bar-ghost" onClick={shareBox}><FiShare2 aria-hidden="true" /> {t("share")}</button>
+                <button type="button" className="bk-bar-ghost" onClick={editBox}><FiEdit2 aria-hidden="true" /> {t("edit")}</button>
+                <button type="button" className="bk-bar-cta" onClick={restart}><FiRefreshCw aria-hidden="true" /> {t("newBox")}</button>
               </>
             ) : (
               <>
-                <div className="bk-sizes" role="radiogroup" aria-label="Kutu boyutu">
+                <div className="bk-sizes" role="radiogroup" aria-label={t("boxSize")}>
                   {boxSizes.map((option) => (
                     <button key={option.id} type="button" role="radio" aria-checked={boxId === option.id} className={boxId === option.id ? "is-selected" : ""} onClick={() => chooseBox(option)}>
-                      {option.label.replace(" Kutu", "")} <small>{option.capacity}</small>
+                      {tr(option, "short")} <small>{option.capacity}</small>
                     </button>
                   ))}
                 </div>
                 <span className="bk-bar-count">{entries.length}/{box.capacity} <i aria-hidden="true">·</i> {formatPrice(total)}</span>
-                <button type="button" className="bk-bar-cta" onClick={openCheckout}>Kutuyu Kapat <FiArrowUpRight aria-hidden="true" /></button>
+                <button type="button" className="bk-bar-cta" onClick={openCheckout}>{t("closeBox")} <FiArrowUpRight aria-hidden="true" /></button>
               </>
             )}
           </div>
@@ -533,7 +576,7 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
       <AnimatePresence>
         {finale === "show" && (
           <FinalReceipt box={box} entries={entries} items={items} extras={sauceIds.map((id) => extraById[id])} ribbon={ribbon} note={note} total={total} boxScale={100 / boxWidth}
-            onClose={() => setFinale("done")} onRestart={restart} onEdit={editBox} />
+            onClose={() => setFinale("done")} onRestart={restart} onEdit={editBox} onShare={shareBox} />
         )}
       </AnimatePresence>
 
@@ -541,23 +584,23 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
       <AnimatePresence>
         {sheetOpen && (
           <motion.div className="bk-sheet-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSheetOpen(false)}>
-            <motion.div className="bk-sheet" role="dialog" aria-modal="true" aria-label="Kutunu kapat" onClick={(event) => event.stopPropagation()}
+            <motion.div className="bk-sheet" role="dialog" aria-modal="true" aria-label={t("closeBox")} onClick={(event) => event.stopPropagation()}
               initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }}>
-              <button type="button" className="bk-sheet-close" onClick={() => setSheetOpen(false)} aria-label="Kapat"><FiX /></button>
-              <h2>Son dokunuş</h2>
-              <p className="bk-label">Kurdele rengi</p>
-              <div className="bk-ribbons" role="radiogroup" aria-label="Kurdele rengi">
+              <button type="button" className="bk-sheet-close" onClick={() => setSheetOpen(false)} aria-label={t("close")}><FiX /></button>
+              <h2>{t("finishing")}</h2>
+              <p className="bk-label">{t("ribbonColor")}</p>
+              <div className="bk-ribbons" role="radiogroup" aria-label={t("ribbonColor")}>
                 {ribbons.map((item) => (
                   <button key={item.id} type="button" role="radio" aria-checked={ribbonId === item.id} className={`bk-ribbon-swatch${ribbonId === item.id ? " is-selected" : ""}`}
                     onClick={() => setRibbonId(item.id)} style={{ "--swatch": item.color }}>
-                    <i aria-hidden="true" /> {item.label}
+                    <i aria-hidden="true" /> {tr(item, "label")}
                   </button>
                 ))}
               </div>
-              <label className="bk-label" htmlFor="bk-note">Not kartı <span>(isteğe bağlı, +{formatPrice(GIFT_NOTE_PRICE)})</span></label>
-              <textarea id="bk-note" className="bk-note" rows={2} maxLength={GIFT_NOTE_LIMIT} value={note} placeholder="Örn. İyi ki doğdun!" onChange={(event) => setNote(event.target.value)} />
+              <label className="bk-label" htmlFor="bk-note">{t("noteCard")} <span>{t("optional", { price: formatPrice(GIFT_NOTE_PRICE) })}</span></label>
+              <textarea id="bk-note" className="bk-note" rows={2} maxLength={GIFT_NOTE_LIMIT} value={note} placeholder={t("notePlaceholder")} onChange={(event) => setNote(event.target.value)} />
               <OrderReceipt box={box} items={items} extras={sauceIds.map((id) => extraById[id])} ribbon={ribbon} note={note} total={total} />
-              <button type="button" className="bk-bar-cta bk-sheet-cta" onClick={closeBox}>Kutuyu Kapat <FiCheck aria-hidden="true" /></button>
+              <button type="button" className="bk-bar-cta bk-sheet-cta" onClick={closeBox}>{t("closeBox")} <FiCheck aria-hidden="true" /></button>
             </motion.div>
           </motion.div>
         )}
@@ -566,7 +609,7 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
       {/* Sürüklenen kap: imleci takip eder, bir ürünün üstüne gelince dökmeye hazır eğilir. */}
       {drag?.moved && (() => {
         const sauce = extraById[drag.id];
-        const targetName = drag.target ? productById[entries.find((entry) => entry.uid === drag.target)?.productId]?.name : null;
+        const targetName = drag.target ? tr(productById[entries.find((entry) => entry.uid === drag.target)?.productId]) : null;
         return (
           <>
             <motion.img className="bk-sauce-ghost" src={sauce.photo} alt="" draggable="false"
@@ -574,10 +617,25 @@ export default function BakeryBuilder({ preset = null, onTotalChange }) {
               animate={{ rotate: drag.target ? -38 : -12, scale: 1 }} transition={{ type: "spring", stiffness: 320, damping: 20 }} />
             {/* Sosun döküleceği nokta ve hedef ürünün adı */}
             <span className={`bk-pour-dot${drag.target ? " is-on" : ""}`} style={{ left: drag.x, top: drag.y, "--sauce": sauce.color }} aria-hidden="true" />
-            {targetName && <span className="bk-pour-label" style={{ left: drag.x, top: drag.y }}>{sauce.short} → {targetName}</span>}
+            {targetName && <span className="bk-pour-label" style={{ left: drag.x, top: drag.y }}>{tr(sauce, "short")} → {targetName}</span>}
           </>
         );
       })()}
+
+      {/* Önceki kutu önerisi: boş kutuyla açılınca, alt çubuğun üstünde küçük bir kart. */}
+      <AnimatePresence>
+        {lastBox && !entries.length && !closed && !intro && (
+          <motion.div className="bk-last" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}>
+            <button type="button" className="bk-last-main" onClick={reuseLastBox}>
+              <FiRotateCcw aria-hidden="true" />
+              <span><strong>{t("lastBox")}</strong><small>{tr(boxById[lastBox.boxId], "label")} · {t("lastBoxSub", { n: lastBox.entries.length, price: formatPrice(lastBox.total) })}</small></span>
+            </button>
+            <button type="button" className="bk-last-x" onClick={() => setLastBox(null)} aria-label={t("dismiss")}><FiX aria-hidden="true" /></button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <IntroGuide open={intro} onClose={() => setIntro(false)} />
 
       <AnimatePresence>
         {notice && <motion.p className="bk-toast" role="status" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>{notice}</motion.p>}

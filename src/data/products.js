@@ -7,26 +7,26 @@ import geometry from "./boxGeometry.json";
 
 // floorCm: kutu zemininin gerçek iç genişliği (cm). Ürünler (SIZE_CM) her kutuda bu ölçüye göre basılır.
 export const boxSizes = [
-  { id: "kucuk", label: "Küçük Kutu", capacity: 4, cols: 2, price: 30, floorCm: 20 },
-  { id: "orta", label: "Orta Kutu", capacity: 6, cols: 3, price: 40, floorCm: 28 },
-  { id: "buyuk", label: "Büyük Kutu", capacity: 20, cols: 5, price: 50, floorCm: 38 },
+  { id: "kucuk", label: "Küçük Kutu", labelEn: "Small Box", short: "Küçük", shortEn: "Small", capacity: 4, cols: 2, price: 30, floorCm: 20 },
+  { id: "orta", label: "Orta Kutu", labelEn: "Medium Box", short: "Orta", shortEn: "Medium", capacity: 6, cols: 3, price: 40, floorCm: 28 },
+  { id: "buyuk", label: "Büyük Kutu", labelEn: "Large Box", short: "Büyük", shortEn: "Large", capacity: 20, cols: 5, price: 50, floorCm: 38 },
 ].map((box) => ({ ...box, rows: Math.ceil(box.capacity / box.cols), tray: `/assets/scene/box-${box.id}-open.webp`, lid: `/assets/scene/box-${box.id}-closed.webp`, ribbon: `/assets/scene/box-${box.id}-ribbon.webp`, geometry: geometry.boxes[box.id] }));
 
 export const scene = geometry.scene;
 
 // Sağdaki sos kapları: kutudaki bir ürünün üstüne sürüklenir, sos yalnızca o ürüne color renginde dökülür. Fiyat ürün başına.
 export const extras = [
-  { id: "krem-peynir", name: "Krem peynir kreması", short: "Krem peynir", price: 20, color: "#fbf5ea", edge: "#e2d6c2", photo: "/assets/scene/sos-krem-peynir.webp", drizzle: "/assets/scene/drizzle-krem-peynir.webp", aspect: geometry.scene["sos-krem-peynir"] },
-  { id: "cikolata", name: "Çikolata sosu", short: "Çikolata sosu", price: 20, color: "#4a2414", edge: "#2c140a", photo: "/assets/scene/sos-cikolata.webp", drizzle: "/assets/scene/drizzle-cikolata.webp", aspect: geometry.scene["sos-cikolata"] },
-  { id: "fistik", name: "Fıstık kreması", short: "Fıstık kreması", price: 25, color: "#cfcb86", edge: "#9e9a55", photo: "/assets/scene/sos-fistik.webp", drizzle: "/assets/scene/drizzle-fistik.webp", aspect: geometry.scene["sos-fistik"] },
+  { id: "krem-peynir", name: "Krem peynir kreması", nameEn: "Cream cheese frosting", short: "Krem peynir", shortEn: "Cream cheese", price: 20, color: "#fbf5ea", edge: "#e2d6c2", photo: "/assets/scene/sos-krem-peynir.webp", drizzle: "/assets/scene/drizzle-krem-peynir.webp", aspect: geometry.scene["sos-krem-peynir"] },
+  { id: "cikolata", name: "Çikolata sosu", nameEn: "Chocolate sauce", short: "Çikolata sosu", shortEn: "Chocolate", price: 20, color: "#4a2414", edge: "#2c140a", photo: "/assets/scene/sos-cikolata.webp", drizzle: "/assets/scene/drizzle-cikolata.webp", aspect: geometry.scene["sos-cikolata"] },
+  { id: "fistik", name: "Fıstık kreması", nameEn: "Pistachio cream", short: "Fıstık kreması", shortEn: "Pistachio", price: 25, color: "#cfcb86", edge: "#9e9a55", photo: "/assets/scene/sos-fistik.webp", drizzle: "/assets/scene/drizzle-fistik.webp", aspect: geometry.scene["sos-fistik"] },
 ];
 export const extraById = Object.fromEntries(extras.map((item) => [item.id, item]));
 
 export const ribbons = [
-  { id: "bordo", label: "Bordo", color: "#7a1f2b" },
-  { id: "pudra", label: "Pudra", color: "#e6a6a8" },
-  { id: "adacayi", label: "Adaçayı", color: "#8ea183" },
-  { id: "altin", label: "Altın", color: "#c9a14a" },
+  { id: "bordo", label: "Bordo", labelEn: "Burgundy", color: "#7a1f2b" },
+  { id: "pudra", label: "Pudra", labelEn: "Blush", color: "#e6a6a8" },
+  { id: "adacayi", label: "Adaçayı", labelEn: "Sage", color: "#8ea183" },
+  { id: "altin", label: "Altın", labelEn: "Gold", color: "#c9a14a" },
 ];
 
 export const GIFT_NOTE_PRICE = 15;
@@ -41,8 +41,27 @@ const SIZE_CM = {
   "meyveli-tart": 9, cupcake: 8.2, donut: 9.5, brownie: 7.5,
   babka: 9.5, "cilekli-danish": 9, "san-sebastian": 10, "fistikli-rulo": 10, "kakuleli-dugum": 9.5,
 };
+// İngilizce ad ve açıklama (QR ile gelen yabancı misafirler için).
+const EN = {
+  kruvasan: ["Butter Croissant", "Flaky, buttery layers"],
+  "tarcinli-rulo": ["Cinnamon Roll", "With cream cheese frosting"],
+  muffin: ["Blueberry Muffin", "Packed with blueberries"],
+  "limonlu-kek": ["Lemon Cake", "Moist, with lemon glaze"],
+  cookie: ["Chocolate Chip Cookie", "Crisp outside, soft inside"],
+  "meyveli-tart": ["Fruit Tart", "Strawberries and blueberries"],
+  cupcake: ["Strawberry Cupcake", "Vanilla frosting, fresh strawberry"],
+  donut: ["Pink Donut", "Strawberry glaze, sprinkles"],
+  brownie: ["Walnut Brownie", "Rich chocolate with walnuts"],
+  "cilekli-danish": ["Strawberry Danish", "Vanilla cream, fresh strawberry"],
+  babka: ["Chocolate Babka", "Braided brioche, dark chocolate"],
+  "kakuleli-dugum": ["Cardamom Knot", "Cardamom and pearl sugar"],
+  "san-sebastian": ["San Sebastián Cheesecake", "Burnt top, creamy centre"],
+  "fistikli-rulo": ["Pistachio Roll", "Pistachio cream, ground pistachio"],
+};
 const product = (category, id, name, price, art, note) => ({
   id, category, name, price, art, note,
+  nameEn: EN[id]?.[0], noteEn: EN[id]?.[1],
+  available: true,
   sizeCm: SIZE_CM[id] ?? 9,
   photo: `/assets/products/${id}.webp`,
   // Kutunun içinde ürün tam üstten görünür (ayrı fotoğraf).
@@ -72,6 +91,26 @@ export const products = [
 
 export const productById = Object.fromEntries(products.map((item) => [item.id, item]));
 export const boxById = Object.fromEntries(boxSizes.map((item) => [item.id, item]));
+
+// Yönetim panelinden kaydedilen değişiklikler (fiyat, satışta mı, kutu ve sos fiyatları) açılışta bir kez,
+// sahne çizilmeden önce uygulanır. Biçim: { products: { id: { price, available } }, boxes: { id: { price } },
+// extras: { id: { price, available } } }. Bilinmeyen kimlikler ve geçersiz değerler yok sayılır.
+export function applyCatalog(catalog) {
+  if (!catalog || typeof catalog !== "object") return;
+  const apply = (list, changes) => {
+    if (!changes || typeof changes !== "object") return;
+    for (const item of list) {
+      const change = changes[item.id];
+      if (!change) continue;
+      if (Number.isFinite(change.price) && change.price >= 0 && change.price < 100000) item.price = Math.round(change.price * 100) / 100;
+      if (typeof change.available === "boolean" && "available" in item) item.available = change.available;
+    }
+  };
+  apply(products, catalog.products);
+  apply(boxSizes, catalog.boxes);
+  apply(extras, catalog.extras);
+}
+extras.forEach((item) => { item.available = true; });
 
 export function formatPrice(value) {
   return `₺${value.toLocaleString("tr-TR", { maximumFractionDigits: 2 })}`;

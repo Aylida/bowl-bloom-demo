@@ -1,13 +1,22 @@
 // bakery.gastrocosmic.com — Bakery Bloom pastane kutusu oluşturucu.
-// Yayınlamak için: npm run yayinla. Tek sayfalık uygulama: bulunamayan yollar index.html'e düşer.
+// Yayınlamak için: npm run yayinla. Statik site + /api/* için küçük bir Worker (worker.js, yönetim paneli API'si).
+// Bulunamayan yollar (ör. /admin) index.html'e düşer; uygulama yolu kendisi yönlendirir.
+// Panel şifresi gizli değişken: npx wrangler secret put ADMIN_PASSWORD --config cloudflare/wrangler.jsonc
 {
   "name": "gastrocosmic-bakery",
+  "main": "worker.js",
   "compatibility_date": "2026-11-26",
   "workers_dev": true,
   "assets": {
     "directory": "../build",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
   },
+  // Panelde kaydedilen fiyat ve stok bilgisi.
+  "kv_namespaces": [
+    { "binding": "CATALOG", "id": "28fd5e6bbb6d4ae9bfa06247f93b5f57" }
+  ],
   "routes": [
     { "pattern": "bakery.gastrocosmic.com", "custom_domain": true }
   ]

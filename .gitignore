@@ -28,3 +28,9 @@ yarn-error.log*
 /kaynak/packages/*
 !/kaynak/packages/Gemini_Generated_Image_q3ky3q3ky3q3ky3q.jpg
 __pycache__/
+
+# Worker yerel gizli değişkenleri
+.dev.vars
+cloudflare/.dev.vars
+.wrangler/
+cloudflare/.wrangler/

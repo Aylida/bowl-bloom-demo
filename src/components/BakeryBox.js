@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useState, useEffect } from "react";
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion";
 import { boxById, extraById, productById } from "../data/products";
+import { currentLang, tr, translate } from "../lib/i18n";
 
 // Kutuda (üstten görünüş) ürüne özel boyut ayarı; vitrindeki boyutu etkilemez.
 // Babka, fıstıklı rulo ve düğüm kutuda aynı boyda (8,6 cm), vitrinde kendi boylarında.
@@ -93,7 +94,7 @@ function SlotItem({ entry, layout, onRemove, disabled, targeted }) {
       exit={{ opacity: 0, scale: 0.4, y: -30, transition: { duration: 0.22 } }}
     >
       <motion.button ref={flyRef} type="button" className="bk-slot-button" initial={{ opacity: 0, scale: 0.6 }} animate={controls}
-        onClick={() => onRemove(entry.uid)} disabled={disabled} aria-label={`${product.name} kutudan çıkar`} title={disabled ? product.name : `${product.name} — çıkarmak için dokun`}>
+        onClick={() => onRemove(entry.uid)} disabled={disabled} aria-label={translate(currentLang(), "removeItem", { name: tr(product) })} title={disabled ? tr(product) : translate(currentLang(), "tapToRemove", { name: tr(product) })}>
         {/* Döndürülen üründe fotoğraf ve sos birlikte 90° çevrilir; kapladığı yer (en ↔ boy) bölmeye uyar. */}
         <span className={`bk-top-turn${layout.turn ? " is-turned" : ""}`}
           style={layout.turn ? { width: `${layout.turn * 100}%`, height: `${100 / layout.turn}%` } : undefined}>
@@ -256,7 +257,7 @@ export default function BakeryBox({ box, items, ribbon, note = "", closed = fals
           </motion.span>
           {/* Not kartı: kese kâğıdı renginde, el yazısıyla; kutunun üstüne hafif eğik bırakılır. */}
           {note.trim() && (
-            <motion.div className="bk-note-card" role="note" aria-label="Not kartı"
+            <motion.div className="bk-note-card" role="note" aria-label={translate(currentLang(), "noteAria")}
               initial={reduced ? false : { opacity: 0, y: "-40%", rotate: -16, scale: 1.25 }} animate={{ opacity: 1, y: "0%", rotate: -6, scale: 1 }}
               transition={{ delay: 0.55, type: "spring", stiffness: 180, damping: 16 }}>
               <span className="bk-note-hole" aria-hidden="true" />
