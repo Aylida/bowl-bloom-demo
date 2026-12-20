@@ -1,3 +1,5 @@
+import { toppingShapes } from "./toppingShapes";
+
 // Kase içindeki plate fotoğraflarının yerleşimi.
 // Tüm konum ve genişlikler .bloom-bowl elemanının yüzdesidir.
 
@@ -9,7 +11,9 @@ const MAX_RADIUS = 25;
 // Malzemelerin proteinin çevresindeki yerleri (derece, 0 = sağ).
 // Sıra, ardışık seçimlerin kasenin farklı taraflarına düşmesini sağlar.
 const SLOT_ANGLES = [158, 14, 86, 230, 302];
-const SLOT_RADIUS = 14;
+
+// Her malzeme öbeğinin dış kenarının kase merkezine uzaklığı.
+const TOPPING_EDGE = 29;
 
 const DEPTH = { low: 0, mid: 1, high: 2 };
 
@@ -102,6 +106,24 @@ const TOPPING_WIDTHS = {
   mushrooms: 22,
   jalapeno: 22,
   radish: 22,
+  "caramelized-onions": 22,
+};
+
+// Öbeğin en dış noktası TOPPING_EDGE çemberine değecek şekilde merkezinin
+// kase merkezine uzaklığını bulur; küçük ya da ince uzun öbekler de aynı hizada durur.
+const toppingRadius = (id, width, rotate, radial) => {
+  const shape = toppingShapes[id] ?? Array(36).fill(0.5);
+
+  return Math.min(
+    ...shape.map((reach, index) => {
+      const angle =
+        toRadians((index * 360) / shape.length + rotate) - radial;
+      const along = Math.cos(angle) * reach * width;
+      const across = Math.sin(angle) * reach * width;
+
+      return Math.sqrt(TOPPING_EDGE ** 2 - across ** 2) - along;
+    })
+  );
 };
 
 // Her malzeme proteinin çevresinde kendi yerine tek öbek olarak oturur.
@@ -110,15 +132,18 @@ export const buildToppingLayout = (image, slot, id) => {
   const radial = toRadians(
     SLOT_ANGLES[slot % SLOT_ANGLES.length] + random(-7, 7)
   );
+  const rotate = random(-20, 20);
+  const width = TOPPING_WIDTHS[id] ?? TOPPING_WIDTH;
+  const radius = toppingRadius(id, width, rotate, radial);
 
   return {
     pieces: [
       createPiece({
         image,
-        x: BOWL_CENTER.x + Math.cos(radial) * SLOT_RADIUS,
-        y: BOWL_CENTER.y + Math.sin(radial) * SLOT_RADIUS,
-        width: TOPPING_WIDTHS[id] ?? TOPPING_WIDTH,
-        rotate: random(-20, 20),
+        x: BOWL_CENTER.x + Math.cos(radial) * radius,
+        y: BOWL_CENTER.y + Math.sin(radial) * radius,
+        width,
+        rotate,
         scale: 1,
         depth: DEPTH.mid,
       }),
