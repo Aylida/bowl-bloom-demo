@@ -76,10 +76,10 @@ const PROTEIN_WIDTH = 32;
 const PROTEIN_WIDTHS = {
   chicken: 33,
   meatballs: 30,
-  falafel: 35,
+  falafel: 31,
   beef: 35,
   salmon: 35,
-  calamari: 40,
+  calamari: 35,
 };
 
 // Protein yığını kasenin ortasına oturur.
@@ -107,6 +107,8 @@ const TOPPING_WIDTHS = {
   jalapeno: 22,
   radish: 22,
   "caramelized-onions": 22,
+  "bell-peppers": 22,
+  "baby-corn": 22,
 };
 
 // Öbeğin en dış noktası TOPPING_EDGE çemberine değecek şekilde merkezinin
