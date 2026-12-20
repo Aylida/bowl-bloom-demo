@@ -13,7 +13,7 @@ const MAX_RADIUS = 25;
 const SLOT_ANGLES = [158, 14, 86, 230, 302];
 
 // Her malzeme öbeğinin dış kenarının kase merkezine uzaklığı.
-const TOPPING_EDGE = 29;
+const TOPPING_EDGE = 27;
 
 const DEPTH = { low: 0, mid: 1, high: 2 };
 
