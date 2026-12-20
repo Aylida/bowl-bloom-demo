@@ -27,3 +27,6 @@ yarn-error.log*
 cloudflare/.wrangler/
 .dev.vars
 cloudflare/.dev.vars
+
+# Yeni görsel bırakma klasörü
+/yeni-gorseller/

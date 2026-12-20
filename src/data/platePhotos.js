@@ -37,6 +37,7 @@ export const platePhotos = [
   "sweet-potatoes",
   "bell-peppers",
   "brussels-sprouts",
+  "mushrooms",
   "avocado-dressing",
   "greek-yogurt",
   "honey-mustard",

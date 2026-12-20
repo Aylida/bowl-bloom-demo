@@ -58,3 +58,8 @@
     opacity: 1;
   }
 }
+
+/* Sos fotoğrafı malzemelerin üstüne hafif gölge bırakır. */
+.bloom-sauce-photo {
+  filter: drop-shadow(0.4px 0.8px 0.6px rgba(40, 20, 5, 0.35));
+}
