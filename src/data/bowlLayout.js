@@ -93,8 +93,19 @@ export const buildProteinLayout = (image, id) => ({
   ],
 });
 
+// Malzeme öbeğinin kase genişliğine oranı (%). Taneleri fotoğrafta iri
+// duranların boyutu ayrıca ayarlanır.
+const TOPPING_WIDTH = 30;
+const TOPPING_WIDTHS = {
+  "kidney-beans": 22,
+  pickles: 22,
+  mushrooms: 22,
+  jalapeno: 22,
+  radish: 22,
+};
+
 // Her malzeme proteinin çevresinde kendi yerine tek öbek olarak oturur.
-export const buildToppingLayout = (image, slot) => {
+export const buildToppingLayout = (image, slot, id) => {
   const random = createRandom(`topping-${image}`);
   const radial = toRadians(
     SLOT_ANGLES[slot % SLOT_ANGLES.length] + random(-7, 7)
@@ -106,7 +117,7 @@ export const buildToppingLayout = (image, slot) => {
         image,
         x: BOWL_CENTER.x + Math.cos(radial) * SLOT_RADIUS,
         y: BOWL_CENTER.y + Math.sin(radial) * SLOT_RADIUS,
-        width: 30,
+        width: TOPPING_WIDTHS[id] ?? TOPPING_WIDTH,
         rotate: random(-20, 20),
         scale: 1,
         depth: DEPTH.mid,

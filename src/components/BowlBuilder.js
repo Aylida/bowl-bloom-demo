@@ -717,7 +717,8 @@ const BowlBuilder = ({ preset = null, onTotalChange, presetRequest, onPresetAppl
                         key={item.id}
                         layout={buildToppingLayout(
                           item.plate,
-                          toppingSlots[item.id]
+                          toppingSlots[item.id],
+                          item.id
                         )}
                         zIndex={layerOf(selected, item)}
                         initiallySettled={settledIds.has(item.id)}
